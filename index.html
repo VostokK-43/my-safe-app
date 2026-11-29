@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -654,6 +654,14 @@
   .sheet-item.cancel{justify-content:center;margin:10px 14px 0;padding:15px 12px;background:var(--ios-fill);
     color:var(--ios-blue);font-weight:800}
   .sheet-item.cancel:active{background:var(--ios-fill-secondary)}
+  #lockScreen{position:relative}
+  .lock-lang{position:absolute;top:max(10px, env(safe-area-inset-top));right:14px;z-index:5;width:auto;margin:0;
+    display:inline-flex;align-items:center;gap:6px;padding:7px 13px 7px 10px;border-radius:999px;
+    font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--ios-label);
+    background:var(--nav-bg-rgba);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
+    border:1px solid var(--ios-separator);box-shadow:var(--ios-shadow-s);transition:transform .12s}
+  .lock-lang:active{transform:scale(.94);box-shadow:var(--ios-shadow-s)}
+  .lock-lang svg{width:16px;height:16px;color:var(--ios-blue);flex-shrink:0}
   .lang-note{white-space:pre-line;padding:4px 22px 8px;font-size:12px;line-height:1.45;color:var(--hint);font-weight:600;text-align:center}
 
   /* центральные окна (подтверждения, предупреждения) — тоже шторки снизу */
@@ -676,10 +684,75 @@
   .action-bar{margin-top:18px;display:flex;flex-direction:column;gap:10px}
   .action-bar button{margin:0;padding:16px 20px;border-radius:18px;font-size:17px}
   .pick-row .list-sub:empty{display:none}
+
+  /* ================= экран согласия и чтение документов ================= */
+  html.need-consent #lockScreen{display:none !important}
+  html.need-consent #consentScreen{display:flex}
+  #consentScreen{display:none;position:relative;flex-direction:column;align-items:center;overflow-y:auto;
+    min-height:100vh;min-height:100dvh;padding:clamp(52px, 8vh, 68px) 16px max(20px, env(safe-area-inset-bottom));
+    background:radial-gradient(circle at 50% 18%, var(--lock-bg-1) 0%, var(--lock-bg-2) 48%, var(--lock-bg-3) 100%)}
+  #consentScreen.active{display:flex}
+  .consent-card{width:100%;max-width:440px;margin:auto 0;background:var(--ios-bg-elevated);border-radius:28px;
+    padding:22px 20px 18px;box-shadow:var(--ios-shadow-m)}
+  .consent-safe{display:block;margin:0 auto 10px;height:60px;width:auto;pointer-events:none;
+    filter:drop-shadow(0 10px 14px rgba(24,18,60,0.28))}
+  @media (max-height:700px){ .consent-safe{display:none} }
+  .consent-title{margin:0 0 8px;font-size:26px;font-weight:800;letter-spacing:-0.9px;text-align:center;line-height:1.15;display:block}
+  .consent-sub{margin:0 0 14px;text-align:center;color:var(--hint);font-size:14.5px;line-height:1.45;font-weight:600}
+  .consent-key{background:var(--ios-fill-tertiary);border:1px solid var(--ios-separator);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+  .consent-key-title{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--hint);margin-bottom:4px}
+  .consent-key ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45;font-weight:600}
+  .consent-key li{margin:4px 0}
+  .doc-list{border-top:1px solid var(--ios-separator);border-bottom:1px solid var(--ios-separator);margin-bottom:10px}
+  .doc-row{display:flex;align-items:center;gap:12px;padding:13px 2px;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .doc-row + .doc-row{border-top:1px solid var(--ios-separator)}
+  .doc-row:active{opacity:.6}
+  .doc-ico{width:24px;height:24px;color:var(--ios-label-secondary);flex-shrink:0;display:flex}
+  .doc-ico svg{width:24px;height:24px}
+  .doc-name{flex:1;font-size:16.5px;font-weight:800;letter-spacing:-0.3px}
+  .doc-state{font-size:14px;font-weight:700;color:var(--hint)}
+  .doc-row.done .doc-state{color:var(--ios-green)}
+  .agree-row{display:flex;align-items:flex-start;gap:12px;padding:8px 2px;cursor:pointer;transition:opacity .2s;position:relative}
+  .agree-row.locked{opacity:.42;cursor:not-allowed}
+  .agree-row input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+  .agree-box{width:26px;height:26px;border-radius:50%;border:2px solid var(--ios-label-tertiary);flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;transition:background .2s, border-color .2s}
+  .agree-box::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 2.4px 2.4px 0;margin-top:-2px;
+    transform:rotate(45deg) scale(0);transition:transform .22s cubic-bezier(.19,1.28,.42,.99)}
+  .agree-row input:checked + .agree-box{background:linear-gradient(135deg,var(--accent-grad-1) 0%,var(--accent-grad-2) 100%);border-color:transparent}
+  .agree-row input:checked + .agree-box::after{transform:rotate(45deg) scale(1)}
+  .agree-text{font-size:14px;line-height:1.4;font-weight:600}
+  #consentAgreeBtn{margin:12px 0 8px;padding:16px 20px;border-radius:18px}
+  .consent-foot{margin:0;text-align:center;font-size:12.5px;color:var(--hint);font-weight:600}
+
+  #docScreen{padding:0;display:none;flex-direction:column;height:100vh;height:100dvh;background:var(--ios-bg)}
+  #docScreen.active{display:flex}
+  .doc-head{display:flex;align-items:center;gap:10px;padding:max(12px, env(safe-area-inset-top)) 14px 10px;
+    background:var(--nav-bg-rgba);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
+    border-bottom:1px solid var(--ios-separator)}
+  .doc-back{width:40px;height:40px;padding:0;margin:0;border-radius:50%;background:var(--ios-fill);color:var(--ios-label);
+    box-shadow:none;font-size:28px;line-height:1;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .doc-title{font-size:18px;font-weight:800;letter-spacing:-0.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc-progress{height:3px;background:var(--ios-fill)}
+  .doc-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-grad-1),var(--accent-grad-2));transition:width .12s linear}
+  .doc-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 20px 30px;
+    font-size:15px;line-height:1.6;font-weight:500;letter-spacing:-0.1px}
+  .doc-body h2{font-size:23px;font-weight:800;letter-spacing:-0.7px;margin:0 0 6px;line-height:1.2}
+  .doc-body h3{font-size:16.5px;font-weight:800;letter-spacing:-0.3px;margin:22px 0 6px}
+  .doc-body p{margin:0 0 10px}
+  .doc-body ul{margin:0 0 10px;padding-left:20px}
+  .doc-body li{margin:5px 0}
+  .doc-body b{font-weight:800}
+  .doc-foot{padding:10px 16px max(14px, env(safe-area-inset-bottom));border-top:1px solid var(--ios-separator);background:var(--nav-bg-rgba)}
+  .doc-hint{text-align:center;font-size:13px;font-weight:700;color:var(--hint);min-height:18px;margin-bottom:6px}
+  .doc-note{text-align:center;font-size:12px;color:var(--hint);font-weight:600;margin-bottom:6px}
+  .doc-note:empty{display:none}
+  #docDone{margin:0;padding:14px 20px;border-radius:16px}
 </style>
 </head><body>
 
 <div id="lockScreen" class="screen active">
+  <button type="button" class="lock-lang" id="langPill" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.8 5.5 3.8 9s-1.4 6.5-3.8 9c-2.4-2.5-3.8-5.5-3.8-9s1.4-6.5 3.8-9z"/></svg><span id="langPillCode">EN</span></button>
   <div class="lock-main">
     <h1 class="lock-title" aria-label="Safe+">
       <img class="lock-safe" alt="" decoding="sync" width="416" height="389" draggable="false" src="data:image/webp;base64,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">
@@ -701,6 +774,34 @@
       <span class="promo-go" data-i18n="pin.open">Открыть</span>
     </a>
   </div>
+</div>
+
+<div id="consentScreen" class="screen">
+  <button type="button" class="lock-lang" id="langPill2" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.8 5.5 3.8 9s-1.4 6.5-3.8 9c-2.4-2.5-3.8-5.5-3.8-9s1.4-6.5 3.8-9z"/></svg><span id="langPillCode2">EN</span></button>
+  <div class="consent-card">
+    <img class="consent-safe" id="consentSafe" alt="" width="416" height="389" draggable="false">
+    <h2 class="consent-title" data-i18n="consent.title">Добро пожаловать в Safe+</h2>
+    <p class="consent-sub" data-i18n="consent.sub">Перед началом работы ознакомьтесь с документами и примите их.</p>
+    <div class="consent-key">
+      <div class="consent-key-title" data-i18n="consent.keyTitle">Главное</div>
+      <ul><li data-i18n="consent.key1">Данные шифруются вашим PIN-кодом. Разработчик не видит их и не может восстановить.</li><li data-i18n="consent.key2">Забыли PIN и нет ключа восстановления — данные потеряны навсегда.</li><li data-i18n="consent.key3">Резервные копии и сохранность доступа — ваша ответственность.</li></ul>
+    </div>
+    <div class="doc-list">
+      <div class="doc-row" id="docTermsRow" role="button" tabindex="0"><span class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span class="doc-name" data-i18n="doc.terms">Условия использования</span><span class="doc-state" id="docTermsState"></span></div>
+      <div class="doc-row" id="docPrivacyRow" role="button" tabindex="0"><span class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><span class="doc-name" data-i18n="doc.privacy">Политика конфиденциальности</span><span class="doc-state" id="docPrivacyState"></span></div>
+    </div>
+    <label class="agree-row locked" id="chkTermsRow"><input type="checkbox" id="chkTerms" disabled><span class="agree-box"></span><span class="agree-text" data-i18n="consent.chkTerms">Я прочитал(а) и согласен(на) с Условиями использования; мне исполнилось 18 лет.</span></label>
+    <label class="agree-row locked" id="chkPrivacyRow"><input type="checkbox" id="chkPrivacy" disabled><span class="agree-box"></span><span class="agree-text" data-i18n="consent.chkPrivacy">Я прочитал(а) и согласен(на) с Политикой конфиденциальности.</span></label>
+    <button id="consentAgreeBtn" disabled data-i18n="consent.agree">Согласиться и продолжить</button>
+    <p class="consent-foot" data-i18n="consent.must">Нужно прочитать и принять оба документа, чтобы продолжить.</p>
+  </div>
+</div>
+
+<div id="docScreen" class="screen">
+  <div class="doc-head"><button type="button" class="doc-back" id="docBack" aria-label="Back">‹</button><div class="doc-title" id="docTitle"></div></div>
+  <div class="doc-progress"><i id="docProgress"></i></div>
+  <div class="doc-body" id="docBody"></div>
+  <div class="doc-foot"><div class="doc-hint" id="docHint"></div><div class="doc-note" id="docNote"></div><button id="docDone" data-i18n="changepin.doneBtn">Готово</button></div>
 </div>
 
 <div id="patternScreen" class="screen">
@@ -1002,6 +1103,13 @@
   <button id="openTrashBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span data-i18n="settings.trashLabel">Корзина</span> <span id="trashCountBadge" style="color:var(--hint);font-weight:600"></span></button>
   <p class="status" id="trashHint" data-i18n="settings.trashHintEmpty">Удалённые карточки и папки можно восстановить.</p>
 
+  <label style="margin-top:32px" data-i18n="settings.legal">Правила и политика</label>
+  <div class="switch-group">
+    <div class="list-item" id="openTermsRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.terms">Условия использования</div></div><div class="list-chevron">›</div></div>
+    <div class="list-item" id="openPrivacyRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.privacy">Политика конфиденциальности</div></div><div class="list-chevron">›</div></div>
+  </div>
+  <p class="status" id="consentStatus"></p>
+
   <label style="margin-top:32px" data-i18n="settings.dangerZone">Опасная зона</label>
   <button id="lockNowBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span data-i18n="menu.lock">Заблокировать</span></button>
   <button id="resetBtn" class="danger"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="settings.resetAllBtn">Сбросить всё</span></button>
@@ -1192,6 +1300,7 @@
   ready: () => {}, expand: () => {}, CloudStorage: null, themeParams: {},
   BiometricManager: null
 };
+let consentActive = false;   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1211,6 +1320,8 @@ try { if (typeof tg.expand === 'function') tg.expand(); } catch(e){}
 const META_KEY        = 'safe_meta_v4';
 const THEME_KEY        = 'safe_theme_v1';
 const LANG_KEY          = 'safe_lang_v2';
+const CONSENT_KEY       = 'safe_consent_v1';
+const CONSENT_VERSION   = 1;
 const COLOR_KEY        = 'safe_color_scheme_v1';
 const CONF_KEY        = 'safe_conf_v4';
 const INDEX_KEY       = 'safe_index_v4';
@@ -1332,6 +1443,27 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'consent.title': 'Добро пожаловать в Safe+',
+    'consent.sub': 'Перед началом работы ознакомьтесь с документами и примите их.',
+    'consent.keyTitle': 'Главное',
+    'consent.key1': 'Данные шифруются вашим PIN-кодом. Разработчик не видит их и не может восстановить.',
+    'consent.key2': 'Забыли PIN и нет ключа восстановления — данные потеряны навсегда.',
+    'consent.key3': 'Резервные копии и сохранность доступа — ваша ответственность.',
+    'doc.terms': 'Условия использования',
+    'doc.privacy': 'Политика конфиденциальности',
+    'doc.read': 'Прочитать',
+    'doc.done': 'Прочитано',
+    'consent.chkTerms': 'Я прочитал(а) и согласен(на) с Условиями использования; мне исполнилось 18 лет.',
+    'consent.chkPrivacy': 'Я прочитал(а) и согласен(на) с Политикой конфиденциальности.',
+    'consent.agree': 'Согласиться и продолжить',
+    'consent.must': 'Нужно прочитать и принять оба документа, чтобы продолжить.',
+    'doc.scrollHint': 'Прокрутите до конца, чтобы отметить документ прочитанным',
+    'doc.readDone': '✓ Документ прочитан',
+    'doc.langNote': 'Документ доступен на русском и английском. Для вашего языка показана английская версия.',
+    'settings.legal': 'Правила и политика',
+    'settings.legalAccepted': 'Принято {date} · версия {ver}',
+    'settings.legalNone': 'Ещё не принято',
+    'lang.default': 'По умолчанию',
     'dialog.confirm': 'Подтвердить',
     'dialog.useAnyway': 'Использовать',
     'dialog.change': 'Сменить',
@@ -1339,7 +1471,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram передал язык аккаунта: {code}',
     'lang.srcSystem': 'Telegram не передал язык аккаунта — используется язык устройства: {code}',
     'lang.srcNone': 'Язык не определён — используется английский',
-    'lang.hint': 'Если вы только что сменили язык в Telegram, полностью закройте и снова откройте Telegram — какое-то время он продолжает передавать прежний язык. Либо выберите язык вручную.',
+    'lang.hint': 'Telegram не сообщает приложению язык интерфейса — только язык аккаунта. Он часто совпадает с языком системы и обновляется с задержкой в несколько минут, поэтому надёжнее выбрать язык вручную.',
     'promo.sub': 'VPN в Telegram',
     'lang.auto': 'Как в Telegram',
     'lang.manual': 'Выбран вручную',
@@ -1761,6 +1893,27 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'consent.title': 'Welcome to Safe+',
+    'consent.sub': 'Before using Safe+, please review and accept the following documents.',
+    'consent.keyTitle': 'The essentials',
+    'consent.key1': 'Your data is encrypted with your PIN. The developer cannot see or recover it.',
+    'consent.key2': 'If you forget your PIN and have no recovery key, your data is lost forever.',
+    'consent.key3': 'Backups and keeping your access safe are your responsibility.',
+    'doc.terms': 'Terms & Conditions',
+    'doc.privacy': 'Privacy Policy',
+    'doc.read': 'Read',
+    'doc.done': 'Read',
+    'consent.chkTerms': 'I have read and agree to the Terms & Conditions, and I am at least 18 years old.',
+    'consent.chkPrivacy': 'I have read and agree to the Privacy Policy.',
+    'consent.agree': 'I Agree & Continue',
+    'consent.must': 'You must read and accept both documents to continue.',
+    'doc.scrollHint': 'Scroll to the end to mark this document as read',
+    'doc.readDone': '✓ Document read',
+    'doc.langNote': 'This document is available in Russian and English. The English version is shown for your language.',
+    'settings.legal': 'Terms & policy',
+    'settings.legalAccepted': 'Accepted {date} · version {ver}',
+    'settings.legalNone': 'Not accepted yet',
+    'lang.default': 'Default',
     'dialog.confirm': 'Confirm',
     'dialog.useAnyway': 'Use it',
     'dialog.change': 'Change',
@@ -1768,7 +1921,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram reports your account language: {code}',
     'lang.srcSystem': 'Telegram didn\'t provide the account language — using the device language: {code}',
     'lang.srcNone': 'Language not detected — using English',
-    'lang.hint': 'If you just changed the language in Telegram, fully close and reopen Telegram — it keeps reporting the old language for a while. Or pick a language manually.',
+    'lang.hint': 'Telegram does not tell the app its interface language — only the account language. It often matches the system language and updates with a delay of a few minutes, so choosing the language manually is more reliable.',
     'promo.sub': 'VPN in Telegram',
     'lang.auto': 'Same as Telegram',
     'lang.manual': 'Chosen manually',
@@ -2190,6 +2343,7 @@ const I18N = {
     'tpl.blank': 'Blank item',
   },
   uk: {
+    'lang.default': 'За замовчуванням',
     'dialog.confirm': 'Підтвердити',
     'dialog.useAnyway': 'Використати',
     'dialog.change': 'Змінити',
@@ -2197,7 +2351,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram передав мову облікового запису: {code}',
     'lang.srcSystem': 'Telegram не передав мову облікового запису — використовується мова пристрою: {code}',
     'lang.srcNone': 'Мову не визначено — використовується англійська',
-    'lang.hint': 'Якщо ви щойно змінили мову в Telegram, повністю закрийте й знову відкрийте Telegram — якийсь час він передає попередню мову. Або виберіть мову вручну.',
+    'lang.hint': 'Telegram не повідомляє застосунку мову інтерфейсу — лише мову облікового запису. Вона часто збігається з мовою системи й оновлюється із затримкою в кілька хвилин, тож надійніше вибрати мову вручну.',
     'promo.sub': 'VPN у Telegram',
     'lang.auto': 'Як у Telegram',
     'lang.manual': 'Вибрано вручну',
@@ -2619,6 +2773,7 @@ const I18N = {
     'tpl.blank': 'Порожня картка',
   },
   es: {
+    'lang.default': 'Predeterminado',
     'dialog.confirm': 'Confirmar',
     'dialog.useAnyway': 'Usar',
     'dialog.change': 'Cambiar',
@@ -2626,7 +2781,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram informa el idioma de tu cuenta: {code}',
     'lang.srcSystem': 'Telegram no proporcionó el idioma de la cuenta; se usa el del dispositivo: {code}',
     'lang.srcNone': 'Idioma no detectado; se usa inglés',
-    'lang.hint': 'Si acabas de cambiar el idioma en Telegram, cierra por completo y vuelve a abrir Telegram: durante un tiempo sigue informando el idioma anterior. O elige un idioma manualmente.',
+    'lang.hint': 'Telegram no informa a la app el idioma de la interfaz, solo el de la cuenta. A menudo coincide con el del sistema y se actualiza con unos minutos de retraso, así que es más fiable elegir el idioma manualmente.',
     'promo.sub': 'VPN en Telegram',
     'lang.auto': 'Igual que Telegram',
     'lang.manual': 'Elegido manualmente',
@@ -3048,6 +3203,7 @@ const I18N = {
     'tpl.blank': 'Tarjeta vacía',
   },
   de: {
+    'lang.default': 'Standard',
     'dialog.confirm': 'Bestätigen',
     'dialog.useAnyway': 'Verwenden',
     'dialog.change': 'Ändern',
@@ -3055,7 +3211,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram meldet die Sprache Ihres Kontos: {code}',
     'lang.srcSystem': 'Telegram hat keine Kontosprache übermittelt – es wird die Gerätesprache verwendet: {code}',
     'lang.srcNone': 'Sprache nicht erkannt – es wird Englisch verwendet',
-    'lang.hint': 'Wenn Sie die Sprache in Telegram gerade geändert haben, schließen Sie Telegram vollständig und öffnen Sie es neu – es meldet eine Weile noch die alte Sprache. Oder wählen Sie die Sprache manuell.',
+    'lang.hint': 'Telegram teilt der App nicht die Oberflächensprache mit, sondern nur die Kontosprache. Sie entspricht oft der Systemsprache und wird erst mit einigen Minuten Verzögerung aktualisiert – eine manuelle Auswahl ist daher zuverlässiger.',
     'promo.sub': 'VPN in Telegram',
     'lang.auto': 'Wie in Telegram',
     'lang.manual': 'Manuell gewählt',
@@ -3477,6 +3633,7 @@ const I18N = {
     'tpl.blank': 'Leerer Eintrag',
   },
   fr: {
+    'lang.default': 'Par défaut',
     'dialog.confirm': 'Confirmer',
     'dialog.useAnyway': 'Utiliser',
     'dialog.change': 'Changer',
@@ -3484,7 +3641,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram indique la langue de votre compte : {code}',
     'lang.srcSystem': 'Telegram n\'a pas transmis la langue du compte — langue de l\'appareil utilisée : {code}',
     'lang.srcNone': 'Langue non détectée — anglais utilisé',
-    'lang.hint': 'Si vous venez de changer la langue dans Telegram, fermez complètement puis rouvrez Telegram : il continue un moment à transmettre l\'ancienne langue. Ou choisissez la langue manuellement.',
+    'lang.hint': 'Telegram ne transmet pas à l\'application la langue de l\'interface, seulement celle du compte. Elle correspond souvent à la langue du système et se met à jour avec quelques minutes de retard : choisir la langue manuellement est donc plus fiable.',
     'promo.sub': 'VPN dans Telegram',
     'lang.auto': 'Comme dans Telegram',
     'lang.manual': 'Choisie manuellement',
@@ -3906,6 +4063,7 @@ const I18N = {
     'tpl.blank': 'Fiche vide',
   },
   pt: {
+    'lang.default': 'Padrão',
     'dialog.confirm': 'Confirmar',
     'dialog.useAnyway': 'Usar',
     'dialog.change': 'Alterar',
@@ -3913,7 +4071,7 @@ const I18N = {
     'lang.srcTelegram': 'O Telegram informa o idioma da sua conta: {code}',
     'lang.srcSystem': 'O Telegram não enviou o idioma da conta — usando o idioma do dispositivo: {code}',
     'lang.srcNone': 'Idioma não detectado — usando inglês',
-    'lang.hint': 'Se você acabou de mudar o idioma no Telegram, feche completamente e reabra o Telegram — ele continua informando o idioma anterior por um tempo. Ou escolha o idioma manualmente.',
+    'lang.hint': 'O Telegram não informa ao app o idioma da interface, apenas o da conta. Ele costuma coincidir com o idioma do sistema e atualiza com alguns minutos de atraso, então escolher o idioma manualmente é mais confiável.',
     'promo.sub': 'VPN no Telegram',
     'lang.auto': 'Igual ao Telegram',
     'lang.manual': 'Escolhido manualmente',
@@ -4335,6 +4493,7 @@ const I18N = {
     'tpl.blank': 'Item vazio',
   },
   tr: {
+    'lang.default': 'Varsayılan',
     'dialog.confirm': 'Onayla',
     'dialog.useAnyway': 'Kullan',
     'dialog.change': 'Değiştir',
@@ -4342,7 +4501,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram hesap dilinizi bildiriyor: {code}',
     'lang.srcSystem': 'Telegram hesap dilini iletmedi — cihaz dili kullanılıyor: {code}',
     'lang.srcNone': 'Dil algılanamadı — İngilizce kullanılıyor',
-    'lang.hint': 'Telegram\'da dili yeni değiştirdiyseniz Telegram\'ı tamamen kapatıp yeniden açın — bir süre eski dili iletmeye devam eder. Ya da dili elle seçin.',
+    'lang.hint': 'Telegram uygulamaya arayüz dilini bildirmez, yalnızca hesap dilini bildirir. Bu genellikle sistem diliyle aynıdır ve birkaç dakika gecikmeyle güncellenir; bu yüzden dili elle seçmek daha güvenilirdir.',
     'promo.sub': 'Telegram\'da VPN',
     'lang.auto': 'Telegram ile aynı',
     'lang.manual': 'Elle seçildi',
@@ -4764,6 +4923,7 @@ const I18N = {
     'tpl.blank': 'Boş kart',
   },
   it: {
+    'lang.default': 'Predefinito',
     'dialog.confirm': 'Conferma',
     'dialog.useAnyway': 'Usa',
     'dialog.change': 'Cambia',
@@ -4771,7 +4931,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram segnala la lingua del tuo account: {code}',
     'lang.srcSystem': 'Telegram non ha fornito la lingua dell\'account — uso quella del dispositivo: {code}',
     'lang.srcNone': 'Lingua non rilevata — uso l\'inglese',
-    'lang.hint': 'Se hai appena cambiato lingua in Telegram, chiudi completamente e riapri Telegram: per un po\' continua a comunicare la lingua precedente. Oppure scegli la lingua manualmente.',
+    'lang.hint': 'Telegram non comunica all\'app la lingua dell\'interfaccia, solo quella dell\'account. Spesso coincide con la lingua del sistema e si aggiorna con qualche minuto di ritardo, quindi scegliere la lingua manualmente è più affidabile.',
     'promo.sub': 'VPN su Telegram',
     'lang.auto': 'Come in Telegram',
     'lang.manual': 'Scelta manuale',
@@ -5193,6 +5353,7 @@ const I18N = {
     'tpl.blank': 'Voce vuota',
   },
   pl: {
+    'lang.default': 'Domyślnie',
     'dialog.confirm': 'Potwierdź',
     'dialog.useAnyway': 'Użyj',
     'dialog.change': 'Zmień',
@@ -5200,7 +5361,7 @@ const I18N = {
     'lang.srcTelegram': 'Telegram przekazuje język konta: {code}',
     'lang.srcSystem': 'Telegram nie przekazał języka konta — używany jest język urządzenia: {code}',
     'lang.srcNone': 'Nie wykryto języka — używany jest angielski',
-    'lang.hint': 'Jeśli właśnie zmieniłeś język w Telegramie, całkowicie zamknij i ponownie otwórz Telegram — przez pewien czas nadal przekazuje poprzedni język. Możesz też wybrać język ręcznie.',
+    'lang.hint': 'Telegram nie przekazuje aplikacji języka interfejsu, tylko język konta. Często jest to język systemu, a zmiana pojawia się z opóźnieniem kilku minut, dlatego pewniej jest wybrać język ręcznie.',
     'promo.sub': 'VPN w Telegramie',
     'lang.auto': 'Jak w Telegramie',
     'lang.manual': 'Wybrano ręcznie',
@@ -5630,6 +5791,7 @@ function t(key, vars){
   const dict = I18N[currentLang];
   let s;
   if(dict && dict[key] !== undefined) s = dict[key];
+  else if(I18N.en && I18N.en[key] !== undefined) s = I18N.en[key];
   else if(I18N.ru && I18N.ru[key] !== undefined) s = I18N.ru[key];
   else s = key;
   if(vars){ for(const k in vars){ s = s.split('{' + k + '}').join(String(vars[k])); } }
@@ -5679,21 +5841,24 @@ function langNoteText(){
 }
 function resolveLang(pref){
   if(pref && pref.mode === 'manual') return pref.lang;
-  return telegramLang() || 'en';
+  if(pref && pref.mode === 'auto') return telegramLang() || 'en';
+  // Первый запуск: английский. Telegram не сообщает приложению язык интерфейса надёжно
+  // (только язык аккаунта — он часто равен языку системы и обновляется с задержкой).
+  return 'en';
 }
 async function loadLang(){
   const pref = readLangPref();
-  langMode = pref ? pref.mode : 'auto';
+  langMode = pref ? pref.mode : 'default';
   currentLang = resolveLang(pref);
-  applyI18n();
-  // Облачная копия ручного выбора нужна только на устройстве, где своего выбора ещё нет.
+  applyI18n(); updateLangPill();
+  // Облачная копия выбора нужна только на устройстве, где своего выбора ещё нет.
   if(!pref){
     try {
       const raw = await storeGet(LANG_KEY);
       const cp = parseLangPref(raw);
-      if(cp && cp.mode === 'manual'){
+      if(cp){
         try { localStorage.setItem(LANG_KEY, raw); } catch(e){}
-        langMode = 'manual'; currentLang = cp.lang;
+        langMode = cp.mode; currentLang = resolveLang(cp);
         applyI18n(); refreshDynamicLang();
       }
     } catch(e){}
@@ -5713,7 +5878,24 @@ async function setLang(choice){   // 'auto' или код языка
 }
 // Динамические части интерфейса (списки, подписи настроек, шаблоны) перерисовываем сразу,
 // чтобы весь экран переключился на новый язык без перезапуска.
+// Подписи на экране PIN, которые выставляются кодом (а не атрибутами data-i18n).
+function refreshLockTexts(){
+  if(cryptoKey) return;
+  if(pinMode === 'unlock'){ $('lockHint').textContent = t('pin.enterHint'); $('pinSubmitBtn').textContent = t('pin.open'); }
+  else if(pinMode === 'create'){ $('pinError').textContent = t('pin.createHint'); $('pinSubmitBtn').textContent = t('pin.next'); }
+  else if(pinMode === 'confirm'){ $('pinError').textContent = t('pin.repeatHint'); $('pinSubmitBtn').textContent = t('pin.create'); }
+  try { refreshAltAuthRow(); } catch(e){}
+}
+function updateLangPill(){
+  ['langPillCode', 'langPillCode2'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = String(currentLang || 'en').toUpperCase();
+  });
+}
 function refreshDynamicLang(){
+  refreshLockTexts();
+  updateLangPill();
+  try { updateConsentUI(); } catch(e){}
   renderLangRow();
   updateSortLabel();
   try { renderThemeRow(currentTheme); } catch(e){}
@@ -5734,7 +5916,7 @@ function renderLangRow(){
   const title = document.getElementById('langRowTitle'), sub = document.getElementById('langRowSub');
   if(!title || !sub) return;
   if(langMode === 'auto'){ title.textContent = t('lang.auto'); sub.textContent = LANG_NAMES[currentLang] || ''; }
-  else { title.textContent = LANG_NAMES[currentLang] || ''; sub.textContent = t('lang.manual'); }
+  else { title.textContent = LANG_NAMES[currentLang] || ''; sub.textContent = langMode === 'default' ? t('lang.default') : t('lang.manual'); }
 }
 const ICON_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
 function openLangSheet(){
@@ -5747,7 +5929,7 @@ function openLangSheet(){
     list.appendChild(d);
   };
   add('auto', svgWrap(ICONS_SVG['🌐'], 20), t('lang.auto'), LANG_NAMES[telegramLang() || 'en'], langMode === 'auto');
-  SUPPORTED_LANGS.forEach(id => add(id, id.toUpperCase(), LANG_NAMES[id], '', langMode === 'manual' && currentLang === id));
+  SUPPORTED_LANGS.forEach(id => add(id, id.toUpperCase(), LANG_NAMES[id], '', langMode !== 'auto' && currentLang === id));
   $('langNote').textContent = langNoteText();
   $('langSheetMenu').style.display = 'flex';
   const sel = list.querySelector('.lang-item.sel'); if(sel && sel.scrollIntoView){ try { sel.scrollIntoView({block:'center'}); } catch(e){} }
@@ -6558,7 +6740,7 @@ function storeKeysFallback(){
 // Предзагрузка при запуске: ОДИН запрос за всеми ключами старта (метаданные, тема, язык, блокировка,
 // конфиг, индекс), затем в фоне — зашифрованные карточки. К моменту ввода PIN всё уже в памяти.
 function bootPrefetch(){
-  const keys = [META_KEY, META_BACKUP].concat(LEGACY_META, [THEME_KEY, COLOR_KEY, LANG_KEY, PIN_LOCKOUT_KEY, CONF_KEY, CONF_BACKUP, INDEX_KEY, INDEX_BACKUP]);
+  const keys = [META_KEY, META_BACKUP].concat(LEGACY_META, [THEME_KEY, COLOR_KEY, LANG_KEY, CONSENT_KEY, PIN_LOCKOUT_KEY, CONF_KEY, CONF_BACKUP, INDEX_KEY, INDEX_BACKUP]);
   const p = storeGetMany(keys);
   p.then(() => {
     try {
@@ -6794,6 +6976,7 @@ function buildPinPad(){
   });
 }
 function onPinKey(k){
+  if(consentActive) return;
   if(k==='⌫'){ pinBuffer = pinBuffer.slice(0,-1); $('pinError').textContent = ''; renderPinDots(); return; }
   if(pinBuffer.length>=9) return;
   pinBuffer += k;
@@ -6926,6 +7109,7 @@ async function checkLockoutOnLoad(){
   if(state.lockUntil && state.lockUntil > Date.now()) startLockoutCountdown(state.lockUntil);
 }
 async function tryPin(){
+  if(consentActive) return;
   if(pinMode==='unlock' && lockoutUntilMs > Date.now()) return;
   if(pinBuffer.length < 4){ $('pinError').textContent = t('pin.minDigits'); return; }
   if(pinMode==='unlock'){
@@ -7302,6 +7486,7 @@ async function onPatternToggle(){
 }
 
 function openVault(){
+  if(!hasConsent()){ resetLockTimer(); showConsent(() => openVault()); return; }
   currentFolderId = null;
   isFavView = false;
   updateNavTitle('Safe+');
@@ -8985,6 +9170,7 @@ async function openSettings(){
     const ps = perfSnapshot(), dash = v => (v === undefined || v === null) ? '—' : v;
     $('perfStatus').textContent = t('perf.line', {html: dash(ps.html), sdk: dash(ps.sdk), ui: dash(ps.ui), cloud: dash(ps.cloud)});
   } catch(e){}
+  try { $('consentStatus').textContent = consentStatusText(); } catch(e){}
   const tc = trashCount();
   const badge = $('trashCountBadge');
   if(badge) badge.textContent = tc ? t('trash.badge', {n: tc, max: TRASH_LIMIT}) : t('trash.badgeEmpty');
@@ -9263,6 +9449,9 @@ async function init(){
   const bootP = bootPrefetch();
   PERF.boot0 = perfNow();
   syncTelegramChrome();
+  // Первый запуск на этом устройстве (нет ни согласия, ни известного хранилища): сначала документы, PIN — потом.
+  if(!hasConsent() && !readLocalMeta()){ showConsent(() => { show('lockScreen'); }); }
+  else document.documentElement.classList.remove('need-consent');
   // Язык — синхронная часть применяется мгновенно, без ожидания сети.
   loadLang();
   // Клавиатуру PIN рисуем СРАЗУ — до любых обращений к хранилищу Telegram.
@@ -9284,6 +9473,14 @@ async function init(){
   PERF.cloud = Math.round(perfNow() - PERF.boot0);
   const r = await reconcileMeta();
   PERF.ready = Math.round(perfNow());
+  let consentReleased = false;
+  if(!r.error){
+    const cc = readConsent(_cache.get(CONSENT_KEY));
+    if(cc && !localConsent()){ _consentMem = cc; try { localStorage.setItem(CONSENT_KEY, JSON.stringify(cc)); } catch(e){} }
+    // согласие уже есть в облаке ИЛИ хранилище уже существует (старый пользователь) — PIN не блокируем,
+    // а экран согласия покажем один раз сразу после разблокировки
+    if(consentActive && (cc || r.found)){ consentActive = false; _consentDone = null; consentReleased = true; }
+  }
   if(r.error){
     if(!local){
       storageError = true;
@@ -9297,6 +9494,7 @@ async function init(){
     storageError = false;
     if(!local || !r.same) meta = applyMetaUI(r.found);
   }
+  if(consentReleased && !(meta && meta.hasPattern)) show('lockScreen');
   // Биометрия готовится параллельно и больше не задерживает экран.
   bioPromise.then(() => { bioAvailable = isBioAvailable(); refreshAltAuthRow(meta); maybeAutoBiometric(meta); });
 }
@@ -9647,7 +9845,343 @@ function closeAllOverlays(){
   ['addMenu','mainMenu','folderActionsMenu','folderIconSheet','cardActionsMenu','shareSheetMenu','sortSheetMenu','langSheetMenu','pickSheetMenu','warnModal','dialogMenu']
     .forEach(id => { const el = $(id); if(el) el.style.display = 'none'; });
 }
+// ============ Согласие с документами + чтение «до конца» ============
+const DOCS = {
+  terms:   { ru: `# Условия использования Safe+
+
+Версия 1.0 · 26 ноября 2026 г.
+
+## 1. О приложении
+
+Safe+ — менеджер паролей. Он работает как веб-приложение, в том числе как Telegram Mini App. Предоставляется бесплатно и «как есть».
+
+## 2. Возраст
+
+Приложение предназначено для лиц старше 18 лет. Принимая условия, вы подтверждаете, что вам исполнилось 18.
+
+## 3. Невозможность восстановления
+
+Данные шифруются на вашем устройстве ключом, который получается из PIN-кода. Разработчик не знает ваш PIN и не может расшифровать или восстановить данные. Если вы забыли PIN и потеряли ключ восстановления, доступ к данным утрачен навсегда.
+
+## 4. Ваша ответственность
+
+Вы отвечаете за:
+
+- сохранность PIN-кода и ключа восстановления; ключ показывается один раз, хранить его нужно отдельно, не в Telegram и не рядом с резервной копией;
+- выбор надёжного PIN: рекомендуем 6–9 цифр, 4 цифры подбираются относительно легко, если зашифрованные данные попали к посторонним;
+- защиту своего устройства и аккаунта Telegram;
+- создание и хранение резервных копий.
+
+## 5. Хранение и лимиты
+
+Данные хранятся в облаке вашего Telegram (CloudStorage) или, если оно недоступно, в памяти браузера. Потеря аккаунта Telegram, очистка браузера или сбои этих сервисов могут привести к потере данных. Действуют ограничения Telegram: до 1024 ключей, до 4096 символов в записи. Корзина хранит до 50 элементов 30 дней.
+
+## 6. Резервные копии
+
+Копия создаётся вручную как текстовая строка и попадает в буфер обмена. Другие приложения могут прочитать буфер, поэтому не оставляйте копию в открытом виде. Приложение может очистить буфер через 30 секунд (настраивается).
+
+## 7. Безопасность без гарантий
+
+Шифрование снижает риски, но не исключает их: заражённое устройство, слабый PIN, утечка ключа восстановления или аккаунта обходят защиту. Графический ключ и биометрия — удобство, а не усиление защиты. Приложение не проходило независимый аудит безопасности. Единственную копию особо важных данных (например, seed-фраз с крупными суммами) лучше хранить ещё и офлайн.
+
+## 8. Допустимое использование
+
+Приложение разрешено использовать только законными способами.
+
+## 9. Сторонние сервисы и партнёрская ссылка
+
+Приложение использует Telegram, хостинг GitHub Pages, сервис иконок сайтов Google и открывает сторонние сайты по вашему действию. Эти сервисы работают по своим правилам, разработчик за них не отвечает.
+
+**Ссылка на бота «Unlist VPN» на экране ввода PIN — партнёрская:** разработчик может получать вознаграждение за регистрации по ней. Бот и его услуги принадлежат третьей стороне. Переход по ссылке не передаёт содержимое вашего хранилища.
+
+## 10. Отказ от гарантий и ответственность
+
+Приложение предоставляется без гарантий бесперебойной работы и отсутствия ошибок. В пределах, допускаемых законом, разработчик не отвечает за потерю данных, компрометацию ваших аккаунтов и иной ущерб от использования приложения. Права, которые нельзя ограничить договором, сохраняются.
+
+## 11. Прекращение
+
+Вы можете прекратить использование в любой момент. Чтобы удалить данные: Настройки → Опасная зона → Сбросить всё (действие необратимо).
+
+## 12. Изменения
+
+При существенных изменениях версия документа меняется, и приложение попросит согласиться заново.
+
+## 13. Связь
+
+Отдельного канала связи в приложении пока нет. Если он появится, будет указан в Настройках.`, en: `# Terms & Conditions — Safe+
+
+Version 1.0 · November 26, 2026
+
+## 1. About the app
+
+Safe+ is a password manager. It runs as a web app, including as a Telegram Mini App. It is provided free of charge and "as is".
+
+## 2. Age
+
+The app is intended for people aged 18 and over. By accepting these terms you confirm that you are at least 18.
+
+## 3. No recovery
+
+Your data is encrypted on your device with a key derived from your PIN. The developer does not know your PIN and cannot decrypt or recover your data. If you forget your PIN and lose your recovery key, access to your data is lost forever.
+
+## 4. Your responsibility
+
+You are responsible for:
+
+- keeping your PIN and recovery key safe — the recovery key is shown only once; store it separately, not in Telegram and not next to a backup;
+- choosing a strong PIN: we recommend 6–9 digits; 4 digits can be guessed relatively easily if the encrypted data falls into the wrong hands;
+- protecting your device and your Telegram account;
+- creating and storing backups.
+
+## 5. Storage and limits
+
+Data is stored in your Telegram cloud (CloudStorage) or, if it is unavailable, in the browser's storage. Losing your Telegram account, clearing the browser, or failures of these services may lead to data loss. Telegram limits apply: up to 1024 keys, up to 4096 characters per entry. The trash keeps up to 50 items for 30 days.
+
+## 6. Backups
+
+A backup is created manually as a text string and is placed on the clipboard. Other apps may read the clipboard, so do not leave a backup in plain sight. The app can clear the clipboard after 30 seconds (configurable).
+
+## 7. Security without guarantees
+
+Encryption reduces risks but does not eliminate them: an infected device, a weak PIN, or a leaked recovery key or account can bypass protection. Pattern lock and biometrics are a convenience, not extra protection. The app has not undergone an independent security audit. Keep a single copy of especially important data (for example, seed phrases with large sums) offline as well.
+
+## 8. Acceptable use
+
+You may use the app only in lawful ways.
+
+## 9. Third-party services and the partner link
+
+The app uses Telegram, GitHub Pages hosting, Google's site-icon service, and opens third-party sites at your request. These services operate under their own rules; the developer is not responsible for them.
+
+**The link to the "Unlist VPN" bot on the PIN screen is a partner link:** the developer may receive a reward for sign-ups through it. The bot and its services belong to a third party. Following the link does not transmit the contents of your vault.
+
+## 10. Disclaimer and liability
+
+The app is provided without warranties of uninterrupted operation or absence of errors. To the extent permitted by law, the developer is not liable for data loss, compromise of your accounts, or other damage resulting from use of the app. Rights that cannot be limited by contract remain unaffected.
+
+## 11. Termination
+
+You may stop using the app at any time. To delete your data: Settings → Danger zone → Reset everything (irreversible).
+
+## 12. Changes
+
+If the terms change materially, the document version changes and the app will ask you to accept again.
+
+## 13. Contact
+
+There is no separate contact channel in the app yet. If one appears, it will be listed in Settings.` },
+  privacy: { ru: `# Политика конфиденциальности Safe+
+
+Версия 1.0 · 26 ноября 2026 г.
+
+## 1. Принцип
+
+Содержимое вашего хранилища принадлежит только вам и шифруется до сохранения. Мы не заявляем об абсолютной защите.
+
+## 2. Что хранится
+
+Пароли, логины, ключи, заметки и другое, что вы сохраните. Всё содержимое карточек, названия папок, корзина и настройки хранилища шифруются перед сохранением.
+
+## 3. Шифрование
+
+Используется Web Crypto API: AES-256-GCM (шифрование), PBKDF2 с SHA-256 и 150 000 итераций (получение ключа из PIN-кода или ключа восстановления), случайная соль (16 байт) и случайный вектор инициализации (12 байт). Ключ создаётся на вашем устройстве. PIN-код нигде не сохраняется, хранится только проверочный блок. Биометрию (отпечаток, лицо) приложение не получает: проверку выполняет Telegram и устройство.
+
+**3.1. Что НЕ зашифровано.** Служебные сведения лежат открыто: соль, число записей в хранилище, длина PIN-кода, какие способы входа включены (графический ключ, биометрия, ключ восстановления), тема, язык, счётчик неверных попыток ввода PIN и время блокировки. Копия части служебных сведений кэшируется в памяти браузера для быстрого запуска.
+
+## 4. Где хранятся данные
+
+В Telegram CloudStorage (если приложение запущено в Telegram), иначе в localStorage браузера. Сохранность зависит от Telegram, устройства и браузера.
+
+## 5. Доступ разработчика
+
+В приложении нет сервера разработчика, куда отправлялось бы содержимое хранилища, нет рекламы и аналитики поведения. Разработчик не может прочитать ваши данные и не знает ваш PIN. Но приложение загружается с хостинга при каждом запуске, и разработчик может публиковать новые версии кода. Поэтому доверие к разработчику остаётся частью модели безопасности.
+
+## 6. Хостинг и сторонние запросы
+
+- Хостинг GitHub Pages получает технические данные запроса (например, IP-адрес). Они обрабатываются GitHub по его правилам.
+- Скрипт Telegram SDK загружается с telegram.org.
+- **Иконки сайтов.** Если вы привязали карточке иконку сайта, при её показе браузер запрашивает иконку у Google. Google получает домен сайта и технические данные (IP-адрес). Это единственный случай, когда приложение само сообщает третьей стороне, на каких сайтах у вас есть аккаунты. Если не хотите, не используйте иконки сайтов.
+- Сайты, которые вы открываете из карточек, получают обычные данные визита.
+
+## 7. Telegram
+
+Telegram обрабатывает данные по своим правилам и политике конфиденциальности. Разработчик не контролирует их. В облаке Telegram лежит зашифрованное содержимое.
+
+## 8. Партнёрская ссылка
+
+На экране ввода PIN есть партнёрская ссылка на бота «Unlist VPN». Переход по ней открывает чат с ботом в Telegram. Содержимое вашего хранилища не передаётся. Дальше действуют правила Telegram и владельца бота.
+
+## 9. PIN, ключ восстановления, резервные копии
+
+Не сообщайте PIN, не храните ключ восстановления и копии в открытом виде. Разработчик не может гарантировать сохранность, если средства доступа раскрыты или устройство скомпрометировано. Блокировка после ошибок работает только внутри приложения. Она не защитит, если зашифрованные данные скопированы и подбираются на компьютере, поэтому нужен длинный PIN.
+
+## 10. Удаление
+
+Настройки → Опасная зона → Сбросить всё удаляет данные приложения из хранилища. Разработчик данных не хранит, поэтому не может ни удалить, ни восстановить их за вас.
+
+## 11. Возраст
+
+Приложение для лиц старше 18 лет.
+
+## 12. Изменения
+
+При существенных изменениях версия меняется, и приложение попросит согласиться заново. Актуальный текст всегда доступен в Настройках.
+
+## 13. Связь
+
+Отдельного канала связи пока нет. Если появится, будет указан в Настройках.`, en: `# Privacy Policy — Safe+
+
+Version 1.0 · November 26, 2026
+
+## 1. Principle
+
+The contents of your vault belong only to you and are encrypted before being saved. We do not claim absolute protection.
+
+## 2. What is stored
+
+Passwords, logins, keys, notes and anything else you choose to save. All card contents, folder names, the trash and vault settings are encrypted before saving.
+
+## 3. Encryption
+
+The Web Crypto API is used: AES-256-GCM (encryption), PBKDF2 with SHA-256 and 150,000 iterations (deriving the key from your PIN or recovery key), a random salt (16 bytes) and a random initialization vector (12 bytes). The key is created on your device. The PIN is never stored; only a verification block is kept. The app does not receive your biometrics (fingerprint, face): verification is performed by Telegram and your device.
+
+**3.1. What is NOT encrypted.** Service information is stored in the open: the salt, the number of entries in the vault, the PIN length, which sign-in methods are enabled (pattern, biometrics, recovery key), the theme, the language, the count of failed PIN attempts and the lockout time. A copy of part of this service information is cached in browser memory for faster start-up.
+
+## 4. Where data is stored
+
+In Telegram CloudStorage (when the app is launched inside Telegram), otherwise in the browser's localStorage. Durability depends on Telegram, your device and your browser.
+
+## 5. Developer access
+
+The app has no developer server to which vault contents are sent, no advertising and no behavioral analytics. The developer cannot read your data and does not know your PIN. However, the app is loaded from a host on every launch and the developer can publish new versions of the code. Trust in the developer therefore remains part of the security model.
+
+## 6. Hosting and third-party requests
+
+- GitHub Pages hosting receives technical request data (for example, your IP address). GitHub processes it under its own rules.
+- The Telegram SDK script is loaded from telegram.org.
+- **Site icons.** If you attached a site icon to a card, the browser requests that icon from Google when it is shown. Google receives the site's domain and technical data (IP address). This is the only case in which the app itself tells a third party which sites you have accounts on. If you don't want this, don't use site icons.
+- Sites you open from cards receive ordinary visit data.
+
+## 7. Telegram
+
+Telegram processes data under its own rules and privacy policy. The developer does not control them. Only encrypted content is stored in the Telegram cloud.
+
+## 8. Partner link
+
+The PIN screen contains a partner link to the "Unlist VPN" bot. Following it opens a chat with the bot in Telegram. The contents of your vault are not transmitted. After that, the rules of Telegram and the bot's owner apply.
+
+## 9. PIN, recovery key, backups
+
+Do not share your PIN; do not keep your recovery key or backups in plain sight. The developer cannot guarantee safety if your access credentials are exposed or your device is compromised. The lockout after failed attempts works only inside the app. It will not protect you if the encrypted data is copied and guessed on a computer, so a long PIN is needed.
+
+## 10. Deletion
+
+Settings → Danger zone → Reset everything removes the app's data from storage. The developer does not store your data, so cannot delete or restore it for you.
+
+## 11. Age
+
+The app is for people aged 18 and over.
+
+## 12. Changes
+
+If the policy changes materially, the version changes and the app will ask you to accept again. The current text is always available in Settings.
+
+## 13. Contact
+
+There is no separate contact channel yet. If one appears, it will be listed in Settings.` }
+};
+const docRead = { terms: false, privacy: false };
+let _docReturn = 'consentScreen', _docKind = null, _docTrack = false, _consentDone = null, _consentMem = null;
+function readConsent(raw){ try { const o = JSON.parse(raw); if(o && o.v >= CONSENT_VERSION) return o; } catch(e){} return null; }
+function localConsent(){ try { return readConsent(localStorage.getItem(CONSENT_KEY)); } catch(e){ return null; } }
+function hasConsent(){ return !!(localConsent() || _consentMem); }
+async function acceptConsent(){
+  const rec = { v: CONSENT_VERSION, ts: Date.now(), lang: currentLang };
+  _consentMem = rec;
+  const raw = JSON.stringify(rec);
+  try { localStorage.setItem(CONSENT_KEY, raw); } catch(e){}
+  try { await storeSet(CONSENT_KEY, raw); } catch(e){}
+  return rec;
+}
+function renderDoc(text){
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  return String(text).trim().split(/\n{2,}/).map(block => {
+    const lines = block.split('\n');
+    if(lines.every(l => /^- /.test(l))) return '<ul>' + lines.map(l => '<li>' + inline(l.slice(2)) + '</li>').join('') + '</ul>';
+    if(/^## /.test(block)) return '<h3>' + inline(block.slice(3)) + '</h3>';
+    if(/^# /.test(block)) return '<h2>' + inline(block.slice(2)) + '</h2>';
+    return '<p>' + inline(block).replace(/\n/g, '<br>') + '</p>';
+  }).join('');
+}
+function setDocRow(name, done){
+  $('doc' + name + 'State').textContent = done ? '✓ ' + t('doc.done') : t('doc.read');
+  $('doc' + name + 'Row').classList.toggle('done', done);
+}
+function updateConsentUI(){
+  const rt = docRead.terms, rp = docRead.privacy;
+  setDocRow('Terms', rt); setDocRow('Privacy', rp);
+  $('chkTerms').disabled = !rt; $('chkPrivacy').disabled = !rp;
+  $('chkTermsRow').classList.toggle('locked', !rt); $('chkPrivacyRow').classList.toggle('locked', !rp);
+  $('consentAgreeBtn').disabled = !(rt && rp && $('chkTerms').checked && $('chkPrivacy').checked);
+}
+function showConsent(onDone){
+  consentActive = true; _consentDone = onDone || null;
+  $('chkTerms').checked = false; $('chkPrivacy').checked = false;
+  updateConsentUI(); updateLangPill();
+  document.documentElement.classList.remove('need-consent');
+  show('consentScreen');
+}
+async function onConsentAgree(){
+  if($('consentAgreeBtn').disabled) return;
+  await acceptConsent();
+  consentActive = false;
+  const cb = _consentDone; _consentDone = null;
+  if(cb) cb();
+}
+function docLang(){ return currentLang === 'ru' ? 'ru' : 'en'; }
+function openDoc(kind, from, track){
+  _docKind = kind; _docReturn = from; _docTrack = !!track;
+  $('docTitle').textContent = t(kind === 'terms' ? 'doc.terms' : 'doc.privacy');
+  $('docBody').innerHTML = renderDoc(DOCS[kind][docLang()]);
+  $('docNote').textContent = (currentLang !== 'ru' && currentLang !== 'en') ? t('doc.langNote') : '';
+  $('docHint').textContent = (_docTrack && !docRead[kind]) ? t('doc.scrollHint') : (_docTrack ? t('doc.readDone') : '');
+  $('docProgress').style.width = '0%';
+  show('docScreen');
+  $('docBody').scrollTop = 0;
+  setTimeout(onDocScroll, 80);   // короткий документ / большой экран: конец уже виден
+}
+function onDocScroll(){
+  const b = $('docBody');
+  const max = b.scrollHeight - b.clientHeight;
+  const p = max <= 0 ? 1 : Math.min(1, b.scrollTop / max);
+  $('docProgress').style.width = Math.round(p * 100) + '%';
+  if(_docTrack && !docRead[_docKind] && (max <= 8 || b.scrollTop >= max - 24)){
+    docRead[_docKind] = true;
+    $('docHint').textContent = t('doc.readDone');
+    if(navigator.vibrate) navigator.vibrate(15);
+    updateConsentUI();
+  }
+}
+function closeDoc(){ show(_docReturn); }
+function consentStatusText(){
+  const c = localConsent() || _consentMem;
+  if(!c) return t('settings.legalNone');
+  return t('settings.legalAccepted', { date: new Date(c.ts).toLocaleDateString(LOCALES[currentLang] || 'en-US'), ver: c.v + '.0' });
+}
+$('docTermsRow').onclick = () => openDoc('terms', 'consentScreen', true);
+$('docPrivacyRow').onclick = () => openDoc('privacy', 'consentScreen', true);
+$('openTermsRow').onclick = () => openDoc('terms', 'settingsScreen', false);
+$('openPrivacyRow').onclick = () => openDoc('privacy', 'settingsScreen', false);
+$('docBack').onclick = closeDoc;
+$('docDone').onclick = closeDoc;
+$('docBody').addEventListener('scroll', onDocScroll, { passive: true });
+$('chkTerms').addEventListener('change', updateConsentUI);
+$('chkPrivacy').addEventListener('change', updateConsentUI);
+$('consentAgreeBtn').onclick = onConsentAgree;
+$('langPill2').onclick = openLangSheet;
+try { $('consentSafe').src = document.querySelector('.lock-safe').src; } catch(e){}
 $('langRow').onclick = openLangSheet;
+$('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
 $('openLinksInMiniToggle').onchange = async () => {
   vault.settings.openLinksInMiniApp = $('openLinksInMiniToggle').checked;
