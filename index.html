@@ -1,8 +1,10 @@
 <!DOCTYPE html>
+<!-- Safe+ v1.1.0 · build 2026-11-29 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
+<meta name="app-version" content="1.1.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -748,6 +750,25 @@
   .doc-note{text-align:center;font-size:12px;color:var(--hint);font-weight:600;margin-bottom:6px}
   .doc-note:empty{display:none}
   #docDone{margin:0;padding:14px 20px;border-radius:16px}
+
+  /* ================= графический ключ ================= */
+  #patternScreen.active{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  #patternWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:6px 0 14px}
+  .pattern-card{position:relative;width:min(340px, 86vw);aspect-ratio:1/1;border-radius:34px;overflow:hidden;
+    background:var(--ios-bg-elevated);box-shadow:var(--ios-shadow-m);transition:box-shadow .25s}
+  .pattern-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 0%, var(--ios-fill) 0%, transparent 72%)}
+  #patternCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;display:block;background:transparent}
+  .pattern-card.ok{box-shadow:0 0 0 2px rgba(23,199,135,.65), var(--ios-shadow-m)}
+  .pattern-card.err{box-shadow:0 0 0 2px rgba(255,77,94,.65), var(--ios-shadow-m)}
+  .pattern-card.shake{animation:patShake .45s}
+  @keyframes patShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  #patternStatus{margin:0;min-height:38px;padding:9px 18px;border-radius:999px;font-size:14.5px;font-weight:700;text-align:center;
+    background:var(--ios-fill-tertiary);color:var(--ios-label-secondary);border:1px solid var(--ios-separator);
+    transition:background .2s, color .2s}
+  #patternStatus:empty{visibility:hidden}
+  #patternStatus.error{background:rgba(255,77,94,.12);color:var(--ios-red);border-color:rgba(255,77,94,.3)}
+  .lock-ver{margin-top:8px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--ios-label-tertiary)}
 </style>
 </head><body>
 
@@ -773,6 +794,7 @@
       <span class="promo-text"><span class="promo-title">Unlist VPN</span><span class="promo-sub" data-i18n="promo.sub">VPN в Telegram</span></span>
       <span class="promo-go" data-i18n="pin.open">Открыть</span>
     </a>
+    <div class="lock-ver" id="lockVer"></div>
   </div>
 </div>
 
@@ -808,7 +830,7 @@
   <h1><span class="back" id="patternBack">‹</span> <span id="patternTitle">Графический ключ</span></h1>
   <p class="info" id="patternDesc">Соедините минимум 4 точки.</p>
   <div id="patternWrap">
-    <canvas id="patternCanvas" width="600" height="600"></canvas>
+    <div class="pattern-card" id="patternCard"><canvas id="patternCanvas"></canvas></div>
     <p id="patternStatus"></p>
   </div>
   <button id="patternCancelBtn" class="sec" data-i18n="action.cancel" style="margin-top:16px;display:none">Отмена</button>
@@ -1072,6 +1094,13 @@
       </div>
       <label class="switch"><input type="checkbox" id="patternToggle"><span class="slider"></span></label>
     </div>
+    <div class="switch-row">
+      <div>
+        <div class="sr-label"><span data-i18n="settings.patternLine">Показывать линию при вводе ключа</span></div>
+        <div class="sr-sub" data-i18n="settings.patternLineSub">Выключите, чтобы след рисунка не был виден посторонним</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="patternLineToggle"><span class="slider"></span></label>
+    </div>
     <div class="switch-row" id="bioSwitchRow">
       <div>
         <div class="sr-label"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 0-5.2 2-5.2 5v1"/><path d="M17.2 9V8c0-2.2-1.5-3.6-3-3.6"/><path d="M7 9v1c0 4.4-1 7-3 8"/><path d="M17 9v1c0 4.4 1 6.4 2 7.4"/><path d="M10 20.5c1-1.2 1-3 1-6v-2"/><path d="M13 20.5c1.2-1.3 1.2-5 1.2-8V11"/></svg></span> <span id="bioLabel">Отпечаток / Face ID</span></div>
@@ -1081,6 +1110,7 @@
     </div>
   </div>
   <button id="openBioSettingsBtn" class="sec" style="margin-top:8px;display:none"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span data-i18n="settings.bioSettingsBtn">Открыть настройки биометрии</span></button>
+  <p class="status" data-i18n="bio.noteLimits" style="margin-bottom:8px"></p>
   <p class="status" data-i18n="settings.pinWarning" style="margin-bottom:16px">⚠️ PIN-код забывать нельзя — он базовый способ доступа.</p>
 
   <label style="margin-top:16px" data-i18n="settings.recoveryLabel">Восстановление доступа</label>
@@ -1113,6 +1143,7 @@
   <label style="margin-top:32px" data-i18n="settings.dangerZone">Опасная зона</label>
   <button id="lockNowBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span data-i18n="menu.lock">Заблокировать</span></button>
   <button id="resetBtn" class="danger"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="settings.resetAllBtn">Сбросить всё</span></button>
+  <p class="status" id="versionStatus" style="text-align:center;margin-top:18px;opacity:.8"></p>
 </div>
 
 <div id="restoreScreen" class="screen">
@@ -1300,7 +1331,8 @@
   ready: () => {}, expand: () => {}, CloudStorage: null, themeParams: {},
   BiometricManager: null
 };
-let consentActive = false;   // экран согласия открыт: вводить PIN нельзя
+let consentActive = false;
+const APP_VERSION = '1.1.0'; const APP_BUILD = '2026-11-29';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1443,6 +1475,13 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'app.version': 'Версия {ver} · сборка {build}',
+    'bio.tokenSaveFailed': 'Не удалось сохранить ключ в защищённом хранилище устройства',
+    'bio.tokenMissing': 'Биометрический ключ не найден — отключите и заново включите биометрию в Настройках',
+    'bio.noteLimits': 'Telegram передаёт приложениям только надёжную биометрию: отпечаток (и Face ID на iPhone). Распознавание лица на многих Android-телефонах, например Xiaomi, приложениям недоступно — используйте отпечаток.',
+    'settings.patternLine': 'Показывать линию при вводе ключа',
+    'settings.patternLineSub': 'Выключите, чтобы след рисунка не был виден посторонним',
+    'pattern.checking': 'Проверяем…',
     'consent.title': 'Добро пожаловать в Safe+',
     'consent.sub': 'Перед началом работы ознакомьтесь с документами и примите их.',
     'consent.keyTitle': 'Главное',
@@ -1893,6 +1932,13 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'app.version': 'Version {ver} · build {build}',
+    'bio.tokenSaveFailed': 'Could not save the key in the device\'s secure storage',
+    'bio.tokenMissing': 'Biometric key not found — turn biometrics off and on again in Settings',
+    'bio.noteLimits': 'Telegram gives apps only strong biometrics: fingerprint (and Face ID on iPhone). Face recognition on many Android phones, such as Xiaomi, is not available to apps — use the fingerprint instead.',
+    'settings.patternLine': 'Show the line while drawing the pattern',
+    'settings.patternLineSub': 'Turn off so onlookers can\'t see the trail of your pattern',
+    'pattern.checking': 'Checking…',
     'consent.title': 'Welcome to Safe+',
     'consent.sub': 'Before using Safe+, please review and accept the following documents.',
     'consent.keyTitle': 'The essentials',
@@ -2343,6 +2389,7 @@ const I18N = {
     'tpl.blank': 'Blank item',
   },
   uk: {
+    'app.version': 'Версія {ver} · збірка {build}',
     'lang.default': 'За замовчуванням',
     'dialog.confirm': 'Підтвердити',
     'dialog.useAnyway': 'Використати',
@@ -2773,6 +2820,7 @@ const I18N = {
     'tpl.blank': 'Порожня картка',
   },
   es: {
+    'app.version': 'Versión {ver} · compilación {build}',
     'lang.default': 'Predeterminado',
     'dialog.confirm': 'Confirmar',
     'dialog.useAnyway': 'Usar',
@@ -3203,6 +3251,7 @@ const I18N = {
     'tpl.blank': 'Tarjeta vacía',
   },
   de: {
+    'app.version': 'Version {ver} · Build {build}',
     'lang.default': 'Standard',
     'dialog.confirm': 'Bestätigen',
     'dialog.useAnyway': 'Verwenden',
@@ -3633,6 +3682,7 @@ const I18N = {
     'tpl.blank': 'Leerer Eintrag',
   },
   fr: {
+    'app.version': 'Version {ver} · build {build}',
     'lang.default': 'Par défaut',
     'dialog.confirm': 'Confirmer',
     'dialog.useAnyway': 'Utiliser',
@@ -4063,6 +4113,7 @@ const I18N = {
     'tpl.blank': 'Fiche vide',
   },
   pt: {
+    'app.version': 'Versão {ver} · build {build}',
     'lang.default': 'Padrão',
     'dialog.confirm': 'Confirmar',
     'dialog.useAnyway': 'Usar',
@@ -4493,6 +4544,7 @@ const I18N = {
     'tpl.blank': 'Item vazio',
   },
   tr: {
+    'app.version': 'Sürüm {ver} · yapı {build}',
     'lang.default': 'Varsayılan',
     'dialog.confirm': 'Onayla',
     'dialog.useAnyway': 'Kullan',
@@ -4923,6 +4975,7 @@ const I18N = {
     'tpl.blank': 'Boş kart',
   },
   it: {
+    'app.version': 'Versione {ver} · build {build}',
     'lang.default': 'Predefinito',
     'dialog.confirm': 'Conferma',
     'dialog.useAnyway': 'Usa',
@@ -5353,6 +5406,7 @@ const I18N = {
     'tpl.blank': 'Voce vuota',
   },
   pl: {
+    'app.version': 'Wersja {ver} · kompilacja {build}',
     'lang.default': 'Domyślnie',
     'dialog.confirm': 'Potwierdź',
     'dialog.useAnyway': 'Użyj',
@@ -6243,7 +6297,8 @@ function getBioType(){
 function bioLabelText(){
   const bt = getBioType();
   if(bt === 'face') return 'Face ID';
-  if(bt === 'fingerprint') return t('bio.fingerprint');
+  // Telegram называет тип «finger» (раньше я сравнивал с «fingerprint», поэтому подпись не распознавалась)
+  if(bt === 'finger' || bt === 'fingerprint') return t('bio.fingerprint');
   return t('settings.bioMethod');
 }
 function requestBioAccess(){
@@ -6260,19 +6315,43 @@ function openBioSettings(){
   try { bm.openSettings(); toast(t('bio.openSettingsHint')); }
   catch(e){ toast(t('err.cantOpenSettings')); }
 }
-function bioAuthenticate(reason){
+// Пока приложение само не сохранило токен (updateBiometricToken), Telegram возвращает при успешной
+// аутентификации ПУСТОЙ токен. Раньше это считалось ошибкой — отсюда «Не удалось добавить».
+function bioAuthenticateRaw(reason){
   return new Promise((resolve, reject) => {
     const bm = getBio();
     if(!bm){ reject(new Error('NOT_SUPPORTED')); return; }
-    try {
-      bm.authenticate({ reason: reason || t('bio.loginReason') }, (success, token) => {
-        if(success && token) resolve(token);
-        else reject(new Error(t('err.cancelled')));
-      });
-    } catch(e){ reject(e); }
+    let done = false;
+    const fin = (ok, token) => { if(done) return; done = true; resolve({ ok: !!ok, token: token || '' }); };
+    try { bm.authenticate({ reason: reason || t('bio.loginReason') }, fin); } catch(e){ reject(e); }
   });
 }
+async function bioAuthenticate(reason){
+  const r = await bioAuthenticateRaw(reason);
+  if(!r.ok) throw new Error(t('err.cancelled'));
+  if(!r.token) throw new Error('TOKEN_MISSING');
+  return r.token;
+}
+function bioUpdateToken(token){
+  return new Promise((resolve) => {
+    const bm = getBio();
+    if(!bm || typeof bm.updateBiometricToken !== 'function'){ resolve(false); return; }
+    try { bm.updateBiometricToken(token, (updated) => resolve(!!updated)); } catch(e){ resolve(false); }
+  });
+}
+// Пользователь мог изменить биометрию в настройках телефона — перед включением и в Настройках перепроверяем.
+async function bioReinit(){ bioInited = false; bioInitDone = false; await initBiometric(); bioAvailable = isBioAvailable(); }
+function bioErrorText(e){
+  const m = e && e.message;
+  if(m === 'ACCESS_DENIED') return t('bio.accessDenied');
+  if(m === 'NOT_AVAILABLE' || m === 'NOT_SUPPORTED') return t('bio.unavailable');
+  if(m === 'AUTH_FAILED') return t('bio.authFailed');
+  if(m === 'TOKEN_SAVE_FAILED') return t('bio.tokenSaveFailed');
+  if(m === 'TOKEN_MISMATCH') return t('bio.tokenMismatch');
+  return t('bio.addFailed');
+}
 async function createBiometricRecord(pinKey){
+  await bioReinit();
   const bm = getBio();
   if(!bm) throw new Error('NOT_SUPPORTED');
   if(!bm.isBiometricAvailable) throw new Error('NOT_AVAILABLE');
@@ -6280,7 +6359,13 @@ async function createBiometricRecord(pinKey){
     const granted = await requestBioAccess();
     if(!granted){ toast(t('bio.accessDenied')); throw new Error('ACCESS_DENIED'); }
   }
-  const token = await bioAuthenticate(t('bio.confirmAdd'));
+  // 1) случайный секрет кладём в защищённое хранилище устройства (Keychain / Keystore) через Telegram
+  const token = b64(crypto.getRandomValues(new Uint8Array(32)));
+  if(!(await bioUpdateToken(token))) throw new Error('TOKEN_SAVE_FAILED');
+  // 2) подтверждаем отпечатком/лицом и проверяем, что возвращается именно этот секрет
+  const r = await bioAuthenticateRaw(t('bio.confirmAdd'));
+  if(!r.ok) throw new Error('AUTH_FAILED');
+  if(r.token !== token){ await bioUpdateToken(''); throw new Error('TOKEN_MISMATCH'); }
   const bioSalt = crypto.getRandomValues(new Uint8Array(16));
   const bioKey = await deriveKey(token, bioSalt);
   const pkRaw = await crypto.subtle.exportKey('raw', pinKey);
@@ -6295,7 +6380,8 @@ async function tryUnlockWithBiometric(meta){
     return { error: t('bio.otherDevice') };
   if(!bm.isAccessGranted) return { error: t('bio.noAccess') };
   let token;
-  try { token = await bioAuthenticate(t('bio.loginReason')); } catch(e){ return { error: t('err.cancelled') }; }
+  try { token = await bioAuthenticate(t('bio.loginReason')); }
+  catch(e){ return { error: (e && e.message === 'TOKEN_MISSING') ? t('bio.tokenMissing') : t('err.cancelled') }; }
   let bioKey;
   try { bioKey = await deriveKey(token, unb64(meta.bioSalt)); } catch(e){ return { error: t('err.storage') }; }
   let obj;
@@ -6416,7 +6502,33 @@ async function tryUnlockWithPattern(patternKey, meta){
   } catch(e){ return { error: t('err.corrupted') }; }
 }
 
-const PATTERN = { canvas: null, ctx: null, size: 0, cells: [], active: false, sequence: [], pointerPos: null, bound: false };
+const PATLINE_KEY = 'safe_pat_line_v1';
+let patternShowLine = true;       // показывать линию при вводе (хранится вне шифрования: нужен до разблокировки)
+try { patternShowLine = localStorage.getItem(PATLINE_KEY) !== '0'; } catch(e){}
+const PATTERN = { canvas: null, ctx: null, size: 0, cells: [], active: false, sequence: [], pointerPos: null, bound: false, state: 'idle', colors: null, raf: 0 };
+function patternColors(){
+  let cs = null; try { cs = getComputedStyle(document.documentElement); } catch(e){}
+  const g = (n, d) => { try { const v = cs && cs.getPropertyValue && cs.getPropertyValue(n); return (v && String(v).trim()) || d; } catch(e){ return d; } };
+  const dark = document.documentElement.getAttribute('data-color-scheme') === 'dark';
+  return { a: g('--accent-grad-1', '#6B7077'), b: g('--accent-grad-2', '#3A3E43'), ink: dark ? '246,246,252' : '20,20,35', err: '#FF4D5E', ok: '#17C787' };
+}
+function colorAlpha(c, a){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim());
+  if(!m) return 'rgba(120,120,128,' + a + ')';
+  const n = parseInt(m[1], 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function easeOutBack(x){ const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+function patHaptic(kind){
+  try {
+    const h = tg.HapticFeedback;
+    if(h){
+      if(kind === 'tick' && h.selectionChanged){ h.selectionChanged(); return; }
+      if((kind === 'error' || kind === 'success') && h.notificationOccurred){ h.notificationOccurred(kind); return; }
+    }
+  } catch(e){}
+  try { if(navigator.vibrate) navigator.vibrate(kind === 'error' ? [30, 40, 30] : kind === 'success' ? [20, 40, 20] : 8); } catch(e){}
+}
 function initPatternCanvas(){
   PATTERN.canvas = $('patternCanvas');
   if(!PATTERN.canvas) return false;
@@ -6430,11 +6542,11 @@ function initPatternCanvas(){
   PATTERN.ctx.scale(dpr, dpr);
   PATTERN.size = cssSize;
   PATTERN.cells = [];
-  const padding = cssSize * 0.13;
-  const step = (cssSize - padding*2) / 2;
+  const padding = cssSize * 0.19;
+  const step = (cssSize - padding * 2) / 2;
   for(let r = 0; r < 3; r++){
     for(let c = 0; c < 3; c++){
-      PATTERN.cells.push({ idx: r*3 + c + 1, cx: padding + c*step, cy: padding + r*step });
+      PATTERN.cells.push({ idx: r * 3 + c + 1, cx: padding + c * step, cy: padding + r * step, t0: 0 });
     }
   }
   drawPattern();
@@ -6449,41 +6561,82 @@ function scheduleInitPatternCanvas(tries){
 function drawPattern(){
   if(!PATTERN.ctx) return;
   const ctx = PATTERN.ctx, size = PATTERN.size;
+  const C = PATTERN.colors || (PATTERN.colors = patternColors());
+  const st = PATTERN.state;
+  const colA = st === 'err' ? C.err : st === 'ok' ? C.ok : C.a;
+  const colB = st === 'err' ? C.err : st === 'ok' ? C.ok : C.b;
+  const seq = PATTERN.sequence;
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
   ctx.clearRect(0, 0, size, size);
-  if(PATTERN.sequence.length){
-    ctx.strokeStyle = 'rgba(90,95,102,0.9)';
-    ctx.lineWidth = size * 0.018;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();
-    PATTERN.sequence.forEach((cell, i) => {
-      if(i === 0) ctx.moveTo(cell.cx, cell.cy);
-      else ctx.lineTo(cell.cx, cell.cy);
-    });
-    if(PATTERN.active && PATTERN.pointerPos){ ctx.lineTo(PATTERN.pointerPos.x, PATTERN.pointerPos.y); }
-    ctx.stroke();
+  // линия (можно отключить в Настройках)
+  if(patternShowLine && seq.length){
+    const pts = seq.map(c => ({ x: c.cx, y: c.cy }));
+    if(PATTERN.active && PATTERN.pointerPos) pts.push(PATTERN.pointerPos);
+    const first = pts[0], last = pts[pts.length - 1];
+    const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+    grad.addColorStop(0, colA); grad.addColorStop(1, colB);
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = grad;
+    const path = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for(let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y); };
+    ctx.globalAlpha = 0.16; ctx.lineWidth = size * 0.058; path(); ctx.stroke();   // мягкое свечение
+    ctx.globalAlpha = 0.95; ctx.lineWidth = size * 0.022; path(); ctx.stroke();   // основная линия
+    ctx.restore();
   }
+  // точки
+  let animating = false;
   PATTERN.cells.forEach(c => {
-    const selected = PATTERN.sequence.find(s => s.idx === c.idx);
-    const r = size * 0.055;
-    ctx.beginPath();
-    ctx.arc(c.cx, c.cy, r + size*0.025, 0, Math.PI*2);
-    ctx.fillStyle = selected ? 'rgba(90,95,102,0.18)' : 'transparent';
-    if(selected) ctx.fill();
-    ctx.beginPath();
-    ctx.arc(c.cx, c.cy, r, 0, Math.PI*2);
-    ctx.fillStyle = selected ? '#5A5F66' : 'rgba(120,120,128,0.35)';
-    ctx.fill();
+    const selected = seq.indexOf(c) !== -1;
+    ctx.beginPath(); ctx.arc(c.cx, c.cy, size * 0.074, 0, Math.PI * 2);
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(' + C.ink + ',' + (selected ? 0 : 0.16) + ')'; ctx.stroke();
+    if(!selected){
+      ctx.beginPath(); ctx.arc(c.cx, c.cy, size * 0.02, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + C.ink + ',0.38)'; ctx.fill();
+      return;
+    }
+    const age = Math.min(1, (now - (c.t0 || 0)) / 260);
+    if(age < 1) animating = true;
+    const sc = easeOutBack(age);
+    ctx.beginPath(); ctx.arc(c.cx, c.cy, size * 0.098 * sc, 0, Math.PI * 2);
+    ctx.fillStyle = colorAlpha(colA, 0.16); ctx.fill();
+    const r = size * 0.044 * sc;
+    const g = ctx.createLinearGradient(c.cx - r, c.cy - r, c.cx + r, c.cy + r);
+    g.addColorStop(0, colA); g.addColorStop(1, colB);
+    ctx.beginPath(); ctx.arc(c.cx, c.cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); ctx.arc(c.cx - size * 0.01, c.cy - size * 0.012, size * 0.012 * sc, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
   });
+  if(PATTERN.raf && typeof cancelAnimationFrame === 'function'){ cancelAnimationFrame(PATTERN.raf); }
+  PATTERN.raf = animating && typeof requestAnimationFrame === 'function' ? requestAnimationFrame(drawPattern) : 0;
 }
 function hitCell(x, y){
-  const r = PATTERN.size * 0.09;
+  const r = PATTERN.size * 0.1;
   for(const c of PATTERN.cells){
     const dx = x - c.cx, dy = y - c.cy;
-    if(dx*dx + dy*dy < r*r) return c;
+    if(dx * dx + dy * dy < r * r) return c;
   }
   return null;
 }
-function resetPatternSequence(){ PATTERN.sequence = []; PATTERN.active = false; PATTERN.pointerPos = null; drawPattern(); }
+function resetPatternSequence(){
+  PATTERN.sequence = []; PATTERN.active = false; PATTERN.pointerPos = null; PATTERN.state = 'idle';
+  drawPattern();
+}
+// Подсветка результата: зелёная при успехе, красная с «встряхиванием» при ошибке.
+function flashPattern(kind, ms){
+  PATTERN.state = kind;
+  drawPattern();
+  const card = $('patternCard');
+  if(card && card.classList){
+    card.classList.remove('ok', 'err', 'shake');
+    void card.offsetWidth;
+    card.classList.add(kind === 'err' ? 'err' : 'ok');
+    if(kind === 'err') card.classList.add('shake');
+  }
+  patHaptic(kind === 'err' ? 'error' : 'success');
+  setTimeout(() => {
+    if(card && card.classList) card.classList.remove('ok', 'err', 'shake');
+    resetPatternSequence();
+  }, ms || 700);
+}
 function bindPatternEvents(){
   const canvas = PATTERN.canvas;
   const getPos = (e) => {
@@ -6491,14 +6644,16 @@ function bindPatternEvents(){
     const touch = e.touches ? e.touches[0] : e;
     return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
   };
+  const stamp = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
   const start = (e) => {
     e.preventDefault();
+    if(PATTERN.state !== 'idle') return;
     const pos = getPos(e);
     const cell = hitCell(pos.x, pos.y);
     if(!cell) return;
+    cell.t0 = stamp();
     PATTERN.sequence = [cell]; PATTERN.active = true; PATTERN.pointerPos = pos;
-    drawPattern();
-    if(navigator.vibrate) navigator.vibrate(10);
+    drawPattern(); patHaptic('tick');
   };
   const move = (e) => {
     if(!PATTERN.active) return;
@@ -6506,9 +6661,10 @@ function bindPatternEvents(){
     const pos = getPos(e);
     PATTERN.pointerPos = pos;
     const cell = hitCell(pos.x, pos.y);
-    if(cell && !PATTERN.sequence.find(s => s.idx === cell.idx)){
+    if(cell && PATTERN.sequence.indexOf(cell) === -1){
+      cell.t0 = stamp();
       PATTERN.sequence.push(cell);
-      if(navigator.vibrate) navigator.vibrate(10);
+      patHaptic('tick');
     }
     drawPattern();
   };
@@ -6536,6 +6692,7 @@ function setPatternStatus(text, isError){
 }
 function openPatternScreen(mode){
   patternMode = mode;
+  PATTERN.colors = null;
   resetPatternSequence();
   setPatternStatus('');
   if(mode === 'set'){
@@ -6556,19 +6713,19 @@ function openPatternScreen(mode){
     patternFailCount = 0;
   }
   show('patternScreen');
-  PATTERN.bound = false;
   requestAnimationFrame(() => scheduleInitPatternCanvas(8));
 }
 async function handlePatternComplete(seq){
   if(seq.split('-').length < 4){
     setPatternStatus(t('pattern.tooShort'), true);
-    setTimeout(resetPatternSequence, 400);
+    flashPattern('err', 650);
     return;
   }
-  if(patternMode === 'set'){ pendingPattern = seq; setTimeout(() => { openPatternScreen('confirm'); }, 300); return; }
+  if(patternMode === 'set'){ pendingPattern = seq; flashPattern('ok', 380); setTimeout(() => { openPatternScreen('confirm'); }, 400); return; }
   if(patternMode === 'confirm'){
     if(seq !== pendingPattern){
       setPatternStatus(t('pattern.noMatch'), true);
+      flashPattern('err', 700);
       pendingPattern = null;
       setTimeout(() => { openPatternScreen('set'); }, 800);
       return;
@@ -6592,18 +6749,20 @@ async function handlePatternComplete(seq){
   }
   if(patternMode === 'verify'){
     const meta = currentMeta || JSON.parse((await storeGet(META_KEY)) || '{}');
+    setPatternStatus(t('pattern.checking'));
     const res = await tryUnlockWithPattern(seq, meta);
     if(res.error){
       patternFailCount++;
       if(patternFailCount >= 2) setPatternStatus(t('pattern.hintPin'), true);
       else setPatternStatus(res.error, true);
-      setTimeout(resetPatternSequence, 900);
+      flashPattern('err', 850);
       return;
     }
     patternFailCount = 0;
+    PATTERN.state = 'ok'; drawPattern(); patHaptic('success');
     cryptoKey = res.pinKey;
     currentMeta = meta;
-    resetPatternSequence();
+    PATTERN.active = false;   // рисунок остаётся зелёным, пока грузится хранилище; очистится при следующем открытии экрана
     await loadVaultAfterUnlock();
     if(navigator.vibrate) navigator.vibrate([20, 40, 20]);
     openVault();
@@ -6647,6 +6806,7 @@ async function finishWizard(){
   openVault();
 }
 async function wizardBioSetup(){
+  await bioReinit();
   if(!bioAvailable){ toast(t('bio.notSupported')); return; }
   try {
     toast(t('bio.applyFinger'));
@@ -6657,10 +6817,7 @@ async function wizardBioSetup(){
     toast(t('bio.added'));
     refreshWizard();
   } catch(e){
-    if(e.message === 'ACCESS_DENIED') toast(t('bio.accessDenied'));
-    else if(e.message === 'AUTH_FAILED') toast(t('bio.authFailed'));
-    else if(e.message === 'NOT_AVAILABLE') toast(t('bio.unavailable'));
-    else toast(t('bio.addFailed'));
+    toast(bioErrorText(e));
   }
 }
 
@@ -6740,7 +6897,7 @@ function storeKeysFallback(){
 // Предзагрузка при запуске: ОДИН запрос за всеми ключами старта (метаданные, тема, язык, блокировка,
 // конфиг, индекс), затем в фоне — зашифрованные карточки. К моменту ввода PIN всё уже в памяти.
 function bootPrefetch(){
-  const keys = [META_KEY, META_BACKUP].concat(LEGACY_META, [THEME_KEY, COLOR_KEY, LANG_KEY, CONSENT_KEY, PIN_LOCKOUT_KEY, CONF_KEY, CONF_BACKUP, INDEX_KEY, INDEX_BACKUP]);
+  const keys = [META_KEY, META_BACKUP].concat(LEGACY_META, [THEME_KEY, COLOR_KEY, LANG_KEY, CONSENT_KEY, PATLINE_KEY, PIN_LOCKOUT_KEY, CONF_KEY, CONF_BACKUP, INDEX_KEY, INDEX_BACKUP]);
   const p = storeGetMany(keys);
   p.then(() => {
     try {
@@ -7434,6 +7591,7 @@ function closeWarning(result){
 }
 async function onBioToggle(){
   const toggle = $('bioToggle');
+  await bioReinit();
   if(!bioAvailable){ toggle.checked = false; toast(t('bio.notSupported')); return; }
   if(toggle.checked){
     toggle.checked = false;
@@ -7450,13 +7608,13 @@ async function onBioToggle(){
       toast(t('bio.added'));
     } catch(e){
       $('bioSub').textContent = t('status.notConfigured');
-      if(e.message === 'ACCESS_DENIED'){ toast(t('bio.accessDenied')); $('openBioSettingsBtn').style.display = 'block'; }
-      else if(e.message === 'NOT_AVAILABLE') toast(t('bio.unavailable'));
-      else toast(t('bio.addFailed'));
+      if(e.message === 'ACCESS_DENIED') $('openBioSettingsBtn').style.display = 'block';
+      toast(bioErrorText(e));
     }
   } else {
     const ok = await showWarning(t('warn.disableBioTitle', {name: bioLabelText()}), t('warn.disableBio'));
     if(!ok){ toggle.checked = true; return; }
+    try { await bioUpdateToken(''); } catch(e){}
     delete currentMeta.hasBiometric; delete currentMeta.bioSalt; delete currentMeta.encPinKeyWithBio;
     delete currentMeta.bioDeviceId; delete currentMeta.bioType;
     await storeSet(META_KEY, JSON.stringify(currentMeta));
@@ -9129,11 +9287,14 @@ function setupPhotoUpload(){
 }
 
 async function openSettings(){
+  const _bioBefore = bioAvailable;
+  bioReinit().then(() => { if(bioAvailable !== _bioBefore && $('settingsScreen').classList.contains('active')) openSettings(); }).catch(() => {});
   $('autoLockInput').value = vault.settings.autoLock || 60;
   $('clipClearChk').checked = vault.settings.clipClear !== false;
   renderThemeRow(currentTheme);
   renderLangRow();
   $('recentToggle').checked = vault.settings.recentEnabled !== false;
+  $('patternLineToggle').checked = patternShowLine;
   $('openLinksInMiniToggle').checked = vault.settings.openLinksInMiniApp === true;
   const hasPat = currentMeta && currentMeta.hasPattern;
   $('patternToggle').checked = !!hasPat;
@@ -9171,6 +9332,7 @@ async function openSettings(){
     $('perfStatus').textContent = t('perf.line', {html: dash(ps.html), sdk: dash(ps.sdk), ui: dash(ps.ui), cloud: dash(ps.cloud)});
   } catch(e){}
   try { $('consentStatus').textContent = consentStatusText(); } catch(e){}
+  try { $('versionStatus').textContent = 'Safe+ · ' + t('app.version', {ver: APP_VERSION, build: APP_BUILD}); } catch(e){}
   const tc = trashCount();
   const badge = $('trashCountBadge');
   if(badge) badge.textContent = tc ? t('trash.badge', {n: tc, max: TRASH_LIMIT}) : t('trash.badgeEmpty');
@@ -9448,6 +9610,7 @@ async function init(){
   // остальное (интерфейс, тема, язык) работает параллельно и берёт данные из этого же запроса.
   const bootP = bootPrefetch();
   PERF.boot0 = perfNow();
+  try { $('lockVer').textContent = 'v' + APP_VERSION; } catch(e){}
   syncTelegramChrome();
   // Первый запуск на этом устройстве (нет ни согласия, ни известного хранилища): сначала документы, PIN — потом.
   if(!hasConsent() && !readLocalMeta()){ showConsent(() => { show('lockScreen'); }); }
@@ -9471,6 +9634,7 @@ async function init(){
   // 2) ИСТИНА: ответ облака. Если совпал с локальной копией — экран уже показан, ничего не мигает.
   try { await bootP; } catch(e){}
   PERF.cloud = Math.round(perfNow() - PERF.boot0);
+  try { if(localStorage.getItem(PATLINE_KEY) === null){ const cv = _cache.get(PATLINE_KEY); if(cv){ patternShowLine = cv !== '0'; localStorage.setItem(PATLINE_KEY, cv); } } } catch(e){}
   const r = await reconcileMeta();
   PERF.ready = Math.round(perfNow());
   let consentReleased = false;
@@ -10180,6 +10344,12 @@ $('chkPrivacy').addEventListener('change', updateConsentUI);
 $('consentAgreeBtn').onclick = onConsentAgree;
 $('langPill2').onclick = openLangSheet;
 try { $('consentSafe').src = document.querySelector('.lock-safe').src; } catch(e){}
+$('patternLineToggle').onchange = async () => {
+  patternShowLine = $('patternLineToggle').checked;
+  const v = patternShowLine ? '1' : '0';
+  try { localStorage.setItem(PATLINE_KEY, v); } catch(e){}
+  try { await storeSet(PATLINE_KEY, v); } catch(e){}
+};
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
