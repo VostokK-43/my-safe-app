@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.1.0 · build 2026-11-29 -->
+<!-- Safe+ v1.1.1 · build 2026-12-05 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.1.0">
+<meta name="app-version" content="1.1.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -769,6 +769,19 @@
   #patternStatus:empty{visibility:hidden}
   #patternStatus.error{background:rgba(255,77,94,.12);color:var(--ios-red);border-color:rgba(255,77,94,.3)}
   .lock-ver{margin-top:8px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--ios-label-tertiary)}
+
+  /* ================= 1.1.1 ================= */
+  .val-wrap{position:relative;flex:1.6;min-width:0;display:block}
+  .field-row .val-wrap input.fValue{width:100%;padding-right:40px}
+  .field-row .eyeBtn{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:32px;height:32px;margin:0;padding:0;
+    background:transparent;color:var(--ios-label-secondary);box-shadow:none;border-radius:50%}
+  .promo-cap{text-align:center;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ios-label-tertiary);margin:0 0 5px}
+  #pinPad button.pin-len{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;
+    background:transparent;border:1px dashed var(--ios-label-tertiary);box-shadow:none}
+  #pinPad .pl-n{font-size:clamp(20px, 5.6vw, 26px);font-weight:800;color:var(--ios-blue);line-height:1}
+  #pinPad .pl-t{font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--hint)}
+  #lockScreen:not([data-mode="create"]) #pinPad button.pin-len{visibility:hidden;pointer-events:none}
+  #lockScreen[data-mode="create"] #pinSubmitBtn, #lockScreen[data-mode="confirm"] #pinSubmitBtn{display:none !important}
 </style>
 </head><body>
 
@@ -789,6 +802,7 @@
     <a class="forgot-link" id="forgotPinLink" data-i18n="pin.forgot">Не помню PIN</a>
   </div>
   <div class="lock-footer">
+    <div class="promo-cap" data-i18n="promo.partner">Партнёрская ссылка</div>
     <a class="promo-card" id="promoCard" href="https://t.me/unlist_vpn_bot?start=ref_1663A685" target="_blank" rel="noopener">
       <span class="promo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span>
       <span class="promo-text"><span class="promo-title">Unlist VPN</span><span class="promo-sub" data-i18n="promo.sub">VPN в Telegram</span></span>
@@ -1110,7 +1124,8 @@
     </div>
   </div>
   <button id="openBioSettingsBtn" class="sec" style="margin-top:8px;display:none"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span data-i18n="settings.bioSettingsBtn">Открыть настройки биометрии</span></button>
-  <p class="status" data-i18n="bio.noteLimits" style="margin-bottom:8px"></p>
+  <p class="status" data-i18n="bio.noteLimits" style="margin-bottom:6px"></p>
+  <p class="status" id="bioDiag" style="font-size:12px;opacity:.75;margin-bottom:8px"></p>
   <p class="status" data-i18n="settings.pinWarning" style="margin-bottom:16px">⚠️ PIN-код забывать нельзя — он базовый способ доступа.</p>
 
   <label style="margin-top:16px" data-i18n="settings.recoveryLabel">Восстановление доступа</label>
@@ -1332,7 +1347,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.1.0'; const APP_BUILD = '2026-11-29';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.1.1'; const APP_BUILD = '2026-12-05';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1427,6 +1442,7 @@ const ICON_SEARCH = '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'
 const ICON_CHEVRON_LEFT = '<path d="M15 5l-7 7 7 7"/>';
 const ICON_MENU = '<path d="M4 7h16M4 12h16M4 17h16"/>';
 const ICON_DOTS_V = '<circle cx="12" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/>';
+const ICON_EYE_OFF = '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.3 3.9M6.1 6.9A17 17 0 0 0 2 12s3.5 6 10 6a9.7 9.7 0 0 0 3.6-.7"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/>';
 const ICON_EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
 const ICON_DICE = '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>';
 const ICON_CLOSE = '<path d="M6 6l12 12M18 6L6 18"/>';
@@ -1475,6 +1491,16 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'promo.partner': 'Партнёрская ссылка',
+    'pin.lengthTitle': 'Длина PIN-кода',
+    'pin.lenOption': '{n}-значный',
+    'pin.lenRec': 'рекомендуется',
+    'pin.lenWeak': 'слабый, не рекомендуется',
+    'pin.lenLabel': 'цифр',
+    'bio.reset': 'Биометрия сброшена: ключ устройства изменился. Войдите по PIN и включите биометрию заново в Настройках.',
+    'bio.diag': 'Диагностика: тип {type} · доступ {access} · ключ сохранён {saved} · ошибка {err}',
+    'common.yes': 'да',
+    'common.no': 'нет',
     'app.version': 'Версия {ver} · сборка {build}',
     'bio.tokenSaveFailed': 'Не удалось сохранить ключ в защищённом хранилище устройства',
     'bio.tokenMissing': 'Биометрический ключ не найден — отключите и заново включите биометрию в Настройках',
@@ -1932,6 +1958,16 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'promo.partner': 'Partner link',
+    'pin.lengthTitle': 'PIN length',
+    'pin.lenOption': '{n}-digit',
+    'pin.lenRec': 'recommended',
+    'pin.lenWeak': 'weak, not recommended',
+    'pin.lenLabel': 'digits',
+    'bio.reset': 'Biometrics were reset: the device key changed. Sign in with your PIN and turn biometrics on again in Settings.',
+    'bio.diag': 'Diagnostics: type {type} · access {access} · key saved {saved} · error {err}',
+    'common.yes': 'yes',
+    'common.no': 'no',
     'app.version': 'Version {ver} · build {build}',
     'bio.tokenSaveFailed': 'Could not save the key in the device\'s secure storage',
     'bio.tokenMissing': 'Biometric key not found — turn biometrics off and on again in Settings',
@@ -2389,6 +2425,7 @@ const I18N = {
     'tpl.blank': 'Blank item',
   },
   uk: {
+    'promo.partner': 'Партнерське посилання',
     'app.version': 'Версія {ver} · збірка {build}',
     'lang.default': 'За замовчуванням',
     'dialog.confirm': 'Підтвердити',
@@ -2820,6 +2857,7 @@ const I18N = {
     'tpl.blank': 'Порожня картка',
   },
   es: {
+    'promo.partner': 'Enlace de afiliado',
     'app.version': 'Versión {ver} · compilación {build}',
     'lang.default': 'Predeterminado',
     'dialog.confirm': 'Confirmar',
@@ -3251,6 +3289,7 @@ const I18N = {
     'tpl.blank': 'Tarjeta vacía',
   },
   de: {
+    'promo.partner': 'Partnerlink',
     'app.version': 'Version {ver} · Build {build}',
     'lang.default': 'Standard',
     'dialog.confirm': 'Bestätigen',
@@ -3682,6 +3721,7 @@ const I18N = {
     'tpl.blank': 'Leerer Eintrag',
   },
   fr: {
+    'promo.partner': 'Lien partenaire',
     'app.version': 'Version {ver} · build {build}',
     'lang.default': 'Par défaut',
     'dialog.confirm': 'Confirmer',
@@ -4113,6 +4153,7 @@ const I18N = {
     'tpl.blank': 'Fiche vide',
   },
   pt: {
+    'promo.partner': 'Link de parceiro',
     'app.version': 'Versão {ver} · build {build}',
     'lang.default': 'Padrão',
     'dialog.confirm': 'Confirmar',
@@ -4544,6 +4585,7 @@ const I18N = {
     'tpl.blank': 'Item vazio',
   },
   tr: {
+    'promo.partner': 'Ortaklık bağlantısı',
     'app.version': 'Sürüm {ver} · yapı {build}',
     'lang.default': 'Varsayılan',
     'dialog.confirm': 'Onayla',
@@ -4975,6 +5017,7 @@ const I18N = {
     'tpl.blank': 'Boş kart',
   },
   it: {
+    'promo.partner': 'Link partner',
     'app.version': 'Versione {ver} · build {build}',
     'lang.default': 'Predefinito',
     'dialog.confirm': 'Conferma',
@@ -5406,6 +5449,7 @@ const I18N = {
     'tpl.blank': 'Voce vuota',
   },
   pl: {
+    'promo.partner': 'Link partnerski',
     'app.version': 'Wersja {ver} · kompilacja {build}',
     'lang.default': 'Domyślnie',
     'dialog.confirm': 'Potwierdź',
@@ -6098,7 +6142,17 @@ let importParsed = null;
 let importBusy = false;
 
 const $ = id => document.getElementById(id);
-const show = s => document.querySelectorAll('.screen').forEach(x => x.classList.toggle('active', x.id === s));
+let _closeConfirmOn = null;
+// В редакторах карточки/папки Telegram спросит подтверждение, если мини-апп пытаются закрыть.
+function setClosingConfirm(on){
+  if(_closeConfirmOn === on) return;
+  _closeConfirmOn = on;
+  try { if(on && tg.enableClosingConfirmation) tg.enableClosingConfirmation(); else if(!on && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch(e){}
+}
+const show = s => {
+  document.querySelectorAll('.screen').forEach(x => x.classList.toggle('active', x.id === s));
+  setClosingConfirm(s === 'editScreen' || s === 'folderEditorScreen');
+};
 const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const uid = p => (p||'') + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -6341,8 +6395,24 @@ function bioUpdateToken(token){
 }
 // Пользователь мог изменить биометрию в настройках телефона — перед включением и в Настройках перепроверяем.
 async function bioReinit(){ bioInited = false; bioInitDone = false; await initBiometric(); bioAvailable = isBioAvailable(); }
+const bioDiag = { err: '' };
+// Запись биометрии стала недействительной (ключ устройства изменился, секрет не совпал или пуст) — убираем её,
+// чтобы кнопка не «срабатывала впустую»; доступ к данным по PIN при этом не меняется.
+async function resetStaleBiometric(){
+  try {
+    if(!metaCache) return;
+    const meta = JSON.parse(metaCache.value);
+    ['hasBiometric', 'bioSalt', 'encPinKeyWithBio', 'bioDeviceId', 'bioType'].forEach(k => { delete meta[k]; });
+    const raw = JSON.stringify(meta);
+    await storeSet(META_KEY, raw); await storeSet(META_BACKUP, raw);
+    currentMeta = null;
+    try { await bioUpdateToken(''); } catch(e){}
+    refreshAltAuthRow(meta);
+  } catch(e){}
+}
 function bioErrorText(e){
   const m = e && e.message;
+  bioDiag.err = m || 'unknown';
   if(m === 'ACCESS_DENIED') return t('bio.accessDenied');
   if(m === 'NOT_AVAILABLE' || m === 'NOT_SUPPORTED') return t('bio.unavailable');
   if(m === 'AUTH_FAILED') return t('bio.authFailed');
@@ -6361,7 +6431,11 @@ async function createBiometricRecord(pinKey){
   }
   // 1) случайный секрет кладём в защищённое хранилище устройства (Keychain / Keystore) через Telegram
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
-  if(!(await bioUpdateToken(token))) throw new Error('TOKEN_SAVE_FAILED');
+  // сначала убираем возможный старый/«сломанный» секрет этого бота (например, после смены биометрии в телефоне)
+  try { await bioUpdateToken(''); } catch(e){}
+  let saved = await bioUpdateToken(token);
+  if(!saved){ await new Promise(r => setTimeout(r, 400)); saved = await bioUpdateToken(token); }   // один повтор
+  if(!saved){ bioDiag.err = 'update'; throw new Error('TOKEN_SAVE_FAILED'); }
   // 2) подтверждаем отпечатком/лицом и проверяем, что возвращается именно этот секрет
   const r = await bioAuthenticateRaw(t('bio.confirmAdd'));
   if(!r.ok) throw new Error('AUTH_FAILED');
@@ -6381,11 +6455,14 @@ async function tryUnlockWithBiometric(meta){
   if(!bm.isAccessGranted) return { error: t('bio.noAccess') };
   let token;
   try { token = await bioAuthenticate(t('bio.loginReason')); }
-  catch(e){ return { error: (e && e.message === 'TOKEN_MISSING') ? t('bio.tokenMissing') : t('err.cancelled') }; }
+  catch(e){
+    if(e && e.message === 'TOKEN_MISSING') return { error: t('bio.reset'), stale: true };
+    return { error: t('err.cancelled') };
+  }
   let bioKey;
   try { bioKey = await deriveKey(token, unb64(meta.bioSalt)); } catch(e){ return { error: t('err.storage') }; }
   let obj;
-  try { obj = await decryptJSON(bioKey, meta.encPinKeyWithBio); } catch { return { error: t('bio.tokenMismatch') }; }
+  try { obj = await decryptJSON(bioKey, meta.encPinKeyWithBio); } catch { return { error: t('bio.reset'), stale: true }; }
   if(!obj || !obj.pk) return { error: t('err.corrupted') };
   try {
     const pinKey = await importPinKey(obj.pk);
@@ -6616,6 +6693,10 @@ function hitCell(x, y){
   }
   return null;
 }
+function lockLeftText(){
+  const ms = Math.max(0, lockoutUntilMs - Date.now());
+  return Math.floor(ms / 60000) + ':' + String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+}
 function resetPatternSequence(){
   PATTERN.sequence = []; PATTERN.active = false; PATTERN.pointerPos = null; PATTERN.state = 'idle';
   drawPattern();
@@ -6648,6 +6729,7 @@ function bindPatternEvents(){
   const start = (e) => {
     e.preventDefault();
     if(PATTERN.state !== 'idle') return;
+    if(lockoutUntilMs > Date.now()){ setPatternStatus(t('lockout.message', {time: lockLeftText()}), true); patHaptic('error'); return; }
     const pos = getPos(e);
     const cell = hitCell(pos.x, pos.y);
     if(!cell) return;
@@ -6711,6 +6793,7 @@ function openPatternScreen(mode){
     $('patternCancelBtn').style.display = 'none';
     $('patternSwitchToPinBtn').style.display = 'block';
     patternFailCount = 0;
+    if(lockoutUntilMs > Date.now()) setPatternStatus(t('lockout.message', {time: lockLeftText()}), true);
   }
   show('patternScreen');
   requestAnimationFrame(() => scheduleInitPatternCanvas(8));
@@ -6753,12 +6836,15 @@ async function handlePatternComplete(seq){
     const res = await tryUnlockWithPattern(seq, meta);
     if(res.error){
       patternFailCount++;
-      if(patternFailCount >= 2) setPatternStatus(t('pattern.hintPin'), true);
+      await recordFailedPinAttempt();   // неверный ключ тоже входит в общий счётчик блокировки
+      if(lockoutUntilMs > Date.now()) setPatternStatus(t('lockout.message', {time: lockLeftText()}), true);
+      else if(patternFailCount >= 2) setPatternStatus(t('pattern.hintPin'), true);
       else setPatternStatus(res.error, true);
       flashPattern('err', 850);
       return;
     }
     patternFailCount = 0;
+    clearPinLockout();
     PATTERN.state = 'ok'; drawPattern(); patHaptic('success');
     cryptoKey = res.pinKey;
     currentMeta = meta;
@@ -6822,7 +6908,9 @@ async function wizardBioSetup(){
 }
 
 const useCloud = tg.CloudStorage && typeof tg.CloudStorage.getItem === 'function';
-const META_LOCAL_KEY = 'safe_meta_cache_v1';
+// Два бота с одним адресом приложения делят localStorage. Необязательный параметр адреса ?b=2 разделяет кэш метаданных.
+const LS_NS = (() => { try { const b = new URLSearchParams(location.search).get('b'); return b ? '_' + String(b).replace(/[^a-z0-9]/gi, '').slice(0, 12) : ''; } catch(e){ return ''; } })();
+const META_LOCAL_KEY = 'safe_meta_cache_v1' + LS_NS;
 
 // ============ Хранилище: кэш в памяти + пакетные запросы ============
 // Каждый запрос к CloudStorage Telegram — это сетевой круг (100–1000+ мс, и сильно «плавает»).
@@ -7117,16 +7205,49 @@ async function fixOrphanCards(){
   return fixed;
 }
 
+let desiredPinLength = 6;   // длина нового PIN (4–9); выбирается в пустой ячейке слева от «0»
+try { const v = parseInt(localStorage.getItem('safe_pin_len_pref'), 10); if(v >= 4 && v <= 9) desiredPinLength = v; } catch(e){}
+function isWeakPin(p){
+  p = String(p);
+  if(WEAK_PINS.includes(p) || /^(\d)\1+$/.test(p) || /^(\d\d)\1+$/.test(p)) return true;   // 0000, 111111, 1212
+  const d = p.split('').map(Number);
+  return d.every((v, i) => i === 0 || v === d[i-1] + 1) || d.every((v, i) => i === 0 || v === d[i-1] - 1);   // 123456, 654321
+}
+function syncPinUI(){
+  try { $('lockScreen').dataset.mode = pinMode; } catch(e){}
+  try { $('pinLenN').textContent = desiredPinLength; $('pinLenT').textContent = t('pin.lenLabel'); } catch(e){}
+}
 function renderPinDots(){
   const n = pinBuffer.length;
-  $('pinDots').innerHTML = Array.from({length: Math.max(n,4)}, (_,i)=>
+  const target = (pinMode === 'create' || pinMode === 'confirm') ? desiredPinLength : (pinMode === 'unlock' ? (expectedPinLength || 4) : 4);
+  $('pinDots').innerHTML = Array.from({length: Math.max(n, target)}, (_,i)=>
     `<div class="dot ${i<n?'filled':''}"></div>`).join('');
+  syncPinUI();
+}
+function setDesiredPinLength(n){
+  desiredPinLength = n;
+  try { localStorage.setItem('safe_pin_len_pref', String(n)); } catch(e){}
+  pinBuffer = ''; renderPinDots();
+}
+function openPinLenSheet(){
+  if(pinMode !== 'create') return;
+  $('pickTitle').textContent = t('pin.lengthTitle');
+  const list = $('pickList'); list.innerHTML = '';
+  for(let n = 4; n <= 9; n++){
+    const d = document.createElement('div');
+    d.className = 'lang-item' + (n === desiredPinLength ? ' sel' : '');
+    const sub = n === 6 ? t('pin.lenRec') : (n === 4 ? t('pin.lenWeak') : '');
+    d.innerHTML = '<span class="lang-code">' + n + '</span><span class="lang-names"><b>' + esc(t('pin.lenOption', {n: n})) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="lang-check">' + ICON_CHECK_SVG + '</span>';
+    d.onclick = () => { setDesiredPinLength(n); closePick(); };
+    list.appendChild(d);
+  }
+  $('pickSheetMenu').style.display = 'flex';
 }
 function buildPinPad(){
   const pad = $('pinPad'); pad.innerHTML='';
   ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
     const b = document.createElement('button');
-    if(k === ''){ b.className = 'placeholder'; b.textContent = '·'; b.disabled = true; }
+    if(k === ''){ b.className = 'pin-len'; b.innerHTML = '<span class="pl-n" id="pinLenN">' + desiredPinLength + '</span><span class="pl-t" id="pinLenT">' + esc(t('pin.lenLabel')) + '</span>'; b.onclick = openPinLenSheet; }
     else if(k === '⌫'){ b.textContent = k; b.onclick = () => onPinKey('⌫'); }
     else { b.textContent = k; b.onclick = () => onPinKey(k); }
     pad.appendChild(b);
@@ -7141,6 +7262,8 @@ function onPinKey(k){
   renderPinDots();
   if(pinMode === 'unlock' && expectedPinLength && pinBuffer.length === expectedPinLength){
     setTimeout(() => tryPin(), 80);
+  } else if((pinMode === 'create' || pinMode === 'confirm') && pinBuffer.length === desiredPinLength){
+    setTimeout(() => tryPin(), 120);
   }
 }
 const META_KEYS_ALL = [META_KEY, META_BACKUP].concat(LEGACY_META);
@@ -7324,6 +7447,10 @@ async function tryPin(){
     openVault();
   }
   else if(pinMode==='create'){
+    // слабый PIN предупреждаем сразу после первого ввода, а не после повторного
+    if(isWeakPin(pinBuffer) && !(await uiConfirm(t('pin.weak', {pin: pinBuffer}), {okText: t('dialog.useAnyway')}))){
+      pinBuffer=''; $('pinError').textContent = t('pin.chooseAnother'); renderPinDots(); return;
+    }
     tempPin = pinBuffer; pinBuffer=''; pinMode='confirm';
     $('pinError').textContent=t('pin.repeatHint');
     $('pinSubmitBtn').textContent = t('pin.create');
@@ -7335,14 +7462,6 @@ async function tryPin(){
       pinBuffer=''; pinMode='create'; tempPin='';
       $('pinSubmitBtn').textContent = t('pin.next');
       renderPinDots(); return;
-    }
-    if(pinBuffer.length <= 4 && WEAK_PINS.includes(pinBuffer)){
-      if(!(await uiConfirm(t('pin.weak', {pin: pinBuffer}), {okText: t('dialog.useAnyway')}))){
-        pinBuffer=''; pinMode='create'; tempPin='';
-        $('pinError').textContent = t('pin.chooseAnother');
-        $('pinSubmitBtn').textContent = t('pin.next');
-        renderPinDots(); return;
-      }
     }
     const salt = crypto.getRandomValues(new Uint8Array(16));
     cryptoKey = await deriveKey(pinBuffer, salt);
@@ -7467,7 +7586,7 @@ async function changePinSubmit(){
     await decryptJSON(oldKey, currentMeta.verify);
   } catch(e){ errEl.textContent = t('changepin.oldWrong'); return; }
   if(newPin === oldPin){ if(!(await uiConfirm(t('changepin.sameConfirm'), {okText: t('dialog.change')}))) return; }
-  if(newPin.length <= 4 && WEAK_PINS.includes(newPin)){
+  if(isWeakPin(newPin)){
     if(!(await uiConfirm(t('pin.weak', {pin: newPin}), {okText: t('dialog.useAnyway')}))) return;
   }
 
@@ -9025,7 +9144,7 @@ function addFieldRow(name='', value='', id=uid()){
   row.innerHTML = `
     <span class="field-drag-handle" title="${esc(t('field.dragTitle'))}">${svgWrap('<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', 18)}</span>
     <input placeholder="${esc(t('edit.titlePlaceholder'))}" value="${esc(name)}" class="fName">
-    <input placeholder="${esc(t('f.value'))}" value="${esc(value)}" class="fValue">
+    <span class="val-wrap"><input placeholder="${esc(t('f.value'))}" value="${esc(value)}" class="fValue"><button type="button" class="eyeBtn" style="display:none">${svgWrap(ICON_EYE,16)}</button></span>
     <button type="button" class="fetchIconBtn" title="${esc(t('field.loadSiteIcon'))}" style="display:none">${svgWrap(ICON_DOWNLOAD,16)}</button>
     <button type="button" class="genBtn" title="${esc(t('field.generate'))}" style="display:none">${svgWrap(ICON_DICE,16)}</button>
     <button type="button" class="delBtn">${svgWrap(ICON_CLOSE,16)}</button>`;
@@ -9048,8 +9167,18 @@ function addFieldRow(name='', value='', id=uid()){
     fill.style.width = (s/6*100) + '%';
     fill.style.background = s <= 2 ? 'var(--ios-red)' : s <= 4 ? 'var(--ios-orange)' : 'var(--ios-green)';
   };
+  const eyeBtn = row.querySelector('.eyeBtn');
+  let revealed = false;
+  const applyType = (isPass) => {
+    valInput.type = (isPass && !revealed) ? 'password' : 'text';
+    eyeBtn.style.display = isPass ? '' : 'none';
+    eyeBtn.innerHTML = svgWrap(revealed ? ICON_EYE_OFF : ICON_EYE, 16);
+  };
+  eyeBtn.onclick = () => { revealed = !revealed; applyType(isPasswordField(nameInput.value)); };
+  valInput.setAttribute('autocomplete', 'off');
   const checkFieldType = () => {
     const isPass = isPasswordField(nameInput.value);
+    applyType(isPass);
     if(isPass){
       genBtn.style.display = ''; bar.style.display = ''; updateBar();
       fetchIconBtn.style.display = 'none';
@@ -9089,7 +9218,7 @@ function addFieldRow(name='', value='', id=uid()){
     toast(t('toast.siteIconSet'));
   };
 
-  genBtn.onclick = () => { valInput.value = genPassword(16); updateBar(); };
+  genBtn.onclick = () => { valInput.value = genPassword(16); revealed = true; applyType(true); updateBar(); };
   row.querySelector('.delBtn').onclick = () => wrap.remove();
   box.appendChild(wrap);
   checkFieldType();
@@ -9332,6 +9461,11 @@ async function openSettings(){
     $('perfStatus').textContent = t('perf.line', {html: dash(ps.html), sdk: dash(ps.sdk), ui: dash(ps.ui), cloud: dash(ps.cloud)});
   } catch(e){}
   try { $('consentStatus').textContent = consentStatusText(); } catch(e){}
+  try {
+    const bm = getBio();
+    if(bm){ const yn = v => v ? t('common.yes') : t('common.no'); $('bioDiag').textContent = t('bio.diag', { type: bm.biometricType || '—', access: yn(bm.isAccessGranted), saved: yn(bm.isBiometricTokenSaved), err: bioDiag.err || '—' }); }
+    else $('bioDiag').textContent = '';
+  } catch(e){}
   try { $('versionStatus').textContent = 'Safe+ · ' + t('app.version', {ver: APP_VERSION, build: APP_BUILD}); } catch(e){}
   const tc = trashCount();
   const badge = $('trashCountBadge');
@@ -9563,9 +9697,11 @@ async function onBioLogin(){
   $('pinError').textContent = '';
   const res = await tryUnlockWithBiometric(currentMeta);
   if(res.error){
+    if(res.stale) await resetStaleBiometric();
     if(res.error !== t('err.cancelled')) $('pinError').textContent = res.error;
     return;
   }
+  clearPinLockout();
   cryptoKey = res.pinKey;
   try { await loadVaultAfterUnlock(); }
   catch(e){ cryptoKey = null; $('pinError').textContent = t('err.loadShort'); return; }
@@ -9610,6 +9746,8 @@ async function init(){
   // остальное (интерфейс, тема, язык) работает параллельно и берёт данные из этого же запроса.
   const bootP = bootPrefetch();
   PERF.boot0 = perfNow();
+  // свайп вниз больше не закрывает мини-апп (иначе перетаскивание полей могло его закрыть)
+  try { if(typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes(); } catch(e){}
   try { $('lockVer').textContent = 'v' + APP_VERSION; } catch(e){}
   syncTelegramChrome();
   // Первый запуск на этом устройстве (нет ни согласия, ни известного хранилища): сначала документы, PIN — потом.
@@ -9658,7 +9796,8 @@ async function init(){
     storageError = false;
     if(!local || !r.same) meta = applyMetaUI(r.found);
   }
-  if(consentReleased && !(meta && meta.hasPattern)) show('lockScreen');
+  // если экран ключа показали по чужой/устаревшей копии, а у этого хранилища ключа нет — возвращаем экран PIN
+  if((consentReleased || $('patternScreen').classList.contains('active')) && !(meta && meta.hasPattern)) show('lockScreen');
   // Биометрия готовится параллельно и больше не задерживает экран.
   bioPromise.then(() => { bioAvailable = isBioAvailable(); refreshAltAuthRow(meta); maybeAutoBiometric(meta); });
 }
