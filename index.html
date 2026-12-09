@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.1.1 · build 2026-12-05 -->
+<!-- Safe+ v1.1.2 · build 2026-12-06 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.1.1">
+<meta name="app-version" content="1.1.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -768,7 +768,8 @@
     transition:background .2s, color .2s}
   #patternStatus:empty{visibility:hidden}
   #patternStatus.error{background:rgba(255,77,94,.12);color:var(--ios-red);border-color:rgba(255,77,94,.3)}
-  .lock-ver{margin-top:8px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--ios-label-tertiary)}
+  #dialogText.diag{text-align:left;font-size:12px;line-height:1.5;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;color:var(--ios-label)}
+  .lock-ver{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;padding:6px 10px;margin-top:4px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--ios-label-tertiary)}
 
   /* ================= 1.1.1 ================= */
   .val-wrap{position:relative;flex:1.6;min-width:0;display:block}
@@ -1207,9 +1208,17 @@
 
 <div id="changePinScreen" class="screen">
   <h1><span class="back" id="changePinBack">‹</span> <span data-i18n="changepin.title">Сменить PIN</span></h1>
-  <p class="info" data-i18n="changepin.warning" style="background:rgba(255,149,0,.1);color:var(--ios-orange);padding:12px;border-radius:12px;font-weight:600;line-height:1.5">⚠️ Все данные будут перешифрованы новым PIN. Старые резервные копии останутся зашифрованными старым PIN — сделайте новый бэкап после смены.</p>
-  <label data-i18n="changepin.oldLabel">Текущий PIN</label>
+  <p class="info" id="changePinWarn" data-i18n="changepin.warning" style="background:rgba(255,149,0,.1);color:var(--ios-orange);padding:12px;border-radius:12px;font-weight:600;line-height:1.5">⚠️ Все данные будут перешифрованы новым PIN. Старые резервные копии останутся зашифрованными старым PIN — сделайте новый бэкап после смены.</p>
+  <label id="changePinOldLabel" data-i18n="changepin.oldLabel">Текущий PIN</label>
   <input id="changePinOld" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+  <label data-i18n="pin.lengthTitle">Длина PIN-кода</label>
+  <div class="switch-group" style="margin-bottom:12px">
+    <div class="list-item pick-row" id="changePinLenRow" role="button" tabindex="0">
+      <span class="lang-ico" id="changePinLenIco" style="font-weight:800;font-size:18px"></span>
+      <div class="list-body"><div class="list-title" id="changePinLenTitle"></div><div class="list-sub" id="changePinLenSub"></div></div>
+      <div class="list-chevron">›</div>
+    </div>
+  </div>
   <label data-i18n="changepin.newLabel">Новый PIN</label>
   <input id="changePinNew" type="password" inputmode="numeric" autocomplete="off" placeholder="4–9 цифр" data-i18n-ph="changepin.ph49">
   <label data-i18n="changepin.newLabel2">Повторите новый PIN</label>
@@ -1347,7 +1356,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.1.1'; const APP_BUILD = '2026-12-05';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.1.2'; const APP_BUILD = '2026-12-06';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1491,6 +1500,14 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'diag.title': 'Диагностика хранилища',
+    'diag.copy': 'Скопировать',
+    'diag.copied': 'Скопировано',
+    'create.overwrite': 'В облаке Telegram уже есть хранилище. Если создать новое, оно будет ПЕРЕЗАПИСАНО, а данные пропадут. Рекомендуем отменить, закрыть и снова открыть приложение, чтобы войти в существующее.',
+    'create.overwriteBtn': 'Перезаписать',
+    'changepin.lenMismatch': 'PIN должен состоять из {n} цифр',
+    'changepin.warningRecovery': 'Вы вошли по Recovery Key. Задайте новый PIN — старый вводить не нужно. Способы входа (ключ, биометрия) и Recovery Key будут сброшены, после этого вам покажут новый Recovery Key.',
+    'rec.pinUpdated': 'Новый PIN установлен',
     'promo.partner': 'Партнёрская ссылка',
     'pin.lengthTitle': 'Длина PIN-кода',
     'pin.lenOption': '{n}-значный',
@@ -1958,6 +1975,14 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'diag.title': 'Storage diagnostics',
+    'diag.copy': 'Copy',
+    'diag.copied': 'Copied',
+    'create.overwrite': 'A vault already exists in your Telegram cloud. Creating a new one will OVERWRITE it and your data will be lost. We recommend cancelling, then closing and reopening the app to sign in to the existing vault.',
+    'create.overwriteBtn': 'Overwrite',
+    'changepin.lenMismatch': 'The PIN must be {n} digits',
+    'changepin.warningRecovery': 'You signed in with the Recovery Key. Set a new PIN — you do not need the old one. Sign-in methods (pattern, biometrics) and the Recovery Key will be reset, then you will be shown a new Recovery Key.',
+    'rec.pinUpdated': 'New PIN set',
     'promo.partner': 'Partner link',
     'pin.lengthTitle': 'PIN length',
     'pin.lenOption': '{n}-digit',
@@ -7229,16 +7254,17 @@ function setDesiredPinLength(n){
   try { localStorage.setItem('safe_pin_len_pref', String(n)); } catch(e){}
   pinBuffer = ''; renderPinDots();
 }
-function openPinLenSheet(){
-  if(pinMode !== 'create') return;
+function openPinLenSheet(onPick, current){
+  if(!onPick && pinMode !== 'create') return;
+  const cur = current || desiredPinLength;
   $('pickTitle').textContent = t('pin.lengthTitle');
   const list = $('pickList'); list.innerHTML = '';
   for(let n = 4; n <= 9; n++){
     const d = document.createElement('div');
-    d.className = 'lang-item' + (n === desiredPinLength ? ' sel' : '');
+    d.className = 'lang-item' + (n === cur ? ' sel' : '');
     const sub = n === 6 ? t('pin.lenRec') : (n === 4 ? t('pin.lenWeak') : '');
     d.innerHTML = '<span class="lang-code">' + n + '</span><span class="lang-names"><b>' + esc(t('pin.lenOption', {n: n})) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="lang-check">' + ICON_CHECK_SVG + '</span>';
-    d.onclick = () => { setDesiredPinLength(n); closePick(); };
+    d.onclick = () => { if(onPick) onPick(n); else setDesiredPinLength(n); closePick(); };
     list.appendChild(d);
   }
   $('pickSheetMenu').style.display = 'flex';
@@ -7247,7 +7273,7 @@ function buildPinPad(){
   const pad = $('pinPad'); pad.innerHTML='';
   ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
     const b = document.createElement('button');
-    if(k === ''){ b.className = 'pin-len'; b.innerHTML = '<span class="pl-n" id="pinLenN">' + desiredPinLength + '</span><span class="pl-t" id="pinLenT">' + esc(t('pin.lenLabel')) + '</span>'; b.onclick = openPinLenSheet; }
+    if(k === ''){ b.className = 'pin-len'; b.innerHTML = '<span class="pl-n" id="pinLenN">' + desiredPinLength + '</span><span class="pl-t" id="pinLenT">' + esc(t('pin.lenLabel')) + '</span>'; b.onclick = () => openPinLenSheet(); }
     else if(k === '⌫'){ b.textContent = k; b.onclick = () => onPinKey('⌫'); }
     else { b.textContent = k; b.onclick = () => onPinKey(k); }
     pad.appendChild(b);
@@ -7272,7 +7298,17 @@ function pickMeta(m){
   return null;
 }
 async function detectMeta(fresh){
-  return pickMeta(await storeGetMany(META_KEYS_ALL, !!fresh));
+  let found = pickMeta(await storeGetMany(META_KEYS_ALL, !!fresh));
+  if(!found && useCloud){
+    // Запасной путь: пакетное чтение (getItems) могло вернуть пусто на каком-то клиенте — читаем по одному.
+    const vals = await Promise.all(META_KEYS_ALL.map(k => new Promise(r => {
+      try { tg.CloudStorage.getItem(k, (e, v) => r(e ? '' : (v || ''))); } catch(e){ r(''); }
+    })));
+    const m = {};
+    META_KEYS_ALL.forEach((k, i) => { m[k] = vals[i]; if(vals[i]) _cache.set(k, vals[i]); });
+    found = pickMeta(m);
+  }
+  return found;
 }
 async function loadVaultAfterUnlock(){
   let confStr = null;
@@ -7463,6 +7499,12 @@ async function tryPin(){
       $('pinSubmitBtn').textContent = t('pin.next');
       renderPinDots(); return;
     }
+    // Защита: если в облаке уже есть хранилище, создание нового его перезапишет — спрашиваем.
+    let existing = null;
+    try { existing = await detectMeta(true); } catch(e){}
+    if(existing && !(await uiConfirm(t('create.overwrite'), {okText: t('create.overwriteBtn'), danger: true}))){
+      pinBuffer=''; pinMode='create'; tempPin=''; $('pinError').textContent = ''; renderPinDots(); return;
+    }
     const salt = crypto.getRandomValues(new Uint8Array(16));
     cryptoKey = await deriveKey(pinBuffer, salt);
     const verify = await encryptJSON(cryptoKey, {ok:true});
@@ -7557,10 +7599,25 @@ async function submitRecovery(){
   try { await loadVaultAfterUnlock(); }
   catch(e){ cryptoKey = null; currentMeta = null; $('recoveryInputError').textContent = t('err.loadFailed'); return; }
   $('recoveryInputField').value = '';
-  openVault();
   toast(t('rec.accessRestored'));
-}function openChangePin(){
-  $('changePinOld').value = ''; $('changePinNew').value = ''; $('changePinNew2').value = '';
+  openChangePin('recovery');   // PIN забыт: сразу задаём новый (старый вводить не нужно)
+}let changePinMode = 'normal', changePinLen = 6;
+function updateChangePinLen(){
+  const n = changePinLen;
+  $('changePinLenIco').textContent = n;
+  $('changePinLenTitle').textContent = t('pin.lenOption', {n: n});
+  $('changePinLenSub').textContent = n === 6 ? t('pin.lenRec') : (n === 4 ? t('pin.lenWeak') : '');
+  ['changePinNew', 'changePinNew2'].forEach(id => { $(id).setAttribute('maxlength', String(n)); $(id).placeholder = '•'.repeat(n); $(id).value = ''; });
+}
+function openChangePin(mode){
+  changePinMode = mode || 'normal';
+  const rec = changePinMode === 'recovery';
+  $('changePinOld').value = '';
+  $('changePinOld').style.display = rec ? 'none' : ''; $('changePinOldLabel').style.display = rec ? 'none' : '';
+  $('changePinWarn').textContent = rec ? t('changepin.warningRecovery') : t('changepin.warning');
+  const cur = currentMeta && currentMeta.pinLength;
+  changePinLen = (cur >= 4 && cur <= 9) ? cur : 6;
+  updateChangePinLen();
   $('changePinError').textContent = '';
   $('changePinSubmitBtn').disabled = false;
   $('changePinSubmitBtn').textContent = t('changepin.submitBtn');
@@ -7574,18 +7631,19 @@ async function changePinSubmit(){
   const newPin = $('changePinNew').value.trim();
   const newPin2 = $('changePinNew2').value.trim();
   const errEl = $('changePinError');
-  if(oldPin.length < 4){ errEl.textContent = t('changepin.oldShort'); return; }
-  if(newPin.length < 4){ errEl.textContent = t('changepin.newMin'); return; }
-  if(newPin.length > 9){ errEl.textContent = t('changepin.newMax'); return; }
+  if(changePinMode !== 'recovery' && oldPin.length < 4){ errEl.textContent = t('changepin.oldShort'); return; }
+  if(newPin.length !== changePinLen){ errEl.textContent = t('changepin.lenMismatch', {n: changePinLen}); return; }
   if(newPin !== newPin2){ errEl.textContent = t('changepin.mismatch'); return; }
   if(!/^\d+$/.test(newPin)){ errEl.textContent = t('changepin.digitsOnly'); return; }
 
-  let oldKey;
-  try {
-    oldKey = await deriveKey(oldPin, unb64(currentMeta.salt));
-    await decryptJSON(oldKey, currentMeta.verify);
-  } catch(e){ errEl.textContent = t('changepin.oldWrong'); return; }
-  if(newPin === oldPin){ if(!(await uiConfirm(t('changepin.sameConfirm'), {okText: t('dialog.change')}))) return; }
+  if(changePinMode !== 'recovery'){   // после входа по Recovery Key хранилище уже открыто — старый PIN не нужен
+    let oldKey;
+    try {
+      oldKey = await deriveKey(oldPin, unb64(currentMeta.salt));
+      await decryptJSON(oldKey, currentMeta.verify);
+    } catch(e){ errEl.textContent = t('changepin.oldWrong'); return; }
+    if(newPin === oldPin){ if(!(await uiConfirm(t('changepin.sameConfirm'), {okText: t('dialog.change')}))) return; }
+  }
   if(isWeakPin(newPin)){
     if(!(await uiConfirm(t('pin.weak', {pin: newPin}), {okText: t('dialog.useAnyway')}))) return;
   }
@@ -7629,7 +7687,8 @@ async function changePinSubmit(){
     $('changePinOld').value = ''; $('changePinNew').value = ''; $('changePinNew2').value = '';
     $('changePinSubmitBtn').disabled = false;
     $('changePinSubmitBtn').textContent = t('changepin.submitBtn');
-    showChangePinResult({ wasRecovery, wasPattern, wasBio });
+    if(changePinMode === 'recovery'){ changePinMode = 'normal'; toast(t('rec.pinUpdated')); startRecoveryOffer(); }
+    else showChangePinResult({ wasRecovery, wasPattern, wasBio });
   } catch(e){
     console.error(e);
     errEl.textContent = t('changepin.error');
@@ -9607,6 +9666,7 @@ function applyMetaUI(found){
     } catch(e){}
     refreshAltAuthRow(meta);
     if(meta && meta.hasPattern && !$('patternScreen').classList.contains('active')) openPatternScreen('verify');
+    renderPinDots();
     return meta;
   }
   metaCache = null;
@@ -9615,6 +9675,7 @@ function applyMetaUI(found){
   $('pinError').textContent = t('pin.createHint');
   $('pinSubmitBtn').textContent = t('pin.next');
   $('pinSubmitBtn').style.display = '';
+  renderPinDots();   // иначе кнопка выбора длины PIN появлялась только после первой цифры
   return null;
 }
 function maybeAutoBiometric(meta){
@@ -10011,7 +10072,8 @@ $('restoreConfirmBtn').onclick = doRestore;
 $('lockNowBtn').onclick = lockNow;
 $('resetBtn').onclick = openWipeConfirm;
 $('changePinBtn').onclick = openChangePin;
-$('changePinBack').onclick = () => show('settingsScreen');
+$('changePinBack').onclick = () => { if(changePinMode === 'recovery'){ changePinMode = 'normal'; lockNow(); } else show('settingsScreen'); };
+$('changePinLenRow').onclick = () => openPinLenSheet(n => { changePinLen = n; updateChangePinLen(); }, changePinLen);
 $('changePinSubmitBtn').onclick = changePinSubmit;
 $('changePinNewBackupBtn').onclick = async () => { await makeBackup(); show('changePinResultScreen'); };
 $('changePinDoneBtn').onclick = () => { openVault(); };
@@ -10489,6 +10551,36 @@ $('patternLineToggle').onchange = async () => {
   try { localStorage.setItem(PATLINE_KEY, v); } catch(e){}
   try { await storeSet(PATLINE_KEY, v); } catch(e){}
 };
+async function collectDiag(){
+  const L = [];
+  L.push('Safe+ v' + APP_VERSION + ' (' + APP_BUILD + ')');
+  L.push('Telegram: v' + (tg.version || '?') + ' · ' + (tg.platform || '?'));
+  L.push('Storage: ' + (useCloud ? 'Telegram cloud' : 'LOCAL (no CloudStorage)') + ' · getItems: ' + ((useCloud && typeof tg.CloudStorage.getItems === 'function') ? 'yes' : 'no'));
+  try { const u = tg.initDataUnsafe && tg.initDataUnsafe.user; L.push('User: ' + (u ? ('…' + String(u.id).slice(-4) + ' · ' + (u.language_code || '?')) : 'none')); } catch(e){}
+  try {
+    const keys = await storeKeysFallback(); const mine = keys.filter(k => /^safe_/.test(k));
+    L.push('Cloud keys: ' + keys.length + ' total, ' + mine.length + ' safe_*');
+    L.push('safe_*: ' + (mine.slice(0, 10).join(', ') || '—') + (mine.length > 10 ? ', …' : ''));
+  } catch(e){ L.push('getKeys: error ' + ((e && e.message) || e)); }
+  try {
+    const batch = await storeGetMany(META_KEYS_ALL, true);
+    L.push('Meta (batch): ' + (META_KEYS_ALL.filter(k => batch[k]).join(', ') || 'none'));
+    if(useCloud){
+      const single = await Promise.all(META_KEYS_ALL.map(k => new Promise(r => { try { tg.CloudStorage.getItem(k, (e, v) => r(e ? '' : (v || ''))); } catch(e2){ r(''); } })));
+      L.push('Meta (single): ' + (META_KEYS_ALL.filter((k, i) => single[i]).join(', ') || 'none'));
+    }
+  } catch(e){ L.push('Meta read: error ' + ((e && e.message) || e)); }
+  try { L.push('Local meta cache: ' + (localStorage.getItem(META_LOCAL_KEY) ? 'yes' : 'no') + (LS_NS ? ' (ns ' + LS_NS + ')' : '')); } catch(e){}
+  return L.join('\n');
+}
+async function openDiag(){
+  const text = await collectDiag();
+  $('dialogText').classList.add('diag');
+  let ok = false;
+  try { ok = await uiConfirm(text, { title: t('diag.title'), okText: t('diag.copy') }); } finally { $('dialogText').classList.remove('diag'); }
+  if(ok){ try { await navigator.clipboard.writeText(text); toast(t('diag.copied')); } catch(e){} }
+}
+$('lockVer').onclick = openDiag;
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
