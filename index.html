@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.1.2 · build 2026-12-06 -->
+<!-- Safe+ v1.2.0 · build 2026-12-07 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.1.2">
+<meta name="app-version" content="1.2.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1019,9 +1019,10 @@
 <div id="importScreen" class="screen">
   <h1><span class="back" id="importBack">‹</span> <span data-i18n="import.title">Импорт XML</span></h1>
   <p class="info" data-i18n="import.info">Импорт карточек и папок из выгрузки приложения SafeBox Pro / Safe+ (формат XML).</p>
+  <p class="status" data-i18n="import.csvWarn" style="color:var(--ios-orange);margin:-6px 0 12px"></p>
 
   <label data-i18n="import.chooseFileLabel">Выбрать файл</label>
-  <input type="file" id="importFile" accept=".xml,text/xml,application/xml" style="display:none">
+  <input type="file" id="importFile" accept=".csv,.xml,text/csv,text/xml,application/xml,text/plain" style="display:none">
   <button id="importPickFileBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5V6a3 3 0 0 0-3-3H9L4 8v10a3 3 0 0 0 3 3h4"/><path d="M9 3v5H4"/><path d="M17 14v4M15 16h4"/></svg></span><span data-i18n="import.chooseFileBtn">Выбрать XML-файл</span></button>
   <p class="status" id="importFileName" data-i18n="import.noFileChosen">Файл не выбран</p>
 
@@ -1125,6 +1126,7 @@
     </div>
   </div>
   <button id="openBioSettingsBtn" class="sec" style="margin-top:8px;display:none"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span data-i18n="settings.bioSettingsBtn">Открыть настройки биометрии</span></button>
+  <p class="status" id="bioUnavailableNote" style="display:none;color:var(--ios-orange);margin-bottom:6px"></p>
   <p class="status" data-i18n="bio.noteLimits" style="margin-bottom:6px"></p>
   <p class="status" id="bioDiag" style="font-size:12px;opacity:.75;margin-bottom:8px"></p>
   <p class="status" data-i18n="settings.pinWarning" style="margin-bottom:16px">⚠️ PIN-код забывать нельзя — он базовый способ доступа.</p>
@@ -1134,7 +1136,10 @@
   <p class="status" id="recoveryStatus">—</p>
 
   <label style="margin-top:32px" data-i18n="settings.backupLabel">Резервное копирование</label>
-  <button id="backupBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="settings.backupBtn">Создать копию</span></button>
+  <p class="status" id="backupStatus" style="margin-bottom:10px"></p>
+  <div class="switch-group" style="margin-bottom:12px"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.backupRemind">Напоминать о резервной копии</span></div><div class="sr-sub" data-i18n="settings.backupRemindSub">Раз в 30 дней (первый раз — через 7 дней)</div></div><label class="switch"><input type="checkbox" id="backupRemindToggle"><span class="slider"></span></label></div></div>
+  <button id="backupFileBtn"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="settings.backupFileBtn">Сохранить копию файлом</span></button>
+  <button id="backupBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="backup.textBtn">Скопировать копию текстом</span></button>
   <button id="restoreBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span data-i18n="settings.restoreBtn">Восстановить из копии</span></button>
   <p class="status" id="storageStatus">Хранилище: проверка...</p>
   <p class="status" id="perfStatus" style="opacity:.75;font-size:12px"></p>
@@ -1165,6 +1170,8 @@
 <div id="restoreScreen" class="screen">
   <h1><span class="back" id="restoreBack">‹</span> <span data-i18n="restore.title">Восстановление</span></h1>
   <p class="info" data-i18n="restore.info">Откройте «Избранное» Telegram, найдите сообщение с #backup, скопируйте длинную строку, вставьте сюда и введите PIN, под которым создавалась копия.</p>
+  <button id="restorePickFileBtn" class="sec" type="button" style="margin-bottom:12px"><span data-i18n="restore.pickFileBtn">Выбрать файл копии</span></button>
+  <input type="file" id="restoreFile" accept=".safebak,.json,.txt,application/json,text/plain" style="display:none">
   <label data-i18n="restore.textLabel">Строка копии</label>
   <textarea id="restoreText" placeholder="Вставьте сюда строку из Избранного" data-i18n-ph="restore.textPh"></textarea>
   <button id="pasteBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8"/><path d="M6 6h12v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 10h6M9 14h6"/></svg></span><span data-i18n="restore.pasteBtn">Вставить из буфера</span></button>
@@ -1356,7 +1363,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.1.2'; const APP_BUILD = '2026-12-06';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.2.0'; const APP_BUILD = '2026-12-07';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1500,6 +1507,22 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'settings.backupFileBtn': 'Сохранить копию файлом',
+    'backup.textBtn': 'Скопировать копию текстом',
+    'backup.fileShared': 'Копия отправлена',
+    'backup.fileDownload': 'Файл «{name}» отправлен на скачивание. Если он не появился — используйте «Скопировать копию текстом».',
+    'backup.lastDate': 'Последняя копия: {date}',
+    'backup.never': 'Резервных копий ещё не было',
+    'settings.backupRemind': 'Напоминать о резервной копии',
+    'settings.backupRemindSub': 'Раз в 30 дней (первый раз — через 7 дней)',
+    'backup.remindNever': 'Вы ещё не делали резервную копию. Если потерять телефон или аккаунт Telegram, данные пропадут. Сделать копию сейчас?',
+    'backup.remindOld': 'Последняя резервная копия была {days} дн. назад. Сделать новую?',
+    'backup.remindOk': 'Сделать копию',
+    'restore.pickFileBtn': 'Выбрать файл копии',
+    'restore.fileLoaded': 'Файл загружен. Введите PIN от копии.',
+    'import.csvWarn': 'CSV не зашифрован: пароли в нём лежат открытым текстом. После импорта удалите файл (и очистите корзину телефона).',
+    'import.errCsv': 'Не удалось распознать столбцы CSV. В первой строке нужны названия столбцов, например name, url, username, password.',
+    'bio.unavailableHelp': 'Биометрия недоступна. iPhone: Настройки → Telegram → включите Face ID (если такого пункта нет, включите «Разблокировка по Face ID» в Telegram: Настройки → Конфиденциальность → Код-пароль). Android: добавьте отпечаток в настройках телефона. Затем полностью перезапустите Telegram.',
     'diag.title': 'Диагностика хранилища',
     'diag.copy': 'Скопировать',
     'diag.copied': 'Скопировано',
@@ -1515,7 +1538,7 @@ const I18N = {
     'pin.lenWeak': 'слабый, не рекомендуется',
     'pin.lenLabel': 'цифр',
     'bio.reset': 'Биометрия сброшена: ключ устройства изменился. Войдите по PIN и включите биометрию заново в Настройках.',
-    'bio.diag': 'Диагностика: тип {type} · доступ {access} · ключ сохранён {saved} · ошибка {err}',
+    'bio.diag': 'Диагностика: тип {type} · доступна {avail} · доступ {access} · ключ сохранён {saved} · ошибка {err}',
     'common.yes': 'да',
     'common.no': 'нет',
     'app.version': 'Версия {ver} · сборка {build}',
@@ -1705,9 +1728,9 @@ const I18N = {
     'toast.folderTrashed': 'Папка в корзине',
     'folder.newTitle': 'Новая папка',
     'err.enterName': 'Введите название',
-    'err.parseXml': 'Не удалось разобрать XML. Проверьте, что файл не повреждён.',
+    'err.parseXml': 'Не удалось прочитать файл. Проверьте формат (XML или CSV).',
     'err.unlockFirst': 'Сначала разблокируйте сейф',
-    'import.errNoInput': 'Выберите файл или вставьте XML',
+    'import.errNoInput': 'Выберите файл или вставьте XML / CSV',
     'import.errEmpty': '❌ В файле не найдено ни папок, ни карточек.',
     'import.clearing': 'Очистка текущих данных...',
     'import.savingFolders': 'Сохранение папок...',
@@ -1838,13 +1861,13 @@ const I18N = {
     'icon.uploadPhoto': 'Загрузить фото',
     'icon.removePhoto': 'Удалить фото',
     'icon.emojiLabel': 'Эмодзи',
-    'import.title': 'Импорт XML',
-    'import.info': 'Импорт карточек и папок из выгрузки приложения SafeBox Pro / Safe+ (формат XML).',
+    'import.title': 'Импорт XML / CSV',
+    'import.info': 'Импорт карточек и папок из выгрузки приложения SafeBox Pro / Safe+ (формат XML / CSV).',
     'import.chooseFileLabel': 'Выбрать файл',
-    'import.chooseFileBtn': 'Выбрать XML-файл',
+    'import.chooseFileBtn': 'Выбрать XML / CSV-файл',
     'import.noFileChosen': 'Файл не выбран',
-    'import.orPasteLabel': 'Или вставить текст XML',
-    'import.textareaPh': 'Вставьте сюда содержимое XML-файла',
+    'import.orPasteLabel': 'Или вставить текст XML / CSV',
+    'import.textareaPh': 'Вставьте сюда содержимое XML / CSV-файла',
     'import.clearFirstLabel': 'Сначала удалить все текущие карточки и папки',
     'import.startBtn': 'Импортировать',
     'restore.title': 'Восстановление',
@@ -1949,7 +1972,7 @@ const I18N = {
     'settings.pinSecurityLabel': 'Безопасность PIN',
     'settings.changePinBtn': 'Сменить PIN-код',
     'settings.importLabel': 'Импорт данных',
-    'settings.importBtn': 'Импорт из XML (SafeBox Pro)',
+    'settings.importBtn': 'Импорт из XML / CSV (SafeBox Pro)',
     'settings.trashLabel': 'Корзина',
     'settings.trashHintEmpty': 'Удалённые карточки и папки можно восстановить.',
     'settings.dangerZone': 'Опасная зона',
@@ -1975,6 +1998,22 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'settings.backupFileBtn': 'Save backup as a file',
+    'backup.textBtn': 'Copy backup as text',
+    'backup.fileShared': 'Backup shared',
+    'backup.fileDownload': 'The file “{name}” was sent to download. If it did not appear, use “Copy backup as text”.',
+    'backup.lastDate': 'Last backup: {date}',
+    'backup.never': 'No backups yet',
+    'settings.backupRemind': 'Remind me to back up',
+    'settings.backupRemindSub': 'Every 30 days (first time after 7 days)',
+    'backup.remindNever': 'You have not made a backup yet. If you lose your phone or Telegram account, your data will be lost. Make a backup now?',
+    'backup.remindOld': 'Your last backup was {days} days ago. Make a new one?',
+    'backup.remindOk': 'Back up now',
+    'restore.pickFileBtn': 'Choose backup file',
+    'restore.fileLoaded': 'File loaded. Enter the backup PIN.',
+    'import.csvWarn': 'CSV is not encrypted: passwords are stored in plain text. Delete the file after importing (and empty the phone trash).',
+    'import.errCsv': 'Could not recognise the CSV columns. The first row must contain headers such as name, url, username, password.',
+    'bio.unavailableHelp': 'Biometrics are unavailable. iPhone: Settings → Telegram → turn on Face ID (if there is no such item, turn on “Unlock with Face ID” inside Telegram: Settings → Privacy → Passcode Lock). Android: add a fingerprint in the phone settings. Then fully restart Telegram.',
     'diag.title': 'Storage diagnostics',
     'diag.copy': 'Copy',
     'diag.copied': 'Copied',
@@ -1990,7 +2029,7 @@ const I18N = {
     'pin.lenWeak': 'weak, not recommended',
     'pin.lenLabel': 'digits',
     'bio.reset': 'Biometrics were reset: the device key changed. Sign in with your PIN and turn biometrics on again in Settings.',
-    'bio.diag': 'Diagnostics: type {type} · access {access} · key saved {saved} · error {err}',
+    'bio.diag': 'Diagnostics: type {type} · available {avail} · access {access} · key saved {saved} · error {err}',
     'common.yes': 'yes',
     'common.no': 'no',
     'app.version': 'Version {ver} · build {build}',
@@ -2180,9 +2219,9 @@ const I18N = {
     'toast.folderTrashed': 'Folder moved to trash',
     'folder.newTitle': 'New folder',
     'err.enterName': 'Enter a title',
-    'err.parseXml': 'Could not parse the XML. Check that the file is not corrupted.',
+    'err.parseXml': 'Could not read the file. Check the format (XML or CSV).',
     'err.unlockFirst': 'Unlock the vault first',
-    'import.errNoInput': 'Choose a file or paste XML',
+    'import.errNoInput': 'Choose a file or paste XML / CSV',
     'import.errEmpty': '❌ No folders or items found in the file.',
     'import.clearing': 'Clearing current data...',
     'import.savingFolders': 'Saving folders...',
@@ -2313,13 +2352,13 @@ const I18N = {
     'icon.uploadPhoto': 'Upload photo',
     'icon.removePhoto': 'Remove photo',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'XML import',
-    'import.info': 'Import items and folders from a SafeBox Pro / Safe+ export (XML format).',
+    'import.title': 'XML / CSV import',
+    'import.info': 'Import items and folders from a SafeBox Pro / Safe+ export (XML / CSV format).',
     'import.chooseFileLabel': 'Choose file',
-    'import.chooseFileBtn': 'Choose XML file',
+    'import.chooseFileBtn': 'Choose XML / CSV file',
     'import.noFileChosen': 'No file chosen',
-    'import.orPasteLabel': 'Or paste XML text',
-    'import.textareaPh': 'Paste the XML file content here',
+    'import.orPasteLabel': 'Or paste XML / CSV text',
+    'import.textareaPh': 'Paste the XML / CSV file content here',
     'import.clearFirstLabel': 'First delete all current items and folders',
     'import.startBtn': 'Import',
     'restore.title': 'Restore',
@@ -2424,7 +2463,7 @@ const I18N = {
     'settings.pinSecurityLabel': 'PIN security',
     'settings.changePinBtn': 'Change PIN',
     'settings.importLabel': 'Data import',
-    'settings.importBtn': 'Import from XML (SafeBox Pro)',
+    'settings.importBtn': 'Import from XML / CSV (SafeBox Pro)',
     'settings.trashLabel': 'Trash',
     'settings.trashHintEmpty': 'Deleted items and folders can be restored.',
     'settings.dangerZone': 'Danger zone',
@@ -2612,9 +2651,7 @@ const I18N = {
     'toast.folderTrashed': 'Папку переміщено в кошик',
     'folder.newTitle': 'Нова папка',
     'err.enterName': 'Введіть назву',
-    'err.parseXml': 'Не вдалося розібрати XML. Перевірте, що файл не пошкоджено.',
     'err.unlockFirst': 'Спочатку розблокуйте сейф',
-    'import.errNoInput': 'Виберіть файл або вставте XML',
     'import.errEmpty': '❌ У файлі не знайдено ні папок, ні карток.',
     'import.clearing': 'Очищення поточних даних...',
     'import.savingFolders': 'Збереження папок...',
@@ -2745,13 +2782,8 @@ const I18N = {
     'icon.uploadPhoto': 'Завантажити фото',
     'icon.removePhoto': 'Видалити фото',
     'icon.emojiLabel': 'Емодзі',
-    'import.title': 'Імпорт XML',
-    'import.info': 'Імпорт карток і папок з вивантаження застосунку SafeBox Pro / Safe+ (формат XML).',
     'import.chooseFileLabel': 'Вибрати файл',
-    'import.chooseFileBtn': 'Вибрати XML-файл',
     'import.noFileChosen': 'Файл не вибрано',
-    'import.orPasteLabel': 'Або вставити текст XML',
-    'import.textareaPh': 'Вставте сюди вміст XML-файлу',
     'import.clearFirstLabel': 'Спочатку видалити всі поточні картки та папки',
     'import.startBtn': 'Імпортувати',
     'restore.title': 'Відновлення',
@@ -2856,7 +2888,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'Безпека PIN',
     'settings.changePinBtn': 'Змінити PIN',
     'settings.importLabel': 'Імпорт даних',
-    'settings.importBtn': 'Імпорт з XML (SafeBox Pro)',
     'settings.trashLabel': 'Кошик',
     'settings.trashHintEmpty': 'Видалені картки та папки можна відновити.',
     'settings.dangerZone': 'Небезпечна зона',
@@ -3044,9 +3075,7 @@ const I18N = {
     'toast.folderTrashed': 'Carpeta en la papelera',
     'folder.newTitle': 'Nueva carpeta',
     'err.enterName': 'Introduce un título',
-    'err.parseXml': 'No se pudo analizar el XML. Comprueba que el archivo no esté dañado.',
     'err.unlockFirst': 'Desbloquea primero la caja fuerte',
-    'import.errNoInput': 'Elige un archivo o pega XML',
     'import.errEmpty': '❌ No se encontraron carpetas ni tarjetas en el archivo.',
     'import.clearing': 'Borrando los datos actuales...',
     'import.savingFolders': 'Guardando carpetas...',
@@ -3177,13 +3206,8 @@ const I18N = {
     'icon.uploadPhoto': 'Subir foto',
     'icon.removePhoto': 'Eliminar foto',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'Importar XML',
-    'import.info': 'Importa tarjetas y carpetas desde una exportación de SafeBox Pro / Caja fuerte+ (formato XML).',
     'import.chooseFileLabel': 'Elegir archivo',
-    'import.chooseFileBtn': 'Elegir archivo XML',
     'import.noFileChosen': 'Ningún archivo elegido',
-    'import.orPasteLabel': 'O pega el texto XML',
-    'import.textareaPh': 'Pega aquí el contenido del archivo XML',
     'import.clearFirstLabel': 'Eliminar primero todas las tarjetas y carpetas actuales',
     'import.startBtn': 'Importar',
     'restore.title': 'Restaurar',
@@ -3288,7 +3312,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'Seguridad del PIN',
     'settings.changePinBtn': 'Cambiar PIN',
     'settings.importLabel': 'Importar datos',
-    'settings.importBtn': 'Importar desde XML (SafeBox Pro)',
     'settings.trashLabel': 'Papelera',
     'settings.trashHintEmpty': 'Los elementos y carpetas eliminados se pueden restaurar.',
     'settings.dangerZone': 'Zona de peligro',
@@ -3476,9 +3499,7 @@ const I18N = {
     'toast.folderTrashed': 'Ordner im Papierkorb',
     'folder.newTitle': 'Neuer Ordner',
     'err.enterName': 'Titel eingeben',
-    'err.parseXml': 'XML konnte nicht gelesen werden. Prüfen Sie, ob die Datei beschädigt ist.',
     'err.unlockFirst': 'Entsperren Sie zuerst den Safe',
-    'import.errNoInput': 'Wählen Sie eine Datei oder fügen Sie XML ein',
     'import.errEmpty': '❌ Keine Ordner oder Einträge in der Datei gefunden.',
     'import.clearing': 'Aktuelle Daten werden gelöscht...',
     'import.savingFolders': 'Ordner werden gespeichert...',
@@ -3609,13 +3630,8 @@ const I18N = {
     'icon.uploadPhoto': 'Foto hochladen',
     'icon.removePhoto': 'Foto entfernen',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'XML-Import',
-    'import.info': 'Einträge und Ordner aus einem SafeBox Pro / Safe+-Export importieren (XML-Format).',
     'import.chooseFileLabel': 'Datei auswählen',
-    'import.chooseFileBtn': 'XML-Datei auswählen',
     'import.noFileChosen': 'Keine Datei ausgewählt',
-    'import.orPasteLabel': 'Oder XML-Text einfügen',
-    'import.textareaPh': 'Fügen Sie hier den Inhalt der XML-Datei ein',
     'import.clearFirstLabel': 'Zuerst alle aktuellen Einträge und Ordner löschen',
     'import.startBtn': 'Importieren',
     'restore.title': 'Wiederherstellen',
@@ -3720,7 +3736,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'PIN-Sicherheit',
     'settings.changePinBtn': 'PIN ändern',
     'settings.importLabel': 'Datenimport',
-    'settings.importBtn': 'Aus XML importieren (SafeBox Pro)',
     'settings.trashLabel': 'Papierkorb',
     'settings.trashHintEmpty': 'Gelöschte Einträge und Ordner können wiederhergestellt werden.',
     'settings.dangerZone': 'Gefahrenzone',
@@ -3908,9 +3923,7 @@ const I18N = {
     'toast.folderTrashed': 'Dossier dans la corbeille',
     'folder.newTitle': 'Nouveau dossier',
     'err.enterName': 'Saisissez un titre',
-    'err.parseXml': 'Impossible d\'analyser le XML. Vérifiez que le fichier n\'est pas corrompu.',
     'err.unlockFirst': 'Déverrouillez d\'abord le coffre',
-    'import.errNoInput': 'Choisissez un fichier ou collez du XML',
     'import.errEmpty': '❌ Aucun dossier ni fiche trouvé dans le fichier.',
     'import.clearing': 'Effacement des données actuelles...',
     'import.savingFolders': 'Enregistrement des dossiers...',
@@ -4041,13 +4054,8 @@ const I18N = {
     'icon.uploadPhoto': 'Importer une photo',
     'icon.removePhoto': 'Supprimer la photo',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'Importation XML',
-    'import.info': 'Importez des fiches et dossiers depuis un export SafeBox Pro / Coffre+ (format XML).',
     'import.chooseFileLabel': 'Choisir un fichier',
-    'import.chooseFileBtn': 'Choisir un fichier XML',
     'import.noFileChosen': 'Aucun fichier choisi',
-    'import.orPasteLabel': 'Ou collez le texte XML',
-    'import.textareaPh': 'Collez ici le contenu du fichier XML',
     'import.clearFirstLabel': 'Supprimer d\'abord toutes les fiches et dossiers actuels',
     'import.startBtn': 'Importer',
     'restore.title': 'Restauration',
@@ -4152,7 +4160,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'Sécurité du PIN',
     'settings.changePinBtn': 'Changer le PIN',
     'settings.importLabel': 'Importation de données',
-    'settings.importBtn': 'Importer depuis XML (SafeBox Pro)',
     'settings.trashLabel': 'Corbeille',
     'settings.trashHintEmpty': 'Les éléments et dossiers supprimés peuvent être restaurés.',
     'settings.dangerZone': 'Zone dangereuse',
@@ -4340,9 +4347,7 @@ const I18N = {
     'toast.folderTrashed': 'Pasta na lixeira',
     'folder.newTitle': 'Nova pasta',
     'err.enterName': 'Digite um título',
-    'err.parseXml': 'Não foi possível ler o XML. Verifique se o arquivo não está corrompido.',
     'err.unlockFirst': 'Desbloqueie o cofre primeiro',
-    'import.errNoInput': 'Escolha um arquivo ou cole o XML',
     'import.errEmpty': '❌ Nenhuma pasta ou item encontrado no arquivo.',
     'import.clearing': 'Limpando os dados atuais...',
     'import.savingFolders': 'Salvando pastas...',
@@ -4473,13 +4478,8 @@ const I18N = {
     'icon.uploadPhoto': 'Enviar foto',
     'icon.removePhoto': 'Remover foto',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'Importar XML',
-    'import.info': 'Importe itens e pastas de uma exportação do SafeBox Pro / Cofre+ (formato XML).',
     'import.chooseFileLabel': 'Escolher arquivo',
-    'import.chooseFileBtn': 'Escolher arquivo XML',
     'import.noFileChosen': 'Nenhum arquivo escolhido',
-    'import.orPasteLabel': 'Ou cole o texto XML',
-    'import.textareaPh': 'Cole aqui o conteúdo do arquivo XML',
     'import.clearFirstLabel': 'Excluir primeiro todos os itens e pastas atuais',
     'import.startBtn': 'Importar',
     'restore.title': 'Restaurar',
@@ -4584,7 +4584,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'Segurança do PIN',
     'settings.changePinBtn': 'Alterar PIN',
     'settings.importLabel': 'Importação de dados',
-    'settings.importBtn': 'Importar de XML (SafeBox Pro)',
     'settings.trashLabel': 'Lixeira',
     'settings.trashHintEmpty': 'Itens e pastas excluídos podem ser restaurados.',
     'settings.dangerZone': 'Zona de perigo',
@@ -4772,9 +4771,7 @@ const I18N = {
     'toast.folderTrashed': 'Klasör çöp kutusunda',
     'folder.newTitle': 'Yeni klasör',
     'err.enterName': 'Bir başlık girin',
-    'err.parseXml': 'XML ayrıştırılamadı. Dosyanın bozuk olmadığını kontrol edin.',
     'err.unlockFirst': 'Önce kasanın kilidini açın',
-    'import.errNoInput': 'Bir dosya seçin veya XML yapıştırın',
     'import.errEmpty': '❌ Dosyada klasör veya kart bulunamadı.',
     'import.clearing': 'Mevcut veriler temizleniyor...',
     'import.savingFolders': 'Klasörler kaydediliyor...',
@@ -4905,13 +4902,8 @@ const I18N = {
     'icon.uploadPhoto': 'Fotoğraf yükle',
     'icon.removePhoto': 'Fotoğrafı kaldır',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'XML içe aktarma',
-    'import.info': 'SafeBox Pro / Kasa+ dışa aktarımından kartları ve klasörleri içe aktarın (XML biçimi).',
     'import.chooseFileLabel': 'Dosya seç',
-    'import.chooseFileBtn': 'XML dosyası seç',
     'import.noFileChosen': 'Dosya seçilmedi',
-    'import.orPasteLabel': 'Veya XML metnini yapıştırın',
-    'import.textareaPh': 'XML dosyasının içeriğini buraya yapıştırın',
     'import.clearFirstLabel': 'Önce mevcut tüm kartları ve klasörleri sil',
     'import.startBtn': 'İçe aktar',
     'restore.title': 'Geri yükleme',
@@ -5016,7 +5008,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'PIN güvenliği',
     'settings.changePinBtn': 'PIN\'i değiştir',
     'settings.importLabel': 'Veri içe aktarma',
-    'settings.importBtn': 'XML\'den içe aktar (SafeBox Pro)',
     'settings.trashLabel': 'Çöp kutusu',
     'settings.trashHintEmpty': 'Silinen kartlar ve klasörler geri yüklenebilir.',
     'settings.dangerZone': 'Tehlikeli bölge',
@@ -5204,9 +5195,7 @@ const I18N = {
     'toast.folderTrashed': 'Cartella nel cestino',
     'folder.newTitle': 'Nuova cartella',
     'err.enterName': 'Inserisci un titolo',
-    'err.parseXml': 'Impossibile analizzare l\'XML. Verifica che il file non sia danneggiato.',
     'err.unlockFirst': 'Sblocca prima la cassaforte',
-    'import.errNoInput': 'Scegli un file o incolla l\'XML',
     'import.errEmpty': '❌ Nessuna cartella o voce trovata nel file.',
     'import.clearing': 'Cancellazione dei dati attuali...',
     'import.savingFolders': 'Salvataggio cartelle...',
@@ -5337,13 +5326,8 @@ const I18N = {
     'icon.uploadPhoto': 'Carica foto',
     'icon.removePhoto': 'Rimuovi foto',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'Importazione XML',
-    'import.info': 'Importa voci e cartelle da un\'esportazione SafeBox Pro / Cassaforte+ (formato XML).',
     'import.chooseFileLabel': 'Scegli file',
-    'import.chooseFileBtn': 'Scegli file XML',
     'import.noFileChosen': 'Nessun file scelto',
-    'import.orPasteLabel': 'Oppure incolla il testo XML',
-    'import.textareaPh': 'Incolla qui il contenuto del file XML',
     'import.clearFirstLabel': 'Elimina prima tutte le voci e cartelle attuali',
     'import.startBtn': 'Importa',
     'restore.title': 'Ripristino',
@@ -5448,7 +5432,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'Sicurezza PIN',
     'settings.changePinBtn': 'Cambia PIN',
     'settings.importLabel': 'Importazione dati',
-    'settings.importBtn': 'Importa da XML (SafeBox Pro)',
     'settings.trashLabel': 'Cestino',
     'settings.trashHintEmpty': 'Le voci e le cartelle eliminate possono essere ripristinate.',
     'settings.dangerZone': 'Zona pericolosa',
@@ -5636,9 +5619,7 @@ const I18N = {
     'toast.folderTrashed': 'Folder w koszu',
     'folder.newTitle': 'Nowy folder',
     'err.enterName': 'Wprowadź tytuł',
-    'err.parseXml': 'Nie udało się odczytać XML. Sprawdź, czy plik nie jest uszkodzony.',
     'err.unlockFirst': 'Najpierw odblokuj sejf',
-    'import.errNoInput': 'Wybierz plik lub wklej XML',
     'import.errEmpty': '❌ W pliku nie znaleziono folderów ani kart.',
     'import.clearing': 'Usuwanie bieżących danych...',
     'import.savingFolders': 'Zapisywanie folderów...',
@@ -5769,13 +5750,8 @@ const I18N = {
     'icon.uploadPhoto': 'Prześlij zdjęcie',
     'icon.removePhoto': 'Usuń zdjęcie',
     'icon.emojiLabel': 'Emoji',
-    'import.title': 'Import XML',
-    'import.info': 'Importuj karty i foldery z eksportu SafeBox Pro / Sejf+ (format XML).',
     'import.chooseFileLabel': 'Wybierz plik',
-    'import.chooseFileBtn': 'Wybierz plik XML',
     'import.noFileChosen': 'Nie wybrano pliku',
-    'import.orPasteLabel': 'Lub wklej tekst XML',
-    'import.textareaPh': 'Wklej tutaj zawartość pliku XML',
     'import.clearFirstLabel': 'Najpierw usuń wszystkie bieżące karty i foldery',
     'import.startBtn': 'Importuj',
     'restore.title': 'Przywracanie',
@@ -5880,7 +5856,6 @@ const I18N = {
     'settings.pinSecurityLabel': 'Bezpieczeństwo PIN',
     'settings.changePinBtn': 'Zmień PIN',
     'settings.importLabel': 'Import danych',
-    'settings.importBtn': 'Importuj z XML (SafeBox Pro)',
     'settings.trashLabel': 'Kosz',
     'settings.trashHintEmpty': 'Usunięte karty i foldery można przywrócić.',
     'settings.dangerZone': 'Strefa niebezpieczna',
@@ -6182,7 +6157,7 @@ const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const uid = p => (p||'') + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PWD_FIELD_RE = /pass(?!port)|парол|pin(?!k|g|e)|пин(?!г|к)|пін|cvv|seed|ключ|приватн|contrase|senha|şifre|sifre|hasło|haslo|passwort|mot de passe|clave|chave|clé|schl[üu]ssel|anahtar|klucz|chiave|private|\bkey\b/i;
+const PWD_FIELD_RE = /pass(?!port)|парол|pin(?!k|g|e)|пин(?!г|к)|пін|cvv|seed|ключ|приватн|contrase|senha|şifre|sifre|hasło|haslo|passwort|mot de passe|clave|chave|clé|schl[üu]ssel|anahtar|klucz|chiave|private|\bkey\b|totp|otpauth/i;
 function isPasswordField(name){ return PWD_FIELD_RE.test(String(name||'')); }
 
 // ============ Автозагрузка иконки сайта/почты (по кнопке в поле) ============
@@ -7830,6 +7805,7 @@ function openVault(){
   updateTrashBadge();
   show('vaultScreen');
   resetLockTimer();
+  setTimeout(checkBackupReminder, 700);
 }
 
 function getFolderPath(folderId){
@@ -9005,13 +8981,81 @@ function extractCard(node, folderId){
   };
 }
 
+// ---------- CSV (Chrome, Bitwarden, 1Password и др.) ----------
+function parseCsv(text){
+  text = String(text).replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/, 1)[0];
+  const cnt = ch => first.split(ch).length - 1;
+  const delim = (cnt(';') > cnt(',')) ? ';' : (cnt('\t') > cnt(',') ? '\t' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){
+      if(ch === '"'){ if(text[i + 1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    }
+    else if(ch === '"') q = true;
+    else if(ch === delim){ row.push(cur); cur = ''; }
+    else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; rows.push(row); row = []; }
+    else cur += ch;
+  }
+  if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function parseCsvImport(text){
+  const rows = parseCsv(text).filter(r => r.some(c => String(c).trim() !== ''));
+  if(rows.length < 2) throw new Error(t('import.errCsv'));
+  const head = rows[0].map(h => String(h).trim().toLowerCase());
+  const find = names => { for(const n of names){ const i = head.indexOf(n); if(i !== -1) return i; } return -1; };
+  const c = {
+    title: find(['name', 'title', 'account', 'site name', 'login_name', 'item name']),
+    url:   find(['url', 'login_uri', 'website', 'web site', 'site', 'uri', 'address', 'link', 'web address']),
+    user:  find(['username', 'login_username', 'user name', 'user', 'login', 'email', 'e-mail', 'email address']),
+    pass:  find(['password', 'login_password', 'pass', 'pwd']),
+    note:  find(['note', 'notes', 'extra', 'comments', 'comment', 'memo']),
+    folder: find(['folder', 'grouping', 'group', 'category']),
+    fav:   find(['favorite', 'fav', 'favourite']),
+    totp:  find(['login_totp', 'totp', 'otpauth', 'one-time password', 'otp', '2fa'])
+  };
+  if(c.title === -1 && c.url === -1 && c.user === -1 && c.pass === -1) throw new Error(t('import.errCsv'));
+  const folders = [], byPath = {}, cards = [];
+  const folderFor = (pathStr) => {
+    const parts = String(pathStr || '').split(/[\\/]/).map(s => s.trim()).filter(Boolean);
+    let parentId = null, acc = '';
+    for(const name of parts){
+      acc += '/' + name;
+      if(!byPath[acc]){ const f = { id: uid('f_'), name, icon: guessIcon(name, true), parentId }; folders.push(f); byPath[acc] = f.id; }
+      parentId = byPath[acc];
+    }
+    return parentId;
+  };
+  for(let r = 1; r < rows.length; r++){
+    const row = rows[r];
+    const v = i => (i >= 0 && row[i] != null) ? String(row[i]).trim() : '';
+    const url = v(c.url), user = v(c.user), pass = v(c.pass), note = v(c.note), totp = v(c.totp);
+    let title = v(c.title);
+    if(!title && !url && !user && !pass && !note && !totp) continue;
+    if(!title && url){ try { title = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : 'https://' + url).hostname.replace(/^www\./, ''); } catch(e){ title = url; } }
+    if(!title) title = user || t('common.noName');
+    const fields = [];
+    if(user) fields.push({ id: uid('fld_'), name: t('f.login'), value: user });
+    if(pass) fields.push({ id: uid('fld_'), name: t('f.password'), value: pass });
+    if(url)  fields.push({ id: uid('fld_'), name: t('f.website'), value: url });
+    if(totp) fields.push({ id: uid('fld_'), name: 'TOTP', value: totp });
+    if(note) fields.push({ id: uid('fld_'), name: t('f.note'), value: note });
+    const fav = v(c.fav).toLowerCase();
+    cards.push({ id: uid('c_'), title, folderId: folderFor(v(c.folder)), icon: url ? '🌐' : '🔑', customIcon: null, fields, favorite: fav === '1' || fav === 'true' || fav === 'yes', updated: Date.now() });
+  }
+  if(!cards.length) throw new Error(t('import.errCsv'));
+  return { folders, cards };
+}
 async function startImport(){
   if(importBusy) return;
   if(!cryptoKey){ toast(t('err.unlockFirst')); return; }
   const text = ($('importXmlText').value || '').trim();
   if(!text){ toast(t('import.errNoInput')); return; }
   let parsed;
-  try { parsed = parseSafeboxXml(text); }
+  try { parsed = /^\s*</.test(text) ? parseSafeboxXml(text) : parseCsvImport(text); }
   catch(e){
     $('importPreview').textContent = '❌ ' + e.message;
     $('importPreview').style.color = 'var(--ios-red)';
@@ -9483,6 +9527,8 @@ async function openSettings(){
   renderLangRow();
   $('recentToggle').checked = vault.settings.recentEnabled !== false;
   $('patternLineToggle').checked = patternShowLine;
+  $('backupRemindToggle').checked = vault.settings.backupRemind !== false;
+  updateBackupStatus();
   $('openLinksInMiniToggle').checked = vault.settings.openLinksInMiniApp === true;
   const hasPat = currentMeta && currentMeta.hasPattern;
   $('patternToggle').checked = !!hasPat;
@@ -9522,8 +9568,13 @@ async function openSettings(){
   try { $('consentStatus').textContent = consentStatusText(); } catch(e){}
   try {
     const bm = getBio();
-    if(bm){ const yn = v => v ? t('common.yes') : t('common.no'); $('bioDiag').textContent = t('bio.diag', { type: bm.biometricType || '—', access: yn(bm.isAccessGranted), saved: yn(bm.isBiometricTokenSaved), err: bioDiag.err || '—' }); }
+    if(bm){ const yn = v => v ? t('common.yes') : t('common.no'); $('bioDiag').textContent = t('bio.diag', { type: bm.biometricType || '—', avail: yn(bm.isBiometricAvailable), access: yn(bm.isAccessGranted), saved: yn(bm.isBiometricTokenSaved), err: bioDiag.err || '—' }); }
     else $('bioDiag').textContent = '';
+  } catch(e){}
+  try {
+    const bm2 = getBio(), unavailable = !bm2 || !bm2.isBiometricAvailable;
+    $('bioUnavailableNote').textContent = unavailable ? t('bio.unavailableHelp') : '';
+    $('bioUnavailableNote').style.display = unavailable ? '' : 'none';
   } catch(e){}
   try { $('versionStatus').textContent = 'Safe+ · ' + t('app.version', {ver: APP_VERSION, build: APP_BUILD}); } catch(e){}
   const tc = trashCount();
@@ -9556,14 +9607,15 @@ async function saveSettings(){
   resetLockTimer();
   toast(t('toast.saved')); show('vaultScreen');
 }
-async function makeBackup(){
-  if(!cryptoKey){ toast(t('err.unlockFirstShort')); return; }
+// ============ Резервная копия: сборка, файл, напоминание ============
+async function buildBackupString(){
+  if(!cryptoKey){ toast(t('err.unlockFirstShort')); return null; }
   let metaStr = null;
   try { metaStr = (await storeGet(META_KEY)) || (await storeGet(META_BACKUP)); }
-  catch(e){ toast(t('err.storageLater')); return; }
-  if(!metaStr){ toast(t('err.noMeta')); return; }
+  catch(e){ toast(t('err.storageLater')); return null; }
+  if(!metaStr){ toast(t('err.noMeta')); return null; }
   let meta;
-  try { meta = JSON.parse(metaStr); } catch { toast(t('err.metaCorrupted')); return; }
+  try { meta = JSON.parse(metaStr); } catch { toast(t('err.metaCorrupted')); return null; }
   const conf = await encryptJSON(cryptoKey, { folders: vault.folders, trash: vault.trash || [], settings: vault.settings });
   const cards = [];
   for(const c of vault.cards){
@@ -9571,18 +9623,83 @@ async function makeBackup(){
     cards.push(await encryptJSON(cryptoKey, copy));
   }
   const backup = { app: 'safe_plus_mini', version: 4, salt: meta.salt, conf, cards, created: new Date().toISOString() };
-  const str = JSON.stringify(backup);
+  return JSON.stringify(backup);
+}
+function backupFileName(){ return 'safe-plus-backup-' + new Date().toISOString().slice(0, 10) + '.safebak'; }
+// Файл: сначала системное «Поделиться» (если WebView разрешает), затем скачивание. Результат: shared | download | cancelled | failed
+async function saveBackupFile(str, name){
+  let file = null;
+  try { file = new File([str], name, { type: 'application/json' }); } catch(e){}
+  try {
+    if(file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Safe+' });
+      return 'shared';
+    }
+  } catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+  try {
+    const url = URL.createObjectURL(new Blob([str], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(e){} }, 4000);
+    return 'download';
+  } catch(e){}
+  return 'failed';
+}
+function updateBackupStatus(){
+  const el = $('backupStatus'); if(!el) return;
+  const ts = vault.settings && vault.settings.lastBackupAt;
+  el.textContent = ts ? t('backup.lastDate', { date: new Date(ts).toLocaleDateString(LOCALES[currentLang] || 'en-US') }) : t('backup.never');
+}
+function markBackupDone(){
+  try { vault.settings.lastBackupAt = Date.now(); vault.settings.remindSnoozeUntil = 0; saveConf(); } catch(e){}
+  try { updateBackupStatus(); } catch(e){}
+}
+// Напоминание: если включено — через 30 дней после последней копии (первая — через 7 дней после начала использования).
+function backupDue(){
+  const s = vault.settings || {};
+  if(s.backupRemind === false || !vault.cards.length) return false;
+  const now = Date.now();
+  if(!s.firstOpenAt){ s.firstOpenAt = now; saveConf(); return false; }
+  if(s.remindSnoozeUntil && now < s.remindSnoozeUntil) return false;
+  const last = s.lastBackupAt || s.firstOpenAt;
+  return now - last > (s.lastBackupAt ? 30 : 7) * 86400000;
+}
+async function checkBackupReminder(){
+  if(!cryptoKey || !backupDue()) return;
+  const s = vault.settings;
+  const days = Math.floor((Date.now() - (s.lastBackupAt || s.firstOpenAt)) / 86400000);
+  const ok = await uiConfirm(s.lastBackupAt ? t('backup.remindOld', { days: days }) : t('backup.remindNever'), { okText: t('backup.remindOk') });
+  if(ok){ openSettings(); }
+  else { s.remindSnoozeUntil = Date.now() + 7 * 86400000; saveConf(); }
+}
+async function makeBackup(){   // копия текстом в буфер обмена
+  const str = await buildBackupString(); if(!str) return;
   if(str.length > 500000){
     if(!(await uiConfirm(t('backup.sizeConfirm', {kb: Math.round(str.length/1024)})))) return;
   }
   try {
     await navigator.clipboard.writeText(str);
     toast(t('backup.copied', {kb: Math.round(str.length/1024)}));
+    markBackupDone();
   } catch(e){
     $('restoreText').value = str;
     show('restoreScreen');
     toast(t('toast.copyManually'));
   }
+}
+async function makeBackupFile(){
+  const str = await buildBackupString(); if(!str) return;
+  const name = backupFileName();
+  const res = await saveBackupFile(str, name);
+  if(res === 'shared'){ toast(t('backup.fileShared')); markBackupDone(); }
+  else if(res === 'download'){ toast(t('backup.fileDownload', { name: name })); markBackupDone(); }
+  else if(res === 'cancelled'){ /* пользователь закрыл окно «Поделиться» */ }
+  else { await makeBackup(); }   // файл не получился — запасной вариант: текстом
+}
+async function loadRestoreFile(f){
+  if(!f) return false;
+  try { const text = (await f.text()).trim(); $('restoreText').value = text; toast(t('restore.fileLoaded')); return true; }
+  catch(e){ toast(t('err.badFormat')); return false; }
 }
 function openRestore(){ $('restoreText').value = ''; $('restorePin').value = ''; show('restoreScreen'); }
 async function pasteFromClipboard(){
@@ -10581,6 +10698,10 @@ async function openDiag(){
   if(ok){ try { await navigator.clipboard.writeText(text); toast(t('diag.copied')); } catch(e){} }
 }
 $('lockVer').onclick = openDiag;
+$('backupFileBtn').onclick = makeBackupFile;
+$('backupRemindToggle').onchange = async () => { vault.settings.backupRemind = $('backupRemindToggle').checked; await saveConf(); };
+$('restorePickFileBtn').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async (e) => { const f = e.target.files && e.target.files[0]; await loadRestoreFile(f); try { e.target.value = ''; } catch(x){} };
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
