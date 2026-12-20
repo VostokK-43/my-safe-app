@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.2.0 · build 2026-12-07 -->
+<!-- Safe+ v1.2.2 · build 2026-12-16 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.2.0">
+<meta name="app-version" content="1.2.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1158,6 +1158,7 @@
   <div class="switch-group">
     <div class="list-item" id="openTermsRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.terms">Условия использования</div></div><div class="list-chevron">›</div></div>
     <div class="list-item" id="openPrivacyRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.privacy">Политика конфиденциальности</div></div><div class="list-chevron">›</div></div>
+    <div class="list-item" id="openChangelogRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.changelog">История изменений</div></div><div class="list-chevron">›</div></div>
   </div>
   <p class="status" id="consentStatus"></p>
 
@@ -1344,6 +1345,7 @@
     <div class="sheet-handle"></div>
     <div class="sheet-title" id="pickTitle"></div>
     <div class="lang-list" id="pickList"></div>
+    <div class="lang-note" id="pickNote"></div>
     <div class="sheet-item cancel" id="pickCancel" data-i18n="action.cancel">Отмена</div>
   </div>
 </div>
@@ -1363,7 +1365,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.2.0'; const APP_BUILD = '2026-12-07';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.2.2'; const APP_BUILD = '2026-12-16';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1507,10 +1509,25 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'backup.sheetTitle': 'Резервная копия',
+    'backup.actCopy': 'Скопировать',
+    'backup.actCopySub': 'Вставьте куда удобно: заметки, «Избранное», почта',
+    'backup.actSend': 'Отправить в Telegram',
+    'backup.actSendSub': 'Откроется выбор чата, например «Избранное»',
+    'backup.sheetNote': 'Копия зашифрована вашим PIN-кодом. Знаков: {chars}, сообщений: {n}. Хранить копию безопасно — ваша ответственность: без копии и PIN данные восстановить нельзя.',
+    'backup.copiedChars': 'Копия скопирована · знаков: {chars}',
+    'backup.copiedParts': 'Скопировано частей: {n}. Вставляйте их подряд.',
+    'backup.partRow': 'Часть {i} из {n}',
+    'backup.partChars': '{chars} знаков',
+    'backup.sendParts': 'Копия длинная и состоит из {n} частей. Отправьте каждую по очереди.',
+    'backup.sendTip': 'Если окно Telegram не открылось, копия уже в буфере обмена — вставьте её в «Избранное».',
+    'err.keyMismatch': 'Не удалось расшифровать данные этого хранилища. Закройте и снова откройте приложение. Если сообщение повторится — восстановите данные из резервной копии.',
+    'backup.fileUnsupported': 'На этом устройстве Telegram не позволяет сохранять файлы. Копия скопирована текстом — вставьте её в «Избранное» Telegram или в заметки.',
+    'doc.changelog': 'История изменений',
     'settings.backupFileBtn': 'Сохранить копию файлом',
-    'backup.textBtn': 'Скопировать копию текстом',
+    'backup.textBtn': 'Копия текстом',
     'backup.fileShared': 'Копия отправлена',
-    'backup.fileDownload': 'Файл «{name}» отправлен на скачивание. Если он не появился — используйте «Скопировать копию текстом».',
+    'backup.fileDownload': 'Запрошено сохранение файла «{name}» (обычно папка «Загрузки»). Если файла там нет — используйте «Скопировать копию текстом».',
     'backup.lastDate': 'Последняя копия: {date}',
     'backup.never': 'Резервных копий ещё не было',
     'settings.backupRemind': 'Напоминать о резервной копии',
@@ -1871,7 +1888,7 @@ const I18N = {
     'import.clearFirstLabel': 'Сначала удалить все текущие карточки и папки',
     'import.startBtn': 'Импортировать',
     'restore.title': 'Восстановление',
-    'restore.info': 'Откройте «Избранное» Telegram, найдите сообщение с #backup, скопируйте длинную строку, вставьте сюда и введите PIN, под которым создавалась копия.',
+    'restore.info': 'Вставьте копию целиком (если она пришла несколькими сообщениями — все части подряд) или выберите файл, затем введите PIN, под которым копия создавалась.',
     'restore.textLabel': 'Строка копии',
     'restore.textPh': 'Вставьте сюда строку из Избранного',
     'restore.pasteBtn': 'Вставить из буфера',
@@ -1998,10 +2015,25 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'backup.sheetTitle': 'Backup',
+    'backup.actCopy': 'Copy',
+    'backup.actCopySub': 'Paste it wherever you like: notes, Saved Messages, email',
+    'backup.actSend': 'Send to Telegram',
+    'backup.actSendSub': 'A chat picker opens, for example Saved Messages',
+    'backup.sheetNote': 'The backup is encrypted with your PIN. Characters: {chars}, messages: {n}. Keeping it safe is your responsibility: without the backup and the PIN your data cannot be recovered.',
+    'backup.copiedChars': 'Backup copied · {chars} characters',
+    'backup.copiedParts': 'Copied {n} parts. Paste them one after another.',
+    'backup.partRow': 'Part {i} of {n}',
+    'backup.partChars': '{chars} characters',
+    'backup.sendParts': 'The backup is long and has {n} parts. Send each one in turn.',
+    'backup.sendTip': 'If the Telegram window did not open, the backup is already in the clipboard — paste it into Saved Messages.',
+    'err.keyMismatch': 'Could not decrypt the data of this vault. Close and reopen the app. If this message repeats, restore from a backup.',
+    'backup.fileUnsupported': 'Telegram cannot save files on this device. The backup was copied as text — paste it into Telegram “Saved Messages” or a notes app.',
+    'doc.changelog': 'Changelog',
     'settings.backupFileBtn': 'Save backup as a file',
-    'backup.textBtn': 'Copy backup as text',
+    'backup.textBtn': 'Backup as text',
     'backup.fileShared': 'Backup shared',
-    'backup.fileDownload': 'The file “{name}” was sent to download. If it did not appear, use “Copy backup as text”.',
+    'backup.fileDownload': 'Saving the file “{name}” was requested (usually the Downloads folder). If it is not there, use “Copy backup as text”.',
     'backup.lastDate': 'Last backup: {date}',
     'backup.never': 'No backups yet',
     'settings.backupRemind': 'Remind me to back up',
@@ -2362,7 +2394,7 @@ const I18N = {
     'import.clearFirstLabel': 'First delete all current items and folders',
     'import.startBtn': 'Import',
     'restore.title': 'Restore',
-    'restore.info': 'Open Telegram "Saved Messages", find the message with #backup, copy the long string, paste it here and enter the PIN used when the backup was made.',
+    'restore.info': 'Paste the whole backup (if it came in several messages, all parts one after another) or choose a file, then enter the PIN the backup was created with.',
     'restore.textLabel': 'Backup string',
     'restore.textPh': 'Paste the string from Saved Messages here',
     'restore.pasteBtn': 'Paste from clipboard',
@@ -2787,7 +2819,6 @@ const I18N = {
     'import.clearFirstLabel': 'Спочатку видалити всі поточні картки та папки',
     'import.startBtn': 'Імпортувати',
     'restore.title': 'Відновлення',
-    'restore.info': 'Відкрийте «Збережені повідомлення» Telegram, знайдіть повідомлення з #backup, скопіюйте довгий рядок, вставте сюди та введіть PIN, під яким створювалась копія.',
     'restore.textLabel': 'Рядок копії',
     'restore.textPh': 'Вставте сюди рядок зі Збережених повідомлень',
     'restore.pasteBtn': 'Вставити з буфера',
@@ -3211,7 +3242,6 @@ const I18N = {
     'import.clearFirstLabel': 'Eliminar primero todas las tarjetas y carpetas actuales',
     'import.startBtn': 'Importar',
     'restore.title': 'Restaurar',
-    'restore.info': 'Abre "Mensajes guardados" de Telegram, busca el mensaje con #backup, copia la cadena larga, pégala aquí e introduce el PIN con el que se creó la copia.',
     'restore.textLabel': 'Cadena de la copia',
     'restore.textPh': 'Pega aquí la cadena de Mensajes guardados',
     'restore.pasteBtn': 'Pegar del portapapeles',
@@ -3635,7 +3665,6 @@ const I18N = {
     'import.clearFirstLabel': 'Zuerst alle aktuellen Einträge und Ordner löschen',
     'import.startBtn': 'Importieren',
     'restore.title': 'Wiederherstellen',
-    'restore.info': 'Öffnen Sie "Gespeicherte Nachrichten" in Telegram, finden Sie die Nachricht mit #backup, kopieren Sie die lange Zeichenfolge, fügen Sie sie hier ein und geben Sie die PIN der Sicherung ein.',
     'restore.textLabel': 'Sicherungszeichenfolge',
     'restore.textPh': 'Fügen Sie hier die Zeichenfolge aus Gespeicherte Nachrichten ein',
     'restore.pasteBtn': 'Aus Zwischenablage einfügen',
@@ -4059,7 +4088,6 @@ const I18N = {
     'import.clearFirstLabel': 'Supprimer d\'abord toutes les fiches et dossiers actuels',
     'import.startBtn': 'Importer',
     'restore.title': 'Restauration',
-    'restore.info': 'Ouvrez les « Messages enregistrés » de Telegram, trouvez le message avec #backup, copiez la longue chaîne, collez-la ici et saisissez le code PIN utilisé lors de la sauvegarde.',
     'restore.textLabel': 'Chaîne de sauvegarde',
     'restore.textPh': 'Collez ici la chaîne des Messages enregistrés',
     'restore.pasteBtn': 'Coller depuis le presse-papiers',
@@ -4483,7 +4511,6 @@ const I18N = {
     'import.clearFirstLabel': 'Excluir primeiro todos os itens e pastas atuais',
     'import.startBtn': 'Importar',
     'restore.title': 'Restaurar',
-    'restore.info': 'Abra "Mensagens Salvas" do Telegram, encontre a mensagem com #backup, copie a string longa, cole aqui e digite o PIN usado ao criar o backup.',
     'restore.textLabel': 'String do backup',
     'restore.textPh': 'Cole aqui a string de Mensagens Salvas',
     'restore.pasteBtn': 'Colar da área de transferência',
@@ -4907,7 +4934,6 @@ const I18N = {
     'import.clearFirstLabel': 'Önce mevcut tüm kartları ve klasörleri sil',
     'import.startBtn': 'İçe aktar',
     'restore.title': 'Geri yükleme',
-    'restore.info': 'Telegram\'da "Kayıtlı Mesajlar"ı açın, #backup içeren mesajı bulun, uzun dizeyi kopyalayın, buraya yapıştırın ve yedek oluşturulurken kullanılan PIN\'i girin.',
     'restore.textLabel': 'Yedek dizesi',
     'restore.textPh': 'Buraya Kayıtlı Mesajlar\'dan dizeyi yapıştırın',
     'restore.pasteBtn': 'Panodan yapıştır',
@@ -5331,7 +5357,6 @@ const I18N = {
     'import.clearFirstLabel': 'Elimina prima tutte le voci e cartelle attuali',
     'import.startBtn': 'Importa',
     'restore.title': 'Ripristino',
-    'restore.info': 'Apri i "Messaggi salvati" di Telegram, trova il messaggio con #backup, copia la stringa lunga, incollala qui e inserisci il PIN usato per il backup.',
     'restore.textLabel': 'Stringa del backup',
     'restore.textPh': 'Incolla qui la stringa dai Messaggi salvati',
     'restore.pasteBtn': 'Incolla dagli appunti',
@@ -5755,7 +5780,6 @@ const I18N = {
     'import.clearFirstLabel': 'Najpierw usuń wszystkie bieżące karty i foldery',
     'import.startBtn': 'Importuj',
     'restore.title': 'Przywracanie',
-    'restore.info': 'Otwórz „Zapisane wiadomości” w Telegramie, znajdź wiadomość z #backup, skopiuj długi ciąg, wklej go tutaj i wpisz PIN użyty przy tworzeniu kopii.',
     'restore.textLabel': 'Ciąg kopii zapasowej',
     'restore.textPh': 'Wklej tutaj ciąg z Zapisanych wiadomości',
     'restore.pasteBtn': 'Wklej ze schowka',
@@ -6431,7 +6455,7 @@ async function createBiometricRecord(pinKey){
   }
   // 1) случайный секрет кладём в защищённое хранилище устройства (Keychain / Keystore) через Telegram
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
-  // сначала убираем возможный старый/«сломанный» секрет этого бота (например, после смены биометрии в телефоне)
+  // сначала убираем возможный старый/«сломанный» секрет этого приложения (например, после смены биометрии в телефоне)
   try { await bioUpdateToken(''); } catch(e){}
   let saved = await bioUpdateToken(token);
   if(!saved){ await new Promise(r => setTimeout(r, 400)); saved = await bioUpdateToken(token); }   // один повтор
@@ -6849,7 +6873,8 @@ async function handlePatternComplete(seq){
     cryptoKey = res.pinKey;
     currentMeta = meta;
     PATTERN.active = false;   // рисунок остаётся зелёным, пока грузится хранилище; очистится при следующем открытии экрана
-    await loadVaultAfterUnlock();
+    try { await loadVaultAfterUnlock(); }
+    catch(e){ cryptoKey = null; currentMeta = null; PATTERN.state = 'idle'; setPatternStatus(t(e && e.message === 'KEY_MISMATCH' ? 'err.keyMismatch' : 'err.loadShort'), true); drawPattern(); return; }
     if(navigator.vibrate) navigator.vibrate([20, 40, 20]);
     openVault();
   }
@@ -6908,9 +6933,7 @@ async function wizardBioSetup(){
 }
 
 const useCloud = tg.CloudStorage && typeof tg.CloudStorage.getItem === 'function';
-// Два бота с одним адресом приложения делят localStorage. Необязательный параметр адреса ?b=2 разделяет кэш метаданных.
-const LS_NS = (() => { try { const b = new URLSearchParams(location.search).get('b'); return b ? '_' + String(b).replace(/[^a-z0-9]/gi, '').slice(0, 12) : ''; } catch(e){ return ''; } })();
-const META_LOCAL_KEY = 'safe_meta_cache_v1' + LS_NS;
+const META_LOCAL_KEY = 'safe_meta_cache_v1';
 
 // ============ Хранилище: кэш в памяти + пакетные запросы ============
 // Каждый запрос к CloudStorage Telegram — это сетевой круг (100–1000+ мс, и сильно «плавает»).
@@ -7296,7 +7319,7 @@ async function loadVaultAfterUnlock(){
       vault.settings = conf.settings || { autoLock: 60, clipClear: true };
       if(vault.settings.manualOrder){ manualOrder = vault.settings.manualOrder; }
       if(vault.settings.sortMode){ sortMode = vault.settings.sortMode; }
-    } catch(e){}
+    } catch(e){ throw new Error('KEY_MISMATCH'); }   // ключ не подходит к данным этого хранилища — не открываем и ничего не пишем
   } else {
     let migrated = false;
     for(const lk of LEGACY_DATA){
@@ -7434,6 +7457,12 @@ async function tryPin(){
       $('pinError').textContent=t('pin.wrong'); pinBuffer=''; renderPinDots(); await recordFailedPinAttempt(); return;
     }
 
+    // Экран мог быть показан по сохранённой в браузере копии метаданных (устаревшей или от другого хранилища).
+    // При совпадении PIN ключ «подошёл» бы, но данные им не расшифровать. Поэтому ждём подтверждения облака.
+    if(!metaReconciled){
+      await Promise.race([metaReadyP, sleep(8000)]);
+      if(metaCache && metaCache.value !== found.value){ return tryPin(); }
+    }
     if(meta.pinLength){ expectedPinLength = meta.pinLength; $('pinSubmitBtn').style.display = 'none'; }
     else {
       meta.pinLength = pinBuffer.length;
@@ -7448,7 +7477,13 @@ async function tryPin(){
     try { await loadVaultAfterUnlock(); }
     catch(e){
       cryptoKey = null; currentMeta = null;
-      $('pinError').textContent = t('err.loadFailedRetry'); return;
+      if(e && e.message === 'KEY_MISMATCH'){
+        $('pinError').textContent = t('err.keyMismatch');
+        try { localStorage.removeItem(META_LOCAL_KEY); } catch(x){}
+        cacheReset(); bootPrefetch();
+        reconcileMeta(true).then(r => { if(!r.error) applyMetaUI(r.found); });
+      } else { $('pinError').textContent = t('err.loadFailedRetry'); }
+      return;
     }
     if(found.key !== META_KEY && found.key !== META_BACKUP){
       try { await storeSet(META_KEY, found.value); await storeSet(META_BACKUP, found.value); } catch(e){}
@@ -9608,7 +9643,53 @@ async function saveSettings(){
   toast(t('toast.saved')); show('vaultScreen');
 }
 // ============ Резервная копия: сборка, файл, напоминание ============
-async function buildBackupString(){
+// ============ Резервная копия: компактный формат SPB2 ============
+// Всё хранилище → один JSON → сжатие (deflate) → ОДНО шифрование AES-GCM → base64url → короткие строки.
+// Раньше каждая карточка шифровалась отдельно и оборачивалась в JSON — копия получалась огромной и «вешала» Telegram.
+const BK_LINE = 64, BK_PART_MAX = 3800;     // знаков в строке / в одном сообщении (лимит Telegram — 4096)
+function bytesToB64(bytes){ let s = ''; for(let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s); }
+function b64u(bytes){ return bytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s){
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while(s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function bkPipe(stream, bytes){
+  const w = stream.writable.getWriter(); w.write(bytes); w.close();
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
+async function bkDeflate(bytes){ try { if(typeof CompressionStream === 'undefined') return null; return await bkPipe(new CompressionStream('deflate-raw'), bytes); } catch(e){ return null; } }
+async function bkInflate(bytes){ return bkPipe(new DecompressionStream('deflate-raw'), bytes); }
+function slimCard(c){
+  const o = {};
+  for(const k in c){
+    if(k === '_pid' || k === 'fields') continue;
+    const v = c[k];
+    if(v === null || v === undefined || v === false || v === '') continue;
+    if(k === 'customIcon' && typeof v === 'string' && v.length > 3000) continue;   // тяжёлые фото в текстовую копию не берём
+    o[k] = v;
+  }
+  o.fields = (c.fields || []).map(f => [f.name, f.value]);
+  return o;
+}
+function unslimCard(o){
+  const c = { ...o };
+  c.fields = (o.fields || []).map(f => Array.isArray(f) ? { id: uid('fld_'), name: f[0], value: f[1] } : f);
+  return c;
+}
+function formatBackupText(payload, cardsCount){
+  const date = new Date().toISOString().slice(0, 10);
+  const lines = [];
+  for(let i = 0; i < payload.length; i += BK_LINE) lines.push(payload.slice(i, i + BK_LINE));
+  const perPart = Math.floor((BK_PART_MAX - 90) / (BK_LINE + 1));
+  const chunks = [];
+  for(let i = 0; i < lines.length; i += perPart) chunks.push(lines.slice(i, i + perPart));
+  const n = chunks.length;
+  const parts = chunks.map((ls, k) => 'Safe+ backup · ' + date + ' · ' + cardsCount + (n > 1 ? ' · part ' + (k + 1) + '/' + n : '') + '\n\n' + ls.join('\n'));
+  return { parts: parts, all: parts.join('\n\n'), chars: payload.length, cards: cardsCount };
+}
+async function buildBackupBlob(){
   if(!cryptoKey){ toast(t('err.unlockFirstShort')); return null; }
   let metaStr = null;
   try { metaStr = (await storeGet(META_KEY)) || (await storeGet(META_BACKUP)); }
@@ -9616,14 +9697,50 @@ async function buildBackupString(){
   if(!metaStr){ toast(t('err.noMeta')); return null; }
   let meta;
   try { meta = JSON.parse(metaStr); } catch { toast(t('err.metaCorrupted')); return null; }
-  const conf = await encryptJSON(cryptoKey, { folders: vault.folders, trash: vault.trash || [], settings: vault.settings });
-  const cards = [];
-  for(const c of vault.cards){
-    const copy = { ...c }; delete copy._pid;
-    cards.push(await encryptJSON(cryptoKey, copy));
+  const plain = { v: 2, created: Date.now(), folders: vault.folders, settings: vault.settings, cards: vault.cards.map(slimCard) };
+  const raw = new TextEncoder().encode(JSON.stringify(plain));
+  let body = await bkDeflate(raw), flags = 1;
+  if(!body || body.length >= raw.length){ body = raw; flags = 0; }
+  const salt = unb64(meta.salt);
+  const head = new Uint8Array(6 + salt.length); head.set([83, 80, 66, 2, flags, salt.length], 0); head.set(salt, 6);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: head }, cryptoKey, body));
+  const out = new Uint8Array(head.length + 12 + ct.length); out.set(head, 0); out.set(iv, head.length); out.set(ct, head.length + 12);
+  return formatBackupText(b64u(out), vault.cards.length);
+}
+function parseBackupText(text){
+  text = String(text).trim();
+  if(text[0] === '{') return { kind: 'v1', obj: JSON.parse(text) };        // старый формат (JSON)
+  const chunks = {}; let cur = 0, any = false;
+  for(const ln of text.split(/\r?\n/)){
+    const s = ln.trim(); if(!s) continue;
+    const m = /part\s+(\d+)\s*\/\s*(\d+)/i.exec(s);
+    if(/^Safe\+/i.test(s)){ cur = m ? parseInt(m[1], 10) : 1; if(!chunks[cur]) chunks[cur] = ''; continue; }
+    if(/^[A-Za-z0-9_-]+$/.test(s) && s.length <= BK_LINE){ chunks[cur] = (chunks[cur] || '') + s; any = true; }   // строки с пробелами (время, имена из Telegram) пропускаем
   }
-  const backup = { app: 'safe_plus_mini', version: 4, salt: meta.salt, conf, cards, created: new Date().toISOString() };
-  return JSON.stringify(backup);
+  if(!any) throw new Error('FORMAT');
+  const payload = Object.keys(chunks).map(Number).sort((a, b) => a - b).map(k => chunks[k]).join('');
+  const bytes = unb64u(payload);
+  if(!(bytes[0] === 83 && bytes[1] === 80 && bytes[2] === 66 && bytes[3] === 2)) throw new Error('FORMAT');
+  return { kind: 'v2', bytes };
+}
+async function openBackup(parsed, pin){
+  if(parsed.kind === 'v1'){
+    const backup = parsed.obj;
+    if(!backup.salt || !backup.conf) throw new Error('FORMAT');
+    const key = await deriveKey(pin, unb64(backup.salt));
+    const conf = await decryptJSON(key, backup.conf);                       // неверный PIN → исключение
+    const cards = [];
+    for(const encCard of (backup.cards || [])){ try { cards.push(await decryptJSON(key, encCard)); } catch(e){} }
+    return { key, saltB64: backup.salt, conf, cards };
+  }
+  const bytes = parsed.bytes, flags = bytes[4], sl = bytes[5], headLen = 6 + sl;
+  if(bytes.length < headLen + 12 + 16) throw new Error('FORMAT');
+  const head = bytes.slice(0, headLen), salt = bytes.slice(6, headLen), iv = bytes.slice(headLen, headLen + 12), ct = bytes.slice(headLen + 12);
+  const key = await deriveKey(pin, salt);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: head }, key, ct));   // неверный PIN / повреждение → исключение
+  const plain = JSON.parse(new TextDecoder().decode((flags & 1) ? await bkInflate(pt) : pt));
+  return { key, saltB64: bytesToB64(salt), conf: { folders: plain.folders || [], trash: [], settings: plain.settings }, cards: (plain.cards || []).map(unslimCard) };
 }
 function backupFileName(){ return 'safe-plus-backup-' + new Date().toISOString().slice(0, 10) + '.safebak'; }
 // Файл: сначала системное «Поделиться» (если WebView разрешает), затем скачивание. Результат: shared | download | cancelled | failed
@@ -9636,6 +9753,8 @@ async function saveBackupFile(str, name){
       return 'shared';
     }
   } catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+  // На телефонах Telegram не сохраняет файлы из мини-приложений (команда молча игнорируется) — не обещаем скачивание.
+  if(!/^(tdesktop|macos|weba|webk|webz|web)$/i.test(String(tg.platform || ''))) return 'unsupported';
   try {
     const url = URL.createObjectURL(new Blob([str], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -9672,29 +9791,63 @@ async function checkBackupReminder(){
   if(ok){ openSettings(); }
   else { s.remindSnoozeUntil = Date.now() + 7 * 86400000; saveConf(); }
 }
-async function makeBackup(){   // копия текстом в буфер обмена
-  const str = await buildBackupString(); if(!str) return;
-  if(str.length > 500000){
-    if(!(await uiConfirm(t('backup.sizeConfirm', {kb: Math.round(str.length/1024)})))) return;
-  }
+const ICON_COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const ICON_SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5 21 3z"/></svg>';
+async function copyBackupText(bk, msgKey){
   try {
-    await navigator.clipboard.writeText(str);
-    toast(t('backup.copied', {kb: Math.round(str.length/1024)}));
+    await navigator.clipboard.writeText(bk.all);
+    toast(msgKey ? t(msgKey) : (bk.parts.length > 1 ? t('backup.copiedParts', { n: bk.parts.length }) : t('backup.copiedChars', { chars: bk.all.length })));
     markBackupDone();
+    return true;
   } catch(e){
-    $('restoreText').value = str;
+    $('restoreText').value = bk.all;
     show('restoreScreen');
     toast(t('toast.copyManually'));
+    return false;
   }
 }
+// «Отправить в Telegram»: открываем выбор чата с готовым текстом; копию заодно кладём в буфер как страховку.
+async function shareTextToTelegram(text){
+  try { await navigator.clipboard.writeText(text); } catch(e){}
+  try { if(typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink('https://t.me/share/url?text=' + encodeURIComponent(text)); return 'telegram'; } } catch(e){}
+  try { if(navigator.share){ await navigator.share({ text: text }); return 'system'; } } catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+  return 'clipboard';
+}
+function renderBackupSheet(bk, mode){
+  $('pickTitle').textContent = t('backup.sheetTitle');
+  const list = $('pickList'); list.innerHTML = '';
+  const add = (icon, title, sub, fn, keepOpen) => {
+    const d = document.createElement('div'); d.className = 'lang-item';
+    d.innerHTML = '<span class="lang-code">' + icon + '</span><span class="lang-names"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
+    d.onclick = async () => { if(!keepOpen) closePick(); await fn(); };
+    list.appendChild(d);
+  };
+  if(mode === 'parts'){
+    bk.parts.forEach((part, k) => add(ICON_SEND_SVG, t('backup.partRow', { i: k + 1, n: bk.parts.length }), t('backup.partChars', { chars: part.length }),
+      async () => { await shareTextToTelegram(part); toast(t('backup.sendTip')); markBackupDone(); }, true));
+    $('pickNote').textContent = t('backup.sendParts', { n: bk.parts.length });
+  } else {
+    add(ICON_COPY_SVG, t('backup.actCopy'), t('backup.actCopySub'), () => copyBackupText(bk));
+    add(ICON_SEND_SVG, t('backup.actSend'), t('backup.actSendSub'), async () => {
+      if(bk.parts.length > 1){ renderBackupSheet(bk, 'parts'); $('pickSheetMenu').style.display = 'flex'; return; }
+      await shareTextToTelegram(bk.parts[0]); toast(t('backup.sendTip')); markBackupDone();
+    });
+    $('pickNote').textContent = t('backup.sheetNote', { chars: bk.chars, n: bk.parts.length });
+  }
+}
+async function makeBackup(){   // «Копия текстом»: после создания пользователь сам выбирает — скопировать или отправить в Telegram
+  const bk = await buildBackupBlob(); if(!bk) return;
+  renderBackupSheet(bk);
+  $('pickSheetMenu').style.display = 'flex';
+}
 async function makeBackupFile(){
-  const str = await buildBackupString(); if(!str) return;
+  const bk = await buildBackupBlob(); if(!bk) return;
   const name = backupFileName();
-  const res = await saveBackupFile(str, name);
+  const res = await saveBackupFile(bk.all, name);
   if(res === 'shared'){ toast(t('backup.fileShared')); markBackupDone(); }
   else if(res === 'download'){ toast(t('backup.fileDownload', { name: name })); markBackupDone(); }
   else if(res === 'cancelled'){ /* пользователь закрыл окно «Поделиться» */ }
-  else { await makeBackup(); }   // файл не получился — запасной вариант: текстом
+  else { await copyBackupText(bk, 'backup.fileUnsupported'); }   // файл невозможен — сразу копия текстом, с честным объяснением
 }
 async function loadRestoreFile(f){
   if(!f) return false;
@@ -9714,17 +9867,14 @@ async function doRestore(){
   const pin = $('restorePin').value.trim();
   if(!str){ toast(t('err.pasteBackup')); return; }
   if(pin.length < 4){ toast(t('err.pinMin4')); return; }
-  let backup;
-  try { backup = JSON.parse(str); } catch(e){ toast(t('err.badFormat')); return; }
-  if(!backup.salt || !backup.conf){ toast(t('err.formatUnknown')); return; }
-  let key;
-  try { key = await deriveKey(pin, unb64(backup.salt)); }
-  catch(e){ toast(t('err.badBackup')); return; }
-  let conf;
-  try { conf = await decryptJSON(key, backup.conf); }
-  catch(e){ toast(t('err.wrongPinOrBackup')); return; }
-  const cardsCount = (backup.cards||[]).length;
-  if(!(await uiConfirm(t('restore.confirm', {n: cardsCount}), {okText: t('restore.confirmBtn'), danger: true}))) return;
+  let parsed;
+  try { parsed = parseBackupText(str); }
+  catch(e){ toast(t(e && e.message === 'FORMAT' ? 'err.formatUnknown' : 'err.badFormat')); return; }
+  let opened;
+  try { opened = await openBackup(parsed, pin); }
+  catch(e){ toast(t(e && e.message === 'FORMAT' ? 'err.formatUnknown' : 'err.wrongPinOrBackup')); return; }
+  const { key, saltB64, conf, cards } = opened;
+  if(!(await uiConfirm(t('restore.confirm', {n: cards.length}), {okText: t('restore.confirmBtn'), danger: true}))) return;
   const idx = await getIndex();
   for(const k of idx.cards) await storeRemove(k);
   for(const k of idx.packs) await storeRemove(k);
@@ -9736,15 +9886,13 @@ async function doRestore(){
   if(vault.settings.manualOrder){ manualOrder = vault.settings.manualOrder; }
   if(vault.settings.sortMode){ sortMode = vault.settings.sortMode; }
   vault.cards = [];
-  for(const encCard of (backup.cards||[])){
-    try { const c = await decryptJSON(key, encCard); const nc = normalizeCard(c); if(nc) vault.cards.push(nc); } catch(e){}
-  }
+  for(const c of cards){ const nc = normalizeCard(c); if(nc) vault.cards.push(nc); }
   storageMode = 'individual';
   if(vault.cards.length >= PACK_THRESHOLD){ await packAllCards(); }
   else { for(const c of vault.cards) await saveCardStorage(c); await saveConf(); }
   await fixOrphanCards();
   const verify = await encryptJSON(key, {ok:true});
-  const metaPayload = JSON.stringify({ salt: backup.salt, verify, hasRecovery: false, recoveryOffered: false, wizardDone: true, pinLength: pin.length });
+  const metaPayload = JSON.stringify({ salt: saltB64, verify, hasRecovery: false, recoveryOffered: false, wizardDone: true, pinLength: pin.length });
   currentMeta = JSON.parse(metaPayload);
   expectedPinLength = pin.length;
   $('pinSubmitBtn').style.display = 'none';
@@ -9804,7 +9952,7 @@ function maybeAutoBiometric(meta){
 // Сверка с облаком: возвращает {found, same} либо {error:true}.
 async function reconcileMeta(fresh){
   let found;
-  try { found = await detectMeta(fresh); } catch(e){ return { error: true }; }
+  try { found = await detectMeta(fresh); } catch(e){ metaReconciled = true; if(_resolveMetaReady) _resolveMetaReady(); return { error: true }; }
   const same = (found ? found.value : null) === _uiMetaValue;
   try { if(found) localStorage.setItem(META_LOCAL_KEY, found.value); else localStorage.removeItem(META_LOCAL_KEY); } catch(e){}
   metaCache = found || null;
@@ -10313,7 +10461,7 @@ function openFolderPick(selId){
   $('pickSheetMenu').style.display = 'flex';
   const s = list.querySelector('.lang-item.sel'); if(s && s.scrollIntoView){ try { s.scrollIntoView({block:'center'}); } catch(e){} }
 }
-function closePick(){ $('pickSheetMenu').style.display = 'none'; }
+function closePick(){ $('pickSheetMenu').style.display = 'none'; try { $('pickNote').textContent = ''; } catch(e){} }
 $('cardFolderRow').onclick = () => openFolderPick('cardFolder');
 $('folderParentRow').onclick = () => openFolderPick('folderParent');
 $('pickCancel').onclick = closePick;
@@ -10570,7 +10718,202 @@ If the policy changes materially, the version changes and the app will ask you t
 
 ## 13. Contact
 
-There is no separate contact channel yet. If one appears, it will be listed in Settings.` }
+There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
+  changelog: { ru: `# История изменений
+
+## v1.2.2 — 16.12.2026
+
+**Новое**
+
+- «Копия текстом» стала в разы короче: данные сжимаются и шифруются одним блоком, обычное хранилище помещается в одно сообщение Telegram (до 4096 знаков), большое делится на пронумерованные части. Текст разбит на короткие строки, и Telegram больше не «подвисает».
+- После создания копии вы сами выбираете: «Скопировать» или «Отправить в Telegram» (откроется выбор чата, например «Избранное»). Если окно Telegram не открылось, копия уже лежит в буфере обмена.
+- Восстановление понимает и новые копии (в том числе из нескольких частей, вставленных подряд), и старые.
+
+**Изменено**
+
+- Корзина и тяжёлые фото-иконки (больше 3 КБ) в текстовую копию не входят.
+- Убраны остатки поддержки нескольких ботов из кода и истории изменений.
+
+**Важно знать**
+
+- Хранить копию безопасно — ваша ответственность: без копии и PIN-кода данные восстановить нельзя.
+
+## v1.2.1 — 15.12.2026
+
+**Исправлено**
+
+- Сообщение «Повреждено карточек» при входе: приложение могло взять ключевые данные из памяти браузера, не дождавшись подтверждения облака. Теперь PIN принимается только после сверки с облаком, а если ключ всё же не подошёл, вход отменяется с понятным сообщением. Данные в облаке при этом не затрагиваются.
+- «Сохранить копию файлом»: на телефонах, где Telegram не умеет сохранять файлы, приложение больше не обещает скачивание, а сразу копирует копию текстом и говорит об этом.
+- Вход по графическому ключу больше не «зависает», если хранилище не удалось расшифровать.
+
+**Новое**
+
+- «История изменений» в Настройках (раздел «Правила и политика»).
+
+## v1.2.0 — 07.12.2026
+
+**Новое**
+
+- Резервная копия файлом (.safebak) через «Поделиться» или скачивание; «Скопировать копию текстом» остаётся запасным вариантом. Восстановление: «Выбрать файл копии».
+- Импорт CSV (Chrome, Bitwarden, 1Password и др.) на экране импорта вместе с XML: вложенные папки Bitwarden, избранное, секреты TOTP. CSV не зашифрован — после импорта удалите файл.
+- Напоминание о резервной копии (раз в 30 дней, первое через 7) с выключателем в Настройках; в Настройках видна дата последней копии.
+- Подсказка в Настройках, если биометрия недоступна (iPhone: Настройки → Telegram → Face ID); в диагностике появилось «доступна».
+
+**Важно знать**
+
+- Сохранение файла зависит от Telegram и телефона: где оно невозможно, используйте копию текстом.
+
+## v1.1.2 — 06.12.2026
+
+**Исправлено**
+
+- Забыли PIN → Recovery Key: теперь сразу задаётся новый PIN (с выбором длины, старый вводить не нужно), затем показывается новый Recovery Key.
+- Кнопка выбора длины PIN в пустой ячейке слева от «0» видна сразу.
+- Защита от перезаписи хранилища: перед созданием нового приложение проверяет облако и предупреждает, если там уже есть хранилище.
+- Если пакетное чтение облака вернуло пусто (подозрение на Telegram Desktop), метаданные читаются по одному ключу.
+
+**Новое**
+
+- Диагностика хранилища: нажмите на номер версии на экране PIN — облако или локально, версия Telegram, число ключей; можно скопировать.
+- «Сменить PIN»: выбор длины вместо подписи «4–9 цифр».
+
+## v1.1.1 — 05.12.2026
+
+**Исправлено**
+
+- Отпечаток: перед сохранением секрет очищается, есть автоповтор; устаревшая запись биометрии удаляется сама; в Настройках появилась строка «Диагностика».
+- Неверный графический ключ входит в общий счётчик блокировки PIN (5 ошибок → 1 мин, затем 5, 15, 60).
+
+**Новое**
+
+- Длина PIN на выбор от 4 до 9 цифр; предупреждение о слабом PIN для любой длины.
+- Пароли в редакторе скрыты, есть «глазок».
+- Защита от случайного закрытия: свайп вниз отключён, в редакторах Telegram спросит подтверждение.
+- Метка «Партнёрская ссылка» на карточке бота.
+
+## v1.1.0 — 29.11.2026
+
+**Новое**
+
+- Графический ключ полностью переделан: карточка с рамкой, светящиеся точки, линия с градиентом, зелёная и красная подсветка, вибро-отклик; настройка «Показывать линию при вводе ключа».
+- Версия приложения видна на экране PIN и внизу Настроек.
+
+**Исправлено**
+
+- Отпечаток: приложение теперь само сохраняет секретный ключ в защищённом хранилище телефона (раньше было «Не удалось добавить»).
+- Подпись типа биометрии и перепроверка доступности при включении.
+
+**Важно знать**
+
+- Распознавание лица на многих Android (например, Xiaomi) приложениям недоступно — используйте отпечаток.
+
+## v1.0.0
+
+**База**
+
+- Новый дизайн: пять цветовых тем, светлая и тёмная схема (тёмная — настоящий чёрный, AMOLED).
+- Логотип Safe+, партнёрская ссылка на бота, 10 языков (при первом запуске английский).
+- Быстрый запуск: кэш и пакетные запросы к облаку Telegram.
+- Экран согласия, Условия использования и Политика конфиденциальности.
+- Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
+- Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
+
+## v1.2.2 — 16.12.2026
+
+**New**
+
+- “Copy as text” is several times shorter: data is compressed and encrypted as one block; a normal vault fits into a single Telegram message (up to 4096 characters), a big one is split into numbered parts. The text is broken into short lines, so Telegram no longer freezes.
+- After the backup is created you choose: “Copy” or “Send to Telegram” (a chat picker opens, for example Saved Messages). If the Telegram window did not open, the backup is already in the clipboard.
+- Restore understands both the new backups (including several parts pasted one after another) and the old ones.
+
+**Changed**
+
+- The trash and heavy photo icons (over 3 KB) are not included in the text backup.
+- Leftovers of multi-bot support were removed from the code and the changelog.
+
+**Good to know**
+
+- Keeping the backup safe is your responsibility: without the backup and the PIN the data cannot be recovered.
+
+## v1.2.1 — 15.12.2026
+
+**Fixed**
+
+- The “Corrupted items” message at sign-in: the app could take key data from the browser memory without waiting for the cloud to confirm it. Now the PIN is accepted only after it is checked against the cloud, and if the key still does not fit, sign-in is cancelled with a clear message. Your cloud data is not touched.
+- “Save backup as a file”: on phones where Telegram cannot save files, the app no longer promises a download; it immediately copies the backup as text and says so.
+- Pattern sign-in no longer hangs when the vault cannot be decrypted.
+
+**New**
+
+- “Changelog” in Settings (under “Terms & policy”).
+
+## v1.2.0 — 07.12.2026
+
+**New**
+
+- Backup as a file (.safebak) via “Share” or download; “Copy backup as text” remains as a fallback. Restore: “Choose backup file”.
+- CSV import (Chrome, Bitwarden, 1Password and others) on the import screen together with XML: Bitwarden nested folders, favourites, TOTP secrets. CSV is not encrypted — delete the file after importing.
+- Backup reminder (every 30 days, the first after 7) with a switch in Settings; Settings shows the date of the last backup.
+- Hint in Settings when biometrics are unavailable (iPhone: Settings → Telegram → Face ID); diagnostics now include “available”.
+
+**Good to know**
+
+- Saving a file depends on Telegram and the phone: where it is impossible, use the text copy.
+
+## v1.1.2 — 06.12.2026
+
+**Fixed**
+
+- Forgot PIN → Recovery Key: you now set a new PIN right away (with a length choice, no old PIN needed), then get a new Recovery Key.
+- The PIN length button (empty cell left of “0”) is visible immediately.
+- Vault overwrite protection: before creating a new vault the app checks the cloud and warns if one already exists.
+- If the batch cloud read returns nothing (suspected on Telegram Desktop), the metadata is read key by key.
+
+**New**
+
+- Storage diagnostics: tap the version on the PIN screen — cloud or local, Telegram version, number of keys; can be copied.
+- “Change PIN”: a length picker instead of the “4–9 digits” caption.
+
+## v1.1.1 — 05.12.2026
+
+**Fixed**
+
+- Fingerprint: the old secret is cleared before saving, one automatic retry; a stale biometric record removes itself; a “Diagnostics” line appeared in Settings.
+- A wrong pattern counts toward the shared PIN lockout (5 errors → 1 min, then 5, 15, 60).
+
+**New**
+
+- PIN length of 4–9 digits to choose from; weak-PIN warning for any length.
+- Passwords are hidden in the editor, with an eye button.
+- Protection from accidental closing: swipe-down is disabled, Telegram asks for confirmation in the editors.
+- “Partner link” label on the bot card.
+
+## v1.1.0 — 29.11.2026
+
+**New**
+
+- The pattern lock was completely redesigned: framed card, glowing dots, gradient line, green and red feedback, haptics; a “Show the line while drawing” setting.
+- The app version is shown on the PIN screen and at the bottom of Settings.
+
+**Fixed**
+
+- Fingerprint: the app now saves the secret key in the phone’s secure storage itself (before: “Could not add”).
+- Biometric type label and an availability re-check when enabling.
+
+**Good to know**
+
+- Face recognition on many Android phones (for example Xiaomi) is not available to apps — use the fingerprint.
+
+## v1.0.0
+
+**Base**
+
+- New design: five colour themes, light and dark scheme (dark is true black, AMOLED).
+- Safe+ logo, partner link to the bot, 10 languages (English on first launch).
+- Fast start: cache and batched requests to the Telegram cloud.
+- Consent screen, Terms of Use and Privacy Policy.
+- Lockout after wrong PINs (1 → 5 → 15 → 60 minutes), own confirmation dialogs, folder picker sheet.
+- Cards, folders, search, favourites, trash, import from SafeBox Pro, backups, Recovery Key, change PIN.` }
 };
 const docRead = { terms: false, privacy: false };
 let _docReturn = 'consentScreen', _docKind = null, _docTrack = false, _consentDone = null, _consentMem = null;
@@ -10623,7 +10966,7 @@ async function onConsentAgree(){
 function docLang(){ return currentLang === 'ru' ? 'ru' : 'en'; }
 function openDoc(kind, from, track){
   _docKind = kind; _docReturn = from; _docTrack = !!track;
-  $('docTitle').textContent = t(kind === 'terms' ? 'doc.terms' : 'doc.privacy');
+  $('docTitle').textContent = t({ terms: 'doc.terms', privacy: 'doc.privacy', changelog: 'doc.changelog' }[kind]);
   $('docBody').innerHTML = renderDoc(DOCS[kind][docLang()]);
   $('docNote').textContent = (currentLang !== 'ru' && currentLang !== 'en') ? t('doc.langNote') : '';
   $('docHint').textContent = (_docTrack && !docRead[kind]) ? t('doc.scrollHint') : (_docTrack ? t('doc.readDone') : '');
@@ -10654,6 +10997,7 @@ $('docTermsRow').onclick = () => openDoc('terms', 'consentScreen', true);
 $('docPrivacyRow').onclick = () => openDoc('privacy', 'consentScreen', true);
 $('openTermsRow').onclick = () => openDoc('terms', 'settingsScreen', false);
 $('openPrivacyRow').onclick = () => openDoc('privacy', 'settingsScreen', false);
+$('openChangelogRow').onclick = () => openDoc('changelog', 'settingsScreen', false);
 $('docBack').onclick = closeDoc;
 $('docDone').onclick = closeDoc;
 $('docBody').addEventListener('scroll', onDocScroll, { passive: true });
@@ -10687,7 +11031,7 @@ async function collectDiag(){
       L.push('Meta (single): ' + (META_KEYS_ALL.filter((k, i) => single[i]).join(', ') || 'none'));
     }
   } catch(e){ L.push('Meta read: error ' + ((e && e.message) || e)); }
-  try { L.push('Local meta cache: ' + (localStorage.getItem(META_LOCAL_KEY) ? 'yes' : 'no') + (LS_NS ? ' (ns ' + LS_NS + ')' : '')); } catch(e){}
+  try { L.push('Local meta cache: ' + (localStorage.getItem(META_LOCAL_KEY) ? 'yes' : 'no')); } catch(e){}
   return L.join('\n');
 }
 async function openDiag(){
