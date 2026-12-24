@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.2.2 · build 2026-12-16 -->
+<!-- Safe+ v1.3.0 · build 2026-12-17 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.2.2">
+<meta name="app-version" content="1.3.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -783,6 +783,16 @@
   #pinPad .pl-t{font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--hint)}
   #lockScreen:not([data-mode="create"]) #pinPad button.pin-len{visibility:hidden;pointer-events:none}
   #lockScreen[data-mode="create"] #pinSubmitBtn, #lockScreen[data-mode="confirm"] #pinSubmitBtn{display:none !important}
+
+  /* ================= 1.3.0 ================= */
+  .gen-range{accent-color:var(--ios-blue);width:46%;margin:0;padding:0;background:transparent;border:0;box-shadow:none;height:28px}
+  .health-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+  .health-tile{border-radius:20px;padding:14px 16px;background:var(--ios-bg-elevated);box-shadow:var(--ios-shadow-s)}
+  .health-tile b{display:block;font-size:28px;font-weight:800;letter-spacing:-0.8px;line-height:1.1}
+  .health-tile span{font-size:12.5px;color:var(--hint);font-weight:700}
+  .health-tile.bad b{color:var(--ios-red)} .health-tile.good b{color:var(--ios-green)}
+  .health-sec{margin:18px 4px 8px;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--hint)}
+  .health-ok{padding:14px 16px;border-radius:18px;background:var(--ios-fill-tertiary);color:var(--ios-label-secondary);font-weight:700;font-size:14.5px}
 </style>
 </head><body>
 
@@ -1046,6 +1056,15 @@
   <button id="trashClearBtn" class="danger" style="margin-top:20px"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span data-i18n="trash.clearBtn">Очистить корзину</span></button>
 </div>
 
+<div id="healthScreen" class="screen">
+  <h1><span class="back" id="healthBack">‹</span> <span data-i18n="health.title">Проверка паролей</span></h1>
+  <p class="info" data-i18n="health.info">Проверка идёт на вашем устройстве: пароли никуда не отправляются.</p>
+  <div class="health-grid" id="healthGrid"></div>
+  <div id="healthLists"></div>
+  <button id="healthLeakBtn" style="margin-top:14px"><span class="btn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><span data-i18n="health.checkLeaks">Проверить на утечки</span></button>
+  <p class="status" id="healthLeakNote" data-i18n="health.leakNote" style="margin-top:6px"></p>
+</div>
+
 <div id="settingsScreen" class="screen">
   <h1><span class="back" id="settingsBack">‹</span> <span data-i18n="menu.settings">Настройки</span></h1>
 
@@ -1153,6 +1172,21 @@
   <label style="margin-top:32px" data-i18n="settings.trashLabel">Корзина</label>
   <button id="openTrashBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span data-i18n="settings.trashLabel">Корзина</span> <span id="trashCountBadge" style="color:var(--hint);font-weight:600"></span></button>
   <p class="status" id="trashHint" data-i18n="settings.trashHintEmpty">Удалённые карточки и папки можно восстановить.</p>
+
+  <label style="margin-top:32px" data-i18n="settings.passwords">Пароли</label>
+  <div class="switch-group">
+    <div class="list-item" id="openHealthRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><div class="list-body"><div class="list-title" data-i18n="health.title">Проверка паролей</div><div class="list-sub" id="healthRowSub"></div></div><div class="list-chevron">›</div></div>
+  </div>
+  <label style="margin-top:24px" data-i18n="settings.generator">Генератор паролей</label>
+  <div class="switch-group">
+    <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.length">Длина пароля</span> · <b id="genLenVal">16</b></div></div><input type="range" id="genLen" class="gen-range" min="8" max="64" step="1"></div>
+    <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.lower">Строчные буквы (a–z)</span></div></div><label class="switch"><input type="checkbox" id="genLower"><span class="slider"></span></label></div>
+    <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.upper">Заглавные буквы (A–Z)</span></div></div><label class="switch"><input type="checkbox" id="genUpper"><span class="slider"></span></label></div>
+    <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.digits">Цифры (0–9)</span></div></div><label class="switch"><input type="checkbox" id="genDigits"><span class="slider"></span></label></div>
+    <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.symbols">Символы (!@#$…)</span></div></div><label class="switch"><input type="checkbox" id="genSymbols"><span class="slider"></span></label></div>
+    <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.noAmb">Без похожих символов (0 O 1 l I)</span></div></div><label class="switch"><input type="checkbox" id="genNoAmb"><span class="slider"></span></label></div>
+    <div class="list-item" id="genRefreshRow" role="button" tabindex="0"><div class="list-body"><div class="list-sub" data-i18n="gen.preview">Пример</div><div class="list-title" id="genPreview" style="font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all"></div></div><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span></div>
+  </div>
 
   <label style="margin-top:32px" data-i18n="settings.legal">Правила и политика</label>
   <div class="switch-group">
@@ -1365,7 +1399,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.2.2'; const APP_BUILD = '2026-12-16';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.3.0'; const APP_BUILD = '2026-12-17';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1386,7 +1420,8 @@ const META_KEY        = 'safe_meta_v4';
 const THEME_KEY        = 'safe_theme_v1';
 const LANG_KEY          = 'safe_lang_v2';
 const CONSENT_KEY       = 'safe_consent_v1';
-const CONSENT_VERSION   = 1;
+const CONSENT_VERSION   = 2;
+const DOCS_VERSION      = '1.1';
 const COLOR_KEY        = 'safe_color_scheme_v1';
 const CONF_KEY        = 'safe_conf_v4';
 const INDEX_KEY       = 'safe_index_v4';
@@ -1509,6 +1544,44 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'settings.passwords': 'Пароли',
+    'health.title': 'Проверка паролей',
+    'health.info': 'Проверка идёт на вашем устройстве: пароли никуда не отправляются.',
+    'health.total': 'Паролей',
+    'health.weak': 'Слабые',
+    'health.reused': 'Повторяются',
+    'health.old': 'Старые',
+    'health.weakTitle': 'Слабые пароли',
+    'health.reusedTitle': 'Один пароль в нескольких карточках',
+    'health.oldTitle': 'Не менялись больше года',
+    'health.leakTitle': 'Найдены в утечках',
+    'health.allGood': 'Всё в порядке ✓',
+    'health.empty': 'Паролей для проверки пока нет.',
+    'health.r.short': 'короткий',
+    'health.r.digits': 'только цифры',
+    'health.r.letters': 'только буквы',
+    'health.r.common': 'из списка популярных',
+    'health.r.seq': 'простая последовательность',
+    'health.r.entropy': 'низкая сложность',
+    'health.reusedSub': 'Пароль повторяется в {n} карточках',
+    'health.oldSub': 'Изменено: {date}',
+    'health.leakSub': 'Найден в утечках: {n} раз',
+    'health.checkLeaks': 'Проверить на утечки',
+    'health.leakNote': 'Проверка по кнопке: в сервис Have I Been Pwned уходят только первые 5 знаков хэша пароля, сами пароли не передаются.',
+    'health.leakConfirm': 'Приложение отправит в сервис Have I Been Pwned только первые 5 знаков SHA-1-хэша каждого пароля (сами пароли и карточки не передаются). Сервис увидит эти 5 знаков и ваш IP-адрес. Продолжить?',
+    'health.leakOk': 'Проверить',
+    'health.leakProgress': 'Проверено {done} из {total}…',
+    'health.leakNone': 'В известных утечках совпадений не найдено ✓',
+    'health.leakError': 'Не удалось связаться с сервисом проверки. Проверьте интернет и повторите.',
+    'health.rowSub': 'Слабых: {w} · повторов: {r}',
+    'settings.generator': 'Генератор паролей',
+    'gen.length': 'Длина пароля',
+    'gen.lower': 'Строчные буквы (a–z)',
+    'gen.upper': 'Заглавные буквы (A–Z)',
+    'gen.digits': 'Цифры (0–9)',
+    'gen.symbols': 'Символы (!@#$…)',
+    'gen.noAmb': 'Без похожих символов (0 O 1 l I)',
+    'gen.preview': 'Пример',
     'backup.sheetTitle': 'Резервная копия',
     'backup.actCopy': 'Скопировать',
     'backup.actCopySub': 'Вставьте куда удобно: заметки, «Избранное», почта',
@@ -2015,6 +2088,44 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'settings.passwords': 'Passwords',
+    'health.title': 'Password check',
+    'health.info': 'The check runs on your device: passwords are not sent anywhere.',
+    'health.total': 'Passwords',
+    'health.weak': 'Weak',
+    'health.reused': 'Reused',
+    'health.old': 'Old',
+    'health.weakTitle': 'Weak passwords',
+    'health.reusedTitle': 'The same password in several items',
+    'health.oldTitle': 'Not changed for over a year',
+    'health.leakTitle': 'Found in data breaches',
+    'health.allGood': 'All good ✓',
+    'health.empty': 'There are no passwords to check yet.',
+    'health.r.short': 'short',
+    'health.r.digits': 'digits only',
+    'health.r.letters': 'letters only',
+    'health.r.common': 'a very common password',
+    'health.r.seq': 'simple pattern',
+    'health.r.entropy': 'low complexity',
+    'health.reusedSub': 'The password is used in {n} items',
+    'health.oldSub': 'Changed: {date}',
+    'health.leakSub': 'Found in breaches: {n} times',
+    'health.checkLeaks': 'Check for data breaches',
+    'health.leakNote': 'On demand: only the first 5 characters of each password hash are sent to Have I Been Pwned; the passwords themselves are never sent.',
+    'health.leakConfirm': 'The app will send only the first 5 characters of each password\'s SHA-1 hash to Have I Been Pwned (the passwords and your items are never sent). The service will see those 5 characters and your IP address. Continue?',
+    'health.leakOk': 'Check',
+    'health.leakProgress': 'Checked {done} of {total}…',
+    'health.leakNone': 'No matches found in known breaches ✓',
+    'health.leakError': 'Could not reach the checking service. Check your internet connection and try again.',
+    'health.rowSub': 'Weak: {w} · reused: {r}',
+    'settings.generator': 'Password generator',
+    'gen.length': 'Password length',
+    'gen.lower': 'Lowercase (a–z)',
+    'gen.upper': 'Uppercase (A–Z)',
+    'gen.digits': 'Digits (0–9)',
+    'gen.symbols': 'Symbols (!@#$…)',
+    'gen.noAmb': 'No look-alike characters (0 O 1 l I)',
+    'gen.preview': 'Example',
     'backup.sheetTitle': 'Backup',
     'backup.actCopy': 'Copy',
     'backup.actCopySub': 'Paste it wherever you like: notes, Saved Messages, email',
@@ -6506,10 +6617,19 @@ function timeAgo(ts){
   if(diff < mo) return Math.floor(diff/w) + t('time.week');
   return new Date(ts).toLocaleDateString(LOCALES[currentLang] || 'en-US');
 }
-function genPassword(len=16){
-  const pool = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';
-  const arr = new Uint32Array(len); crypto.getRandomValues(arr);
-  return [...arr].map(n => pool[n % pool.length]).join('');
+function genSettings(){ return Object.assign({ len: 16, lower: true, upper: true, digits: true, symbols: true, noAmb: true }, (vault.settings && vault.settings.gen) || {}); }
+function genPassword(len, o){
+  o = Object.assign({}, genSettings(), o || {}); if(len) o.len = len;
+  const amb = /[0O1lI|]/g, sets = [];
+  const add = (on, chars) => { if(on){ const c = o.noAmb ? chars.replace(amb, '') : chars; if(c) sets.push(c); } };
+  add(o.lower, 'abcdefghijklmnopqrstuvwxyz'); add(o.upper, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'); add(o.digits, '0123456789'); add(o.symbols, '!@#$%&*?-_=+');
+  if(!sets.length) sets.push(o.noAmb ? 'abcdefghijkmnpqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz');
+  const n = Math.max(o.len, sets.length), pool = sets.join('');
+  const rnd = (m) => { const a = new Uint32Array(1), lim = Math.floor(0x100000000 / m) * m; let x; do { crypto.getRandomValues(a); x = a[0]; } while(x >= lim); return x % m; };   // без смещения
+  const out = sets.map(s => s[rnd(s.length)]);                       // минимум по одному символу из каждого выбранного набора
+  while(out.length < n) out.push(pool[rnd(pool.length)]);
+  for(let k = out.length - 1; k > 0; k--){ const m = rnd(k + 1); const tmp = out[k]; out[k] = out[m]; out[m] = tmp; }
+  return out.join('');
 }
 function scorePassword(pwd){
   if(!pwd) return 0;
@@ -9356,7 +9476,7 @@ function addFieldRow(name='', value='', id=uid()){
     toast(t('toast.siteIconSet'));
   };
 
-  genBtn.onclick = () => { valInput.value = genPassword(16); revealed = true; applyType(true); updateBar(); };
+  genBtn.onclick = () => { valInput.value = genPassword(); revealed = true; applyType(true); updateBar(); };
   row.querySelector('.delBtn').onclick = () => wrap.remove();
   box.appendChild(wrap);
   checkFieldType();
@@ -9564,6 +9684,8 @@ async function openSettings(){
   $('patternLineToggle').checked = patternShowLine;
   $('backupRemindToggle').checked = vault.settings.backupRemind !== false;
   updateBackupStatus();
+  loadGenUi();
+  updateHealthRowSub();
   $('openLinksInMiniToggle').checked = vault.settings.openLinksInMiniApp === true;
   const hasPat = currentMeta && currentMeta.hasPattern;
   $('patternToggle').checked = !!hasPat;
@@ -9961,7 +10083,7 @@ async function reconcileMeta(fresh){
 }
 async function lockNow(){
   cryptoKey=null; pinBuffer=''; pinMode='unlock';
-  vault.cards = []; vault.trash = []; currentMeta = null; currentFolderId = null; isFavView = false;
+  vault.cards = []; vault.trash = []; currentMeta = null; currentFolderId = null; isFavView = false; HEALTH_LEAKS = null;
   closeAllOverlays();
   updateTrashBadge();
   $('lockHint').textContent=t('pin.enterHint');
@@ -10479,7 +10601,7 @@ function closeAllOverlays(){
 const DOCS = {
   terms:   { ru: `# Условия использования Safe+
 
-Версия 1.0 · 26 ноября 2026 г.
+Версия 1.1 · 16 декабря 2026 г.
 
 ## 1. О приложении
 
@@ -10520,7 +10642,7 @@ Safe+ — менеджер паролей. Он работает как веб-�
 
 ## 9. Сторонние сервисы и партнёрская ссылка
 
-Приложение использует Telegram, хостинг GitHub Pages, сервис иконок сайтов Google и открывает сторонние сайты по вашему действию. Эти сервисы работают по своим правилам, разработчик за них не отвечает.
+Приложение использует Telegram, хостинг GitHub Pages, сервис иконок сайтов Google, по вашей кнопке — сервис проверки утечек Have I Been Pwned, и открывает сторонние сайты по вашему действию. Эти сервисы работают по своим правилам, разработчик за них не отвечает.
 
 **Ссылка на бота «Unlist VPN» на экране ввода PIN — партнёрская:** разработчик может получать вознаграждение за регистрации по ней. Бот и его услуги принадлежат третьей стороне. Переход по ссылке не передаёт содержимое вашего хранилища.
 
@@ -10540,7 +10662,7 @@ Safe+ — менеджер паролей. Он работает как веб-�
 
 Отдельного канала связи в приложении пока нет. Если он появится, будет указан в Настройках.`, en: `# Terms & Conditions — Safe+
 
-Version 1.0 · November 26, 2026
+Version 1.1 · December 16, 2026
 
 ## 1. About the app
 
@@ -10581,7 +10703,7 @@ You may use the app only in lawful ways.
 
 ## 9. Third-party services and the partner link
 
-The app uses Telegram, GitHub Pages hosting, Google's site-icon service, and opens third-party sites at your request. These services operate under their own rules; the developer is not responsible for them.
+The app uses Telegram, GitHub Pages hosting, Google's site-icon service, on your button press the Have I Been Pwned breach-check service, and opens third-party sites at your request. These services operate under their own rules; the developer is not responsible for them.
 
 **The link to the "Unlist VPN" bot on the PIN screen is a partner link:** the developer may receive a reward for sign-ups through it. The bot and its services belong to a third party. Following the link does not transmit the contents of your vault.
 
@@ -10602,7 +10724,7 @@ If the terms change materially, the document version changes and the app will as
 There is no separate contact channel in the app yet. If one appears, it will be listed in Settings.` },
   privacy: { ru: `# Политика конфиденциальности Safe+
 
-Версия 1.0 · 26 ноября 2026 г.
+Версия 1.1 · 16 декабря 2026 г.
 
 ## 1. Принцип
 
@@ -10630,6 +10752,7 @@ There is no separate contact channel in the app yet. If one appears, it will be 
 
 - Хостинг GitHub Pages получает технические данные запроса (например, IP-адрес). Они обрабатываются GitHub по его правилам.
 - Скрипт Telegram SDK загружается с telegram.org.
+- **Проверка паролей на утечки (только по вашей кнопке).** Приложение отправляет в сервис Have I Been Pwned (api.pwnedpasswords.com) только первые 5 знаков SHA-1-хэша пароля; сами пароли и карточки не передаются. Сервис видит эти 5 знаков и технические данные запроса (IP-адрес).
 - **Иконки сайтов.** Если вы привязали карточке иконку сайта, при её показе браузер запрашивает иконку у Google. Google получает домен сайта и технические данные (IP-адрес). Это единственный случай, когда приложение само сообщает третьей стороне, на каких сайтах у вас есть аккаунты. Если не хотите, не используйте иконки сайтов.
 - Сайты, которые вы открываете из карточек, получают обычные данные визита.
 
@@ -10661,7 +10784,7 @@ Telegram обрабатывает данные по своим правилам 
 
 Отдельного канала связи пока нет. Если появится, будет указан в Настройках.`, en: `# Privacy Policy — Safe+
 
-Version 1.0 · November 26, 2026
+Version 1.1 · December 16, 2026
 
 ## 1. Principle
 
@@ -10689,6 +10812,7 @@ The app has no developer server to which vault contents are sent, no advertising
 
 - GitHub Pages hosting receives technical request data (for example, your IP address). GitHub processes it under its own rules.
 - The Telegram SDK script is loaded from telegram.org.
+- **Password breach check (only when you press the button).** The app sends only the first 5 characters of the SHA-1 hash of a password to Have I Been Pwned (api.pwnedpasswords.com); the passwords and your items are never sent. The service sees those 5 characters and technical request data (IP address).
 - **Site icons.** If you attached a site icon to a card, the browser requests that icon from Google when it is shown. Google receives the site's domain and technical data (IP address). This is the only case in which the app itself tells a third party which sites you have accounts on. If you don't want this, don't use site icons.
 - Sites you open from cards receive ordinary visit data.
 
@@ -10721,6 +10845,19 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.3.0 — 17.12.2026
+
+**Новое**
+
+- Проверка паролей (Настройки → «Проверка паролей»): слабые, повторяющиеся и не менявшиеся больше года пароли. Проверка идёт на вашем устройстве, пароли никуда не отправляются; нажатие на карточку открывает её.
+- Проверка утечек по кнопке: в сервис Have I Been Pwned уходят только первые 5 знаков хэша каждого пароля (сами пароли и карточки не передаются). Перед проверкой приложение объясняет, что отправляется.
+- Настройки генератора паролей: длина 8–64, строчные, заглавные, цифры, символы, «без похожих символов (0 O 1 l I)» и пример пароля.
+
+**Изменено**
+
+- Политика конфиденциальности и Условия обновлены до версии 1.1 (добавлен сервис проверки утечек), приложение попросит принять их заново.
+- Типы полей (скрытое, многострочное, дата) перенесены в версию 1.5.0 вместе с новым редактором карточки.
+
 ## v1.2.2 — 16.12.2026
 
 **Новое**
@@ -10732,7 +10869,6 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 **Изменено**
 
 - Корзина и тяжёлые фото-иконки (больше 3 КБ) в текстовую копию не входят.
-- Убраны остатки поддержки нескольких ботов из кода и истории изменений.
 
 **Важно знать**
 
@@ -10818,6 +10954,19 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
 
+## v1.3.0 — 17.12.2026
+
+**New**
+
+- Password check (Settings → “Password check”): weak, reused and not-changed-for-a-year passwords. The check runs on your device, passwords are not sent anywhere; tapping an item opens it.
+- Breach check on demand: only the first 5 characters of each password hash are sent to Have I Been Pwned (the passwords and your items are never sent). Before checking, the app explains what is sent.
+- Password generator settings: length 8–64, lowercase, uppercase, digits, symbols, “no look-alike characters (0 O 1 l I)” and a sample password.
+
+**Changed**
+
+- The Privacy Policy and Terms were updated to version 1.1 (the breach-check service was added); the app will ask you to accept them again.
+- Field types (hidden, multiline, date) moved to version 1.5.0 together with the new card editor.
+
 ## v1.2.2 — 16.12.2026
 
 **New**
@@ -10829,7 +10978,6 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 **Changed**
 
 - The trash and heavy photo icons (over 3 KB) are not included in the text backup.
-- Leftovers of multi-bot support were removed from the code and the changelog.
 
 **Good to know**
 
@@ -10921,7 +11069,7 @@ function readConsent(raw){ try { const o = JSON.parse(raw); if(o && o.v >= CONSE
 function localConsent(){ try { return readConsent(localStorage.getItem(CONSENT_KEY)); } catch(e){ return null; } }
 function hasConsent(){ return !!(localConsent() || _consentMem); }
 async function acceptConsent(){
-  const rec = { v: CONSENT_VERSION, ts: Date.now(), lang: currentLang };
+  const rec = { v: CONSENT_VERSION, doc: DOCS_VERSION, ts: Date.now(), lang: currentLang };
   _consentMem = rec;
   const raw = JSON.stringify(rec);
   try { localStorage.setItem(CONSENT_KEY, raw); } catch(e){}
@@ -10991,7 +11139,7 @@ function closeDoc(){ show(_docReturn); }
 function consentStatusText(){
   const c = localConsent() || _consentMem;
   if(!c) return t('settings.legalNone');
-  return t('settings.legalAccepted', { date: new Date(c.ts).toLocaleDateString(LOCALES[currentLang] || 'en-US'), ver: c.v + '.0' });
+  return t('settings.legalAccepted', { date: new Date(c.ts).toLocaleDateString(LOCALES[currentLang] || 'en-US'), ver: c.doc || (c.v + '.0') });
 }
 $('docTermsRow').onclick = () => openDoc('terms', 'consentScreen', true);
 $('docPrivacyRow').onclick = () => openDoc('privacy', 'consentScreen', true);
@@ -11046,6 +11194,120 @@ $('backupFileBtn').onclick = makeBackupFile;
 $('backupRemindToggle').onchange = async () => { vault.settings.backupRemind = $('backupRemindToggle').checked; await saveConf(); };
 $('restorePickFileBtn').onclick = () => $('restoreFile').click();
 $('restoreFile').onchange = async (e) => { const f = e.target.files && e.target.files[0]; await loadRestoreFile(f); try { e.target.value = ''; } catch(x){} };
+// ============ Проверка паролей и утечек ============
+const COMMON_PW = new Set('password,123456,12345678,123456789,1234567890,qwerty,qwerty123,qwertyuiop,abc123,abc12345,111111,000000,121212,123123,654321,666666,7777777,letmein,admin,welcome,iloveyou,monkey,dragon,football,1q2w3e4r,1qaz2wsx,password1,passw0rd,zxcvbnm,asdfghjkl,sunshine,princess,master,login,starwars,whatever,trustno1,qazwsx,michael,shadow,superman,batman,secret,hello,freedom,mustang,flower,пароль,йцукен,qwe123,1234qwer,q1w2e3r4,zaq12wsx,11111111,password123,admin123,12341234,iloveyou1'.split(','));
+const LOGIN_PW_RE = /pass|парол|contrase|senha|şifre|sifre|hasło|haslo|passwort|mot de passe/i;
+let HEALTH_LEAKS = null;     // id карточки → сколько раз пароль найден в утечках (только до блокировки)
+function passwordItems(){
+  const items = [];
+  vault.cards.forEach(c => (c.fields || []).forEach(f => { if(LOGIN_PW_RE.test(f.name || '') && f.value && String(f.value).trim()) items.push({ card: c, value: String(f.value) }); }));
+  return items;
+}
+function pwReasons(p){
+  const r = [], lower = p.toLowerCase();
+  if(p.length < 8) r.push('short');
+  if(/^\d+$/.test(p)) r.push('digits'); else if(/^[a-zа-яё]+$/i.test(p) && p.length < 12) r.push('letters');
+  if(COMMON_PW.has(lower)) r.push('common');
+  const codes = lower.split('').map(ch => ch.charCodeAt(0));
+  const seq = p.length >= 4 && (/^(.)\1+$/.test(p) || codes.every((c, i) => i === 0 || c === codes[i-1] + 1) || codes.every((c, i) => i === 0 || c === codes[i-1] - 1) || /^(qwer|asdf|zxcv|йцук|фыва)/.test(lower) || /^(..)\1+$/.test(p));
+  if(seq) r.push('seq');
+  if(!r.length){
+    let size = 0; if(/[a-z]/.test(p)) size += 26; if(/[A-Z]/.test(p)) size += 26; if(/[а-яё]/i.test(p)) size += 33; if(/\d/.test(p)) size += 10; if(/[^a-zA-Z0-9а-яА-ЯёЁ]/.test(p)) size += 32;
+    if(p.length * Math.log2(size || 2) < 40) r.push('entropy');
+  }
+  return r;
+}
+function analyzePasswords(){
+  const items = passwordItems(), weakMap = {}, byValue = {};
+  items.forEach(it => {
+    const rs = pwReasons(it.value);
+    if(rs.length){ const w = weakMap[it.card.id] || (weakMap[it.card.id] = { card: it.card, reasons: [] }); rs.forEach(x => { if(w.reasons.indexOf(x) === -1) w.reasons.push(x); }); }
+    (byValue[it.value] = byValue[it.value] || []).push(it.card);
+  });
+  const reused = [];
+  Object.keys(byValue).forEach(v => { const cards = []; byValue[v].forEach(c => { if(!cards.some(x => x.id === c.id)) cards.push(c); }); if(cards.length > 1) reused.push(cards); });
+  const yearAgo = Date.now() - 365 * 86400000, oldMap = {};
+  items.forEach(it => { if(it.card.updated && it.card.updated < yearAgo) oldMap[it.card.id] = it.card; });
+  return { total: items.length, weak: Object.keys(weakMap).map(k => weakMap[k]), reused: reused, old: Object.keys(oldMap).map(k => oldMap[k]) };
+}
+function updateHealthRowSub(){
+  const el = $('healthRowSub'); if(!el) return;
+  const a = analyzePasswords();
+  el.textContent = a.total ? t('health.rowSub', { w: a.weak.length, r: a.reused.reduce((s, g) => s + g.length, 0) }) : t('health.empty');
+}
+function renderHealth(){
+  const a = analyzePasswords(), cardsReused = a.reused.reduce((s, g) => s + g.length, 0);
+  const tile = (n, label, cls) => '<div class="health-tile ' + cls + '"><b>' + n + '</b><span>' + esc(label) + '</span></div>';
+  $('healthGrid').innerHTML = tile(a.total, t('health.total'), '') + tile(a.weak.length, t('health.weak'), a.weak.length ? 'bad' : 'good') + tile(cardsReused, t('health.reused'), cardsReused ? 'bad' : 'good') + tile(a.old.length, t('health.old'), a.old.length ? 'bad' : 'good');
+  const row = (c, sub) => '<div class="list-item" data-card="' + esc(c.id) + '" role="button"><span class="list-icon">' + cardIconHtml(c, 24) + '</span><div class="list-body"><div class="list-title">' + esc(c.title || t('common.noName')) + '</div><div class="list-sub">' + esc(sub) + '</div></div><div class="list-chevron">›</div></div>';
+  const section = (title, rows) => rows.length ? '<div class="health-sec">' + esc(title) + '</div><div class="list-group">' + rows.join('') + '</div>' : '';
+  let html = '';
+  if(!a.total) html = '<div class="health-ok">' + esc(t('health.empty')) + '</div>';
+  else {
+    if(HEALTH_LEAKS){
+      const ids = Object.keys(HEALTH_LEAKS), byId = {}; vault.cards.forEach(c => { byId[c.id] = c; });
+      html += section(t('health.leakTitle'), ids.filter(id => byId[id]).map(id => row(byId[id], t('health.leakSub', { n: HEALTH_LEAKS[id] }))));
+    }
+    html += section(t('health.weakTitle'), a.weak.map(w => row(w.card, w.reasons.map(x => t('health.r.' + x)).join(', '))));
+    html += section(t('health.reusedTitle'), [].concat.apply([], a.reused.map(g => g.map(c => row(c, t('health.reusedSub', { n: g.length }))))));
+    html += section(t('health.oldTitle'), a.old.map(c => row(c, t('health.oldSub', { date: new Date(c.updated).toLocaleDateString(LOCALES[currentLang] || 'en-US') }))));
+    if(!a.weak.length && !a.reused.length && !a.old.length && !(HEALTH_LEAKS && Object.keys(HEALTH_LEAKS).length)) html += '<div class="health-ok">' + esc(t('health.allGood')) + '</div>';
+  }
+  $('healthLists').innerHTML = html;
+  document.querySelectorAll('#healthLists [data-card]').forEach(el => { el.onclick = () => viewCard(el.getAttribute('data-card')); });
+  $('healthLeakBtn').style.display = a.total ? '' : 'none';
+}
+function openHealth(){ renderHealth(); $('healthLeakNote').textContent = t('health.leakNote'); show('healthScreen'); }
+const HIBP_CACHE = {};
+async function sha1Hex(s){
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+async function hibpRange(prefix){
+  if(HIBP_CACHE[prefix]) return HIBP_CACHE[prefix];
+  const r = await fetch('https://api.pwnedpasswords.com/range/' + prefix, { headers: { 'Add-Padding': 'true' } });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const map = {};
+  (await r.text()).split(/\r?\n/).forEach(l => { const p = l.trim().split(':'); if(p[0] && p[1]) map[p[0].toUpperCase()] = parseInt(p[1], 10) || 0; });
+  HIBP_CACHE[prefix] = map; return map;
+}
+async function runLeakCheck(){
+  const items = passwordItems();
+  if(!items.length){ toast(t('health.empty')); return; }
+  if(!(await uiConfirm(t('health.leakConfirm'), { okText: t('health.leakOk') }))) return;
+  $('healthLeakBtn').disabled = true;
+  try {
+    const hashes = {};
+    for(const v of Array.from(new Set(items.map(i => i.value)))) hashes[v] = await sha1Hex(v);
+    const prefixes = Array.from(new Set(Object.keys(hashes).map(v => hashes[v].slice(0, 5)))), queue = prefixes.slice(), maps = {};
+    let done = 0;
+    const worker = async () => { while(queue.length){ const p = queue.shift(); maps[p] = await hibpRange(p); done++; $('healthLeakNote').textContent = t('health.leakProgress', { done: done, total: prefixes.length }); } };
+    await Promise.all([worker(), worker(), worker()]);
+    const counts = {};
+    items.forEach(i => { const h = hashes[i.value], c = (maps[h.slice(0, 5)] || {})[h.slice(5)] || 0; if(c > 0) counts[i.card.id] = Math.max(counts[i.card.id] || 0, c); });
+    HEALTH_LEAKS = counts; renderHealth();
+    $('healthLeakNote').textContent = Object.keys(counts).length ? t('health.leakNote') : t('health.leakNone');
+  } catch(e){ $('healthLeakNote').textContent = t('health.leakError'); }
+  finally { $('healthLeakBtn').disabled = false; }
+}
+function renderGenPreview(){ try { $('genPreview').textContent = genPassword(); } catch(e){} }
+function loadGenUi(){
+  const g = genSettings();
+  $('genLen').value = g.len; $('genLenVal').textContent = g.len;
+  $('genLower').checked = g.lower; $('genUpper').checked = g.upper; $('genDigits').checked = g.digits; $('genSymbols').checked = g.symbols; $('genNoAmb').checked = g.noAmb;
+  renderGenPreview();
+}
+function saveGenUi(){
+  vault.settings.gen = { len: parseInt($('genLen').value, 10) || 16, lower: $('genLower').checked, upper: $('genUpper').checked, digits: $('genDigits').checked, symbols: $('genSymbols').checked, noAmb: $('genNoAmb').checked };
+  $('genLenVal').textContent = vault.settings.gen.len; renderGenPreview(); saveConf();
+}
+$('openHealthRow').onclick = openHealth;
+$('healthBack').onclick = () => { openSettings(); };
+$('healthLeakBtn').onclick = runLeakCheck;
+$('genLen').oninput = () => { $('genLenVal').textContent = $('genLen').value; };
+$('genLen').onchange = saveGenUi;
+['genLower', 'genUpper', 'genDigits', 'genSymbols', 'genNoAmb'].forEach(id => { $(id).onchange = saveGenUi; });
+$('genRefreshRow').onclick = renderGenPreview;
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
