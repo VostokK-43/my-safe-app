@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.3.0 · build 2026-12-17 -->
+<!-- Safe+ v1.3.1 · build 2026-12-18 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.3.0">
+<meta name="app-version" content="1.3.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1399,7 +1399,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.3.0'; const APP_BUILD = '2026-12-17';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.3.1'; const APP_BUILD = '2026-12-18';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1544,6 +1544,11 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'restore.progress': 'Восстановление… {done} из {total}',
+    'restore.failed': 'Не удалось записать данные в облако Telegram. Прежние данные возвращены на место. Проверьте интернет и повторите.',
+    'restore.failedBad': 'Не удалось записать данные, и вернуть прежние тоже не получилось. Не закрывайте приложение: сделайте копию текстом и повторите восстановление.',
+    'restore.tooBig': 'Карточка «{name}» слишком большая для хранилища Telegram (лимит около 4000 знаков). Сократите её и повторите.',
+    'warn.confBroken': 'Папки и настройки прочитать не удалось, но карточки открыты. Внесите любое изменение — структура создастся заново.',
     'settings.passwords': 'Пароли',
     'health.title': 'Проверка паролей',
     'health.info': 'Проверка идёт на вашем устройстве: пароли никуда не отправляются.',
@@ -2088,6 +2093,11 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'restore.progress': 'Restoring… {done} of {total}',
+    'restore.failed': 'Could not write the data to the Telegram cloud. Your previous data was put back. Check your connection and try again.',
+    'restore.failedBad': 'Could not write the data and could not put the previous data back either. Do not close the app: make a text backup and try the restore again.',
+    'restore.tooBig': 'The item “{name}” is too big for Telegram storage (limit about 4000 characters). Shorten it and try again.',
+    'warn.confBroken': 'The folders and settings could not be read, but your items are open. Make any change and the structure will be created again.',
     'settings.passwords': 'Passwords',
     'health.title': 'Password check',
     'health.info': 'The check runs on your device: passwords are not sent anywhere.',
@@ -7112,7 +7122,15 @@ function _afterRemove(k){
   if(k === META_KEY){ try { localStorage.removeItem(META_LOCAL_KEY); } catch(e){} }
 }
 function storeSet(k,v){
-  if(useCloud) return new Promise((res,rej)=>tg.CloudStorage.setItem(k,v,(e,ok)=>{ if(e) rej(e); else { _afterSet(k,v); res(ok); } }));
+  if(useCloud) return new Promise((res, rej) => {
+    let attempt = 0;
+    const go = () => tg.CloudStorage.setItem(k, v, (e, ok) => {
+      if(!e){ _afterSet(k, v); res(ok); return; }
+      if(++attempt < 3 && String(v).length <= 4096) setTimeout(go, 300 * attempt);   // временный сбой/ограничение частоты — повторяем
+      else rej(e);
+    });
+    go();
+  });
   localStorage.setItem(k,v); _afterSet(k,v); return Promise.resolve(true);
 }
 function storeRemove(k){
@@ -7188,6 +7206,7 @@ function saveConf(){
       return true;
     } catch(e){
       console.error('saveConf error:', e);
+      if(Date.now() - (window.__confErrAt || 0) > 5000){ window.__confErrAt = Date.now(); try { toast(t('err.saveFailed')); } catch(x){} }
       return false;
     }
   };
@@ -7428,6 +7447,17 @@ async function detectMeta(fresh){
   }
   return found;
 }
+let mismatchInfo = '';
+async function probeCardsWithKey(){
+  try {
+    const index = await getIndex(true), keys = (index.cards || []).concat(index.packs || []);
+    if(!keys.length) return { ok: 0, total: 0, all: 0 };
+    const sample = keys.slice(0, 8), raws = await storeGetMany(sample, true);
+    let ok = 0;
+    for(const k of sample){ try { await decryptJSON(cryptoKey, JSON.parse(raws[k])); ok++; } catch(e){} }
+    return { ok: ok, total: sample.length, all: keys.length };
+  } catch(e){ return { ok: 0, total: 0, all: 0 }; }
+}
 async function loadVaultAfterUnlock(){
   let confStr = null;
   try { confStr = (await storeGet(CONF_KEY)) || (await storeGet(CONF_BACKUP)); } catch(e){}
@@ -7439,7 +7469,14 @@ async function loadVaultAfterUnlock(){
       vault.settings = conf.settings || { autoLock: 60, clipClear: true };
       if(vault.settings.manualOrder){ manualOrder = vault.settings.manualOrder; }
       if(vault.settings.sortMode){ sortMode = vault.settings.sortMode; }
-    } catch(e){ throw new Error('KEY_MISMATCH'); }   // ключ не подходит к данным этого хранилища — не открываем и ничего не пишем
+    } catch(e){
+      const probe = await probeCardsWithKey();
+      mismatchInfo = 'conf ✗ · cards ' + probe.ok + '/' + probe.total + (probe.all ? ' (of ' + probe.all + ')' : '');
+      if(!(probe.ok > 0)) throw new Error('KEY_MISMATCH');   // ключ не подходит ни к чему — не открываем и ничего не пишем
+      // ключ верный (карточки расшифровываются), не читается только конфигурация — открываем карточки
+      vault.folders = []; vault.trash = []; vault.settings = vault.settings || { autoLock: 60, clipClear: true };
+      setTimeout(() => toast(t('warn.confBroken')), 900);
+    }
   } else {
     let migrated = false;
     for(const lk of LEGACY_DATA){
@@ -7753,7 +7790,8 @@ function openChangePin(mode){
   $('changePinSubmitBtn').textContent = t('changepin.submitBtn');
   show('changePinScreen');
 }
-async function changePinSubmit(){
+async function changePinSubmit(){ return runBusy(changePinSubmitInner); }
+async function changePinSubmitInner(){
   if(!currentMeta || !currentMeta.salt){
     $('changePinError').textContent = t('err.dataNotLoaded'); return;
   }
@@ -9204,7 +9242,8 @@ function parseCsvImport(text){
   if(!cards.length) throw new Error(t('import.errCsv'));
   return { folders, cards };
 }
-async function startImport(){
+async function startImport(){ return runBusy(startImportInner); }
+async function startImportInner(){
   if(importBusy) return;
   if(!cryptoKey){ toast(t('err.unlockFirst')); return; }
   const text = ($('importXmlText').value || '').trim();
@@ -9984,7 +10023,7 @@ async function pasteFromClipboard(){
     else toast(t('toast.clipEmpty'));
   } catch(e){ toast(t('toast.pasteManually')); }
 }
-async function doRestore(){
+async function doRestoreInner(){
   const str = $('restoreText').value.trim();
   const pin = $('restorePin').value.trim();
   if(!str){ toast(t('err.pasteBackup')); return; }
@@ -9997,35 +10036,96 @@ async function doRestore(){
   catch(e){ toast(t(e && e.message === 'FORMAT' ? 'err.formatUnknown' : 'err.wrongPinOrBackup')); return; }
   const { key, saltB64, conf, cards } = opened;
   if(!(await uiConfirm(t('restore.confirm', {n: cards.length}), {okText: t('restore.confirmBtn'), danger: true}))) return;
-  const idx = await getIndex();
-  for(const k of idx.cards) await storeRemove(k);
-  for(const k of idx.packs) await storeRemove(k);
-  await setIndex({ cards: [], packs: [] });
-  cryptoKey = key;
-  vault.folders = conf.folders || [];
-  vault.trash = Array.isArray(conf.trash) ? conf.trash : [];
-  vault.settings = conf.settings || { autoLock: 60, clipClear: true };
-  if(vault.settings.manualOrder){ manualOrder = vault.settings.manualOrder; }
-  if(vault.settings.sortMode){ sortMode = vault.settings.sortMode; }
-  vault.cards = [];
-  for(const c of cards){ const nc = normalizeCard(c); if(nc) vault.cards.push(nc); }
-  storageMode = 'individual';
-  if(vault.cards.length >= PACK_THRESHOLD){ await packAllCards(); }
-  else { for(const c of vault.cards) await saveCardStorage(c); await saveConf(); }
-  await fixOrphanCards();
-  const verify = await encryptJSON(key, {ok:true});
-  const metaPayload = JSON.stringify({ salt: saltB64, verify, hasRecovery: false, recoveryOffered: false, wizardDone: true, pinLength: pin.length });
-  currentMeta = JSON.parse(metaPayload);
-  expectedPinLength = pin.length;
-  $('pinSubmitBtn').style.display = 'none';
-  try { await storeSet(META_KEY, metaPayload); await storeSet(META_BACKUP, metaPayload); } catch(e){}
-  $('restoreText').value = ''; $('restorePin').value = '';
-  openVault();
-  toast(t('restore.done', {n: vault.cards.length}));
+  const btn = $('restoreConfirmBtn'), btnText = btn.textContent;
+  const progress = (done, total) => { btn.textContent = t('restore.progress', { done: done, total: total }); };
+  // снимок текущего состояния — чтобы вернуть всё назад, если облако не примет новые данные
+  const folders = conf.folders || [];
+  const fset = new Set(folders.map(f => f.id));
+  const newCards = [];
+  for(const c of cards){ const nc = normalizeCard(c); if(nc){ if(nc.folderId && !fset.has(nc.folderId)) nc.folderId = null; newCards.push(nc); } }
+  const settings = conf.settings || { autoLock: 60, clipClear: true };
+  const prev = { key: cryptoKey, cards: vault.cards.slice(), folders: vault.folders.slice(), trash: (vault.trash || []).slice(), settings: vault.settings, sortMode: sortMode,
+                 metaStr: (await storeGetFresh(META_KEY)) || '' };
+  btn.disabled = true;
+  try {
+    const next = { key: key, cards: newCards, folders: folders, trash: Array.isArray(conf.trash) ? conf.trash : [], settings: settings, sortMode: settings.sortMode || sortMode, saltB64: saltB64, pinLength: pin.length };
+    let ok = false;
+    try { ok = await persistVaultState(next, progress); }
+    catch(e){
+      if(e && /^TOO_BIG:/.test(e.message)){ toast(t('restore.tooBig', { name: e.message.slice(8) })); return; }
+      ok = false;
+    }
+    if(!ok){
+      let back = false;
+      try { back = prev.metaStr ? await persistVaultState({ key: prev.key, cards: prev.cards, folders: prev.folders, trash: prev.trash, settings: prev.settings, sortMode: prev.sortMode, metaStr: prev.metaStr }, progress) : false; } catch(e){}
+      toast(t(back ? 'restore.failed' : 'restore.failedBad'));
+      return;
+    }
+    cryptoKey = key;
+    vault.folders = folders; vault.trash = next.trash; vault.settings = settings; vault.cards = newCards;
+    if(settings.manualOrder){ manualOrder = settings.manualOrder; }
+    if(settings.sortMode){ sortMode = settings.sortMode; }
+    storageMode = 'individual';
+    currentMeta = JSON.parse(await storeGetFresh(META_KEY));
+    expectedPinLength = pin.length;
+    $('pinSubmitBtn').style.display = 'none';
+    $('restoreText').value = ''; $('restorePin').value = '';
+    openVault();
+    toast(t('restore.done', {n: vault.cards.length}));
+  } finally { btn.disabled = false; btn.textContent = btnText; }
+}
+// Записывает хранилище целиком и УБЕЖДАЕТСЯ, что облако его приняло: карточки, индекс, конфиг → сверка → метаданные (последними) → уборка старых ключей.
+async function persistVaultState(st, progress){
+  const entries = [], cardKeys = [];
+  for(const c of st.cards){
+    const copy = { ...c }; delete copy._pid;
+    const s = JSON.stringify(await encryptJSON(st.key, copy));
+    if(s.length > 4096) throw new Error('TOO_BIG:' + (c.title || c.id));
+    const k = CARD_PREFIX + c.id; entries.push([k, s]); cardKeys.push(k);
+  }
+  const idxStr = JSON.stringify({ cards: cardKeys, packs: [] });
+  const confStr = JSON.stringify(await encryptJSON(st.key, { folders: st.folders, trash: st.trash || [], settings: st.settings, storageMode: 'individual', sortMode: st.sortMode }));
+  if(confStr.length > 4096) throw new Error('TOO_BIG:' + t('settings.title'));
+  entries.push([INDEX_KEY, idxStr], [INDEX_BACKUP, idxStr], [CONF_KEY, confStr], [CONF_BACKUP, confStr]);
+  const metaStr = st.metaStr || JSON.stringify({ salt: st.saltB64, verify: await encryptJSON(st.key, { ok: true }), hasRecovery: false, recoveryOffered: false, wizardDone: true, pinLength: st.pinLength });
+  const total = entries.length + 2; let done = 0;
+  const writeAll = async (list) => {
+    const failed = [], queue = list.slice();
+    const worker = async () => {
+      while(queue.length){
+        const [k, v] = queue.shift(); let wrote = false;
+        for(let a = 0; a < 3 && !wrote; a++){ try { await storeSet(k, v); wrote = true; } catch(e){ await sleep(250 * (a + 1)); } }
+        if(!wrote) failed.push(k);
+        done++; if(progress) progress(Math.min(done, total), total);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    return failed;
+  };
+  const verify = async (list) => { const back = await storeGetMany(list.map(e => e[0]), true); return list.filter(([k, v]) => back[k] !== v); };
+  if((await writeAll(entries)).length) return false;
+  let bad = await verify(entries);
+  if(bad.length){ if((await writeAll(bad)).length) return false; bad = await verify(bad); if(bad.length) return false; }
+  const metaEntries = [[META_KEY, metaStr], [META_BACKUP, metaStr]];
+  if((await writeAll(metaEntries)).length) return false;
+  if((await verify(metaEntries)).length) return false;        // метаданные — точка «фиксации»: до неё прежний PIN и данные остаются рабочими
+  try {                                                        // уборка ключей прежнего хранилища (не критична)
+    const old = await getIndex(true);
+    for(const k of (old.cards || []).concat(old.packs || [])){ if(cardKeys.indexOf(k) === -1) { try { await storeRemove(k); } catch(e){} } }
+  } catch(e){}
+  return true;
+}
+async function doRestore(){ return runBusy(doRestoreInner); }
+let busyOps = 0, pendingLock = false;
+// Длинные операции (восстановление, импорт, смена PIN): блокировка откладывается до их завершения.
+async function runBusy(fn){
+  busyOps++; clearTimeout(lockTimer);
+  try { return await fn(); }
+  finally { busyOps--; if(busyOps === 0){ if(pendingLock){ pendingLock = false; lockNow(); } else resetLockTimer(); } }
 }
 function resetLockTimer(){
   clearTimeout(lockTimer);
-  if(!cryptoKey) return;
+  if(!cryptoKey || busyOps > 0) return;
   const sec = vault.settings.autoLock || 60;
   lockTimer = setTimeout(lockNow, sec*1000);
 }
@@ -10082,6 +10182,7 @@ async function reconcileMeta(fresh){
   return { found, same };
 }
 async function lockNow(){
+  if(busyOps > 0){ pendingLock = true; return; }
   cryptoKey=null; pinBuffer=''; pinMode='unlock';
   vault.cards = []; vault.trash = []; currentMeta = null; currentFolderId = null; isFavView = false; HEALTH_LEAKS = null;
   closeAllOverlays();
@@ -10845,6 +10946,19 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.3.1 — 18.12.2026
+
+**Исправлено**
+
+- Восстановление из копии: после выхода и повторного входа появлялось «Не удалось расшифровать данные этого хранилища» или «повреждено карточек». Причина: при десятках записей в облако Telegram часть записей могла молча не пройти, а приложение это не проверяло. Теперь каждая запись повторяется при сбое, всё записанное сверяется с облаком, метаданные записываются последними, а если что-то не удалось — прежние данные автоматически возвращаются на место.
+- Автоблокировка больше не может сработать посреди длинной операции (восстановление, импорт, смена PIN): блокировка откладывается до её завершения.
+- Если не читается только конфигурация (папки и настройки), а карточки расшифровываются, приложение открывает карточки и предупреждает, а не отказывает во входе.
+- Слишком большие карточки (больше лимита Telegram на одно значение) теперь называются по имени вместо тихого сбоя.
+
+**Новое**
+
+- Прогресс восстановления («Восстановление… 12 из 41») и строка «Последняя проблема входа» в диагностике (нажатие на номер версии).
+
 ## v1.3.0 — 17.12.2026
 
 **Новое**
@@ -10953,6 +11067,19 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Экран согласия, Условия использования и Политика конфиденциальности.
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
+
+## v1.3.1 — 18.12.2026
+
+**Fixed**
+
+- Restore from a backup: after leaving and signing in again you could see “Could not decrypt the data of this vault” or “corrupted items”. Cause: with dozens of writes to the Telegram cloud some writes could silently fail and the app did not check. Now every write is retried on failure, everything written is compared with the cloud, the metadata is written last, and if anything fails the previous data is put back automatically.
+- Auto-lock can no longer fire in the middle of a long operation (restore, import, change PIN): locking is postponed until it finishes.
+- If only the configuration (folders and settings) cannot be read while the cards decrypt, the app opens the cards and warns instead of refusing to sign in.
+- Cards that are too big for Telegram (over the per-value limit) are now reported by name instead of failing silently.
+
+**New**
+
+- Restore progress (“Restoring… 12 of 41”) and a “Last sign-in problem” line in the diagnostics (tap the version number).
 
 ## v1.3.0 — 17.12.2026
 
@@ -11179,6 +11306,7 @@ async function collectDiag(){
       L.push('Meta (single): ' + (META_KEYS_ALL.filter((k, i) => single[i]).join(', ') || 'none'));
     }
   } catch(e){ L.push('Meta read: error ' + ((e && e.message) || e)); }
+  if(mismatchInfo) L.push('Last sign-in problem: ' + mismatchInfo);
   try { L.push('Local meta cache: ' + (localStorage.getItem(META_LOCAL_KEY) ? 'yes' : 'no')); } catch(e){}
   return L.join('\n');
 }
