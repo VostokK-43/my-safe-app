@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.3.1 · build 2026-12-18 -->
+<!-- Safe+ v1.3.2 · build 2026-12-19 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.3.1">
+<meta name="app-version" content="1.3.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1219,6 +1219,7 @@
 <div id="recoveryShowScreen" class="screen">
   <h1 style="justify-content:center;margin-top:20px" data-i18n="recovery.showTitle">🔑 Recovery Key</h1>
   <p class="info" data-i18n="recovery.showInfo">Сохраните эту фразу в надёжном месте. Она показывается только один раз. С её помощью вы сможете восстановить доступ, если забудете PIN. Запишите её на бумаге или в отдельный менеджер паролей. Не храните её в Telegram.</p>
+  <p class="info" id="recoveryRestoreNote" style="display:none;background:var(--ios-fill-tertiary)"></p>
   <div class="rec-key" id="recoveryKeyDisplay">····</div>
   <button id="copyRecoveryBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8"/><path d="M6 6h12v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 10h6M9 14h6"/></svg></span><span data-i18n="ca.copy">Скопировать</span></button>
   <div class="chk">
@@ -1399,7 +1400,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.3.1'; const APP_BUILD = '2026-12-18';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.3.2'; const APP_BUILD = '2026-12-19';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1544,6 +1545,10 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'restore.afterKept': 'Готово: восстановлено карточек — {n}.\n\nТеперь вход по PIN копии. Ваш прежний Recovery Key продолжает работать.\n\nХотите другой PIN? Настройки → «Сменить PIN», а затем сделайте новую копию: старые копии остаются под прежним PIN.',
+    'restore.afterNew': 'Готово: восстановлено карточек — {n}.\n\nТеперь вход по PIN копии. В копии не было Recovery Key (её создала прежняя версия), поэтому сейчас будет создан новый.\n\nХотите другой PIN? Настройки → «Сменить PIN», а затем сделайте новую копию.',
+    'restore.understood': 'Понятно',
+    'recovery.afterRestoreNote': 'После восстановления прежний Recovery Key не действует. Этот новый ключ заменяет его — сохраните его вместо старого.',
     'restore.progress': 'Восстановление… {done} из {total}',
     'restore.failed': 'Не удалось записать данные в облако Telegram. Прежние данные возвращены на место. Проверьте интернет и повторите.',
     'restore.failedBad': 'Не удалось записать данные, и вернуть прежние тоже не получилось. Не закрывайте приложение: сделайте копию текстом и повторите восстановление.',
@@ -1767,7 +1772,7 @@ const I18N = {
     'trash.badge': '({n} из {max})',
     'backup.sizeConfirm': 'Размер копии {kb} КБ. Может не поместиться в буфер. Продолжить?',
     'backup.copied': 'Копия скопирована ({kb} КБ)',
-    'restore.confirm': 'Восстановить {n} карточек?\nТекущие данные будут заменены.',
+    'restore.confirm': 'Восстановить {n} карточек?\nХранилище будет заменено данными копии. Текущие данные и текущий PIN перестанут действовать: входить нужно будет по PIN, с которым создана копия.',
     'restore.done': 'Восстановлено: {n}',
     'warn.corruptPacks': '⚠️ Повреждено пакетов: {n}',
     'warn.corruptCards': '⚠️ Повреждено карточек: {n}',
@@ -2093,6 +2098,10 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'restore.afterKept': 'Done: {n} items restored.\n\nYou now sign in with the backup’s PIN. Your previous Recovery Key keeps working.\n\nWant a different PIN? Settings → “Change PIN”, then make a new backup: old backups stay under the previous PIN.',
+    'restore.afterNew': 'Done: {n} items restored.\n\nYou now sign in with the backup’s PIN. The backup had no Recovery Key (it was made by an earlier version), so a new one will be created now.\n\nWant a different PIN? Settings → “Change PIN”, then make a new backup.',
+    'restore.understood': 'Got it',
+    'recovery.afterRestoreNote': 'After a restore the previous Recovery Key no longer works. This new key replaces it — save it instead of the old one.',
     'restore.progress': 'Restoring… {done} of {total}',
     'restore.failed': 'Could not write the data to the Telegram cloud. Your previous data was put back. Check your connection and try again.',
     'restore.failedBad': 'Could not write the data and could not put the previous data back either. Do not close the app: make a text backup and try the restore again.',
@@ -2316,7 +2325,7 @@ const I18N = {
     'trash.badge': '({n} of {max})',
     'backup.sizeConfirm': 'Backup size is {kb} KB. It may not fit in the clipboard. Continue?',
     'backup.copied': 'Backup copied ({kb} KB)',
-    'restore.confirm': 'Restore {n} items?\nCurrent data will be replaced.',
+    'restore.confirm': 'Restore {n} items?\nThe vault will be replaced with the backup data. Your current data and current PIN stop working: you will sign in with the PIN the backup was created with.',
     'restore.done': 'Restored: {n}',
     'warn.corruptPacks': '⚠️ Corrupted packs: {n}',
     'warn.corruptCards': '⚠️ Corrupted items: {n}',
@@ -2748,7 +2757,6 @@ const I18N = {
     'trash.badge': '({n} з {max})',
     'backup.sizeConfirm': 'Розмір копії {kb} КБ. Може не поміститися в буфер. Продовжити?',
     'backup.copied': 'Копію скопійовано ({kb} КБ)',
-    'restore.confirm': 'Відновити {n} карток?\nПоточні дані буде замінено.',
     'restore.done': 'Відновлено: {n}',
     'warn.corruptPacks': '⚠️ Пошкоджено пакетів: {n}',
     'warn.corruptCards': '⚠️ Пошкоджено карток: {n}',
@@ -3171,7 +3179,6 @@ const I18N = {
     'trash.badge': '({n} de {max})',
     'backup.sizeConfirm': 'El tamaño de la copia es {kb} KB. Puede no caber en el portapapeles. ¿Continuar?',
     'backup.copied': 'Copia copiada ({kb} KB)',
-    'restore.confirm': '¿Restaurar {n} tarjetas?\nLos datos actuales se reemplazarán.',
     'restore.done': 'Restauradas: {n}',
     'warn.corruptPacks': '⚠️ Paquetes dañados: {n}',
     'warn.corruptCards': '⚠️ Tarjetas dañadas: {n}',
@@ -3594,7 +3601,6 @@ const I18N = {
     'trash.badge': '({n} von {max})',
     'backup.sizeConfirm': 'Die Sicherung ist {kb} KB groß. Sie passt eventuell nicht in die Zwischenablage. Fortfahren?',
     'backup.copied': 'Sicherung kopiert ({kb} KB)',
-    'restore.confirm': '{n} Einträge wiederherstellen?\nAktuelle Daten werden ersetzt.',
     'restore.done': 'Wiederhergestellt: {n}',
     'warn.corruptPacks': '⚠️ Beschädigte Pakete: {n}',
     'warn.corruptCards': '⚠️ Beschädigte Einträge: {n}',
@@ -4017,7 +4023,6 @@ const I18N = {
     'trash.badge': '({n} sur {max})',
     'backup.sizeConfirm': 'La sauvegarde fait {kb} Ko. Elle risque de ne pas tenir dans le presse-papiers. Continuer ?',
     'backup.copied': 'Sauvegarde copiée ({kb} Ko)',
-    'restore.confirm': 'Restaurer {n} fiches ?\nLes données actuelles seront remplacées.',
     'restore.done': 'Restauré : {n}',
     'warn.corruptPacks': '⚠️ Paquets corrompus : {n}',
     'warn.corruptCards': '⚠️ Fiches corrompues : {n}',
@@ -4440,7 +4445,6 @@ const I18N = {
     'trash.badge': '({n} de {max})',
     'backup.sizeConfirm': 'O backup tem {kb} KB. Pode não caber na área de transferência. Continuar?',
     'backup.copied': 'Backup copiado ({kb} KB)',
-    'restore.confirm': 'Restaurar {n} itens?\nOs dados atuais serão substituídos.',
     'restore.done': 'Restaurados: {n}',
     'warn.corruptPacks': '⚠️ Pacotes corrompidos: {n}',
     'warn.corruptCards': '⚠️ Itens corrompidos: {n}',
@@ -4863,7 +4867,6 @@ const I18N = {
     'trash.badge': '({n} / {max})',
     'backup.sizeConfirm': 'Yedek boyutu {kb} KB. Panoya sığmayabilir. Devam edilsin mi?',
     'backup.copied': 'Yedek kopyalandı ({kb} KB)',
-    'restore.confirm': '{n} kart geri yüklensin mi?\nMevcut veriler değiştirilecek.',
     'restore.done': 'Geri yüklendi: {n}',
     'warn.corruptPacks': '⚠️ Bozuk paketler: {n}',
     'warn.corruptCards': '⚠️ Bozuk kartlar: {n}',
@@ -5286,7 +5289,6 @@ const I18N = {
     'trash.badge': '({n} su {max})',
     'backup.sizeConfirm': 'La copia pesa {kb} KB. Potrebbe non stare negli appunti. Continuare?',
     'backup.copied': 'Backup copiato ({kb} KB)',
-    'restore.confirm': 'Ripristinare {n} voci?\nI dati attuali verranno sostituiti.',
     'restore.done': 'Ripristinate: {n}',
     'warn.corruptPacks': '⚠️ Pacchetti danneggiati: {n}',
     'warn.corruptCards': '⚠️ Voci danneggiate: {n}',
@@ -5709,7 +5711,6 @@ const I18N = {
     'trash.badge': '({n} z {max})',
     'backup.sizeConfirm': 'Rozmiar kopii to {kb} KB. Może nie zmieścić się w schowku. Kontynuować?',
     'backup.copied': 'Skopiowano kopię ({kb} KB)',
-    'restore.confirm': 'Przywrócić {n} kart?\nBieżące dane zostaną zastąpione.',
     'restore.done': 'Przywrócono: {n}',
     'warn.corruptPacks': '⚠️ Uszkodzone paczki: {n}',
     'warn.corruptCards': '⚠️ Uszkodzone karty: {n}',
@@ -7693,6 +7694,7 @@ async function tryPin(){
   }
 }
 function startRecoveryOffer(){
+  try { const n = $('recoveryRestoreNote'); n.style.display = recoveryAfterRestore ? '' : 'none'; n.textContent = recoveryAfterRestore ? t('recovery.afterRestoreNote') : ''; recoveryAfterRestore = false; } catch(e){}
   pendingRecoveryKey = generateRecoveryKey();
   $('recoveryKeyDisplay').textContent = pendingRecoveryKey;
   $('recoveryConfirmChk').checked = false;
@@ -9751,6 +9753,7 @@ async function openSettings(){
   show('settingsScreen');
   const has = currentMeta && currentMeta.hasRecovery;
   $('recoveryStatus').textContent = has ? t('rec.statusSet') : t('rec.statusNotSet');
+  try { $('recoveryStatus').style.color = (currentMeta && currentMeta.hasRecovery) ? '' : 'var(--ios-orange)'; } catch(e){}
   let usedKeys = SERVICE_KEYS;
   try { const idx = await getIndex(); usedKeys = idx.cards.length + idx.packs.length + SERVICE_KEYS; } catch(e){}
   const modeStr = storageMode === 'packed'
@@ -9858,7 +9861,8 @@ async function buildBackupBlob(){
   if(!metaStr){ toast(t('err.noMeta')); return null; }
   let meta;
   try { meta = JSON.parse(metaStr); } catch { toast(t('err.metaCorrupted')); return null; }
-  const plain = { v: 2, created: Date.now(), folders: vault.folders, settings: vault.settings, cards: vault.cards.map(slimCard) };
+  const plain = { v: 2, created: Date.now(), folders: vault.folders, settings: vault.settings, cards: vault.cards.map(slimCard),
+    recovery: (meta.hasRecovery && meta.recSalt && meta.encPinKeyWithRec) ? { recSalt: meta.recSalt, encPinKeyWithRec: meta.encPinKeyWithRec } : null };
   const raw = new TextEncoder().encode(JSON.stringify(plain));
   let body = await bkDeflate(raw), flags = 1;
   if(!body || body.length >= raw.length){ body = raw; flags = 0; }
@@ -9901,7 +9905,7 @@ async function openBackup(parsed, pin){
   const key = await deriveKey(pin, salt);
   const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: head }, key, ct));   // неверный PIN / повреждение → исключение
   const plain = JSON.parse(new TextDecoder().decode((flags & 1) ? await bkInflate(pt) : pt));
-  return { key, saltB64: bytesToB64(salt), conf: { folders: plain.folders || [], trash: [], settings: plain.settings }, cards: (plain.cards || []).map(unslimCard) };
+  return { key, saltB64: bytesToB64(salt), conf: { folders: plain.folders || [], trash: [], settings: plain.settings }, cards: (plain.cards || []).map(unslimCard), recovery: plain.recovery || null };
 }
 function backupFileName(){ return 'safe-plus-backup-' + new Date().toISOString().slice(0, 10) + '.safebak'; }
 // Файл: сначала системное «Поделиться» (если WebView разрешает), затем скачивание. Результат: shared | download | cancelled | failed
@@ -10034,7 +10038,7 @@ async function doRestoreInner(){
   let opened;
   try { opened = await openBackup(parsed, pin); }
   catch(e){ toast(t(e && e.message === 'FORMAT' ? 'err.formatUnknown' : 'err.wrongPinOrBackup')); return; }
-  const { key, saltB64, conf, cards } = opened;
+  const { key, saltB64, conf, cards, recovery } = opened;
   if(!(await uiConfirm(t('restore.confirm', {n: cards.length}), {okText: t('restore.confirmBtn'), danger: true}))) return;
   const btn = $('restoreConfirmBtn'), btnText = btn.textContent;
   const progress = (done, total) => { btn.textContent = t('restore.progress', { done: done, total: total }); };
@@ -10048,7 +10052,7 @@ async function doRestoreInner(){
                  metaStr: (await storeGetFresh(META_KEY)) || '' };
   btn.disabled = true;
   try {
-    const next = { key: key, cards: newCards, folders: folders, trash: Array.isArray(conf.trash) ? conf.trash : [], settings: settings, sortMode: settings.sortMode || sortMode, saltB64: saltB64, pinLength: pin.length };
+    const next = { key: key, cards: newCards, folders: folders, trash: Array.isArray(conf.trash) ? conf.trash : [], settings: settings, sortMode: settings.sortMode || sortMode, saltB64: saltB64, pinLength: pin.length, recovery: recovery };
     let ok = false;
     try { ok = await persistVaultState(next, progress); }
     catch(e){
@@ -10070,9 +10074,19 @@ async function doRestoreInner(){
     expectedPinLength = pin.length;
     $('pinSubmitBtn').style.display = 'none';
     $('restoreText').value = ''; $('restorePin').value = '';
-    openVault();
-    toast(t('restore.done', {n: vault.cards.length}));
+    return { n: vault.cards.length, kept: !!currentMeta.hasRecovery };
   } finally { btn.disabled = false; btn.textContent = btnText; }
+}
+async function uiAlert(text, okText){
+  const c = $('dialogCancel'), prev = c.style.display; c.style.display = 'none';
+  try { await uiConfirm(text, { okText: okText || t('restore.understood') }); } finally { c.style.display = prev; }
+}
+let recoveryAfterRestore = false;
+async function postRestore(r){
+  if(!r) return;
+  await uiAlert(t(r.kept ? 'restore.afterKept' : 'restore.afterNew', { n: r.n }));
+  if(r.kept){ openVault(); toast(t('restore.done', { n: r.n })); }
+  else { recoveryAfterRestore = true; startRecoveryOffer(); }
 }
 // Записывает хранилище целиком и УБЕЖДАЕТСЯ, что облако его приняло: карточки, индекс, конфиг → сверка → метаданные (последними) → уборка старых ключей.
 async function persistVaultState(st, progress){
@@ -10085,9 +10099,11 @@ async function persistVaultState(st, progress){
   }
   const idxStr = JSON.stringify({ cards: cardKeys, packs: [] });
   const confStr = JSON.stringify(await encryptJSON(st.key, { folders: st.folders, trash: st.trash || [], settings: st.settings, storageMode: 'individual', sortMode: st.sortMode }));
-  if(confStr.length > 4096) throw new Error('TOO_BIG:' + t('settings.title'));
+  if(confStr.length > 4096) throw new Error('TOO_BIG:folders / settings');
   entries.push([INDEX_KEY, idxStr], [INDEX_BACKUP, idxStr], [CONF_KEY, confStr], [CONF_BACKUP, confStr]);
-  const metaStr = st.metaStr || JSON.stringify({ salt: st.saltB64, verify: await encryptJSON(st.key, { ok: true }), hasRecovery: false, recoveryOffered: false, wizardDone: true, pinLength: st.pinLength });
+  const metaObj = { salt: st.saltB64, verify: await encryptJSON(st.key, { ok: true }), hasRecovery: false, recoveryOffered: false, wizardDone: true, pinLength: st.pinLength };
+  if(st.recovery && st.recovery.recSalt && st.recovery.encPinKeyWithRec){ metaObj.hasRecovery = true; metaObj.recoveryOffered = true; metaObj.recSalt = st.recovery.recSalt; metaObj.encPinKeyWithRec = st.recovery.encPinKeyWithRec; }
+  const metaStr = st.metaStr || JSON.stringify(metaObj);
   const total = entries.length + 2; let done = 0;
   const writeAll = async (list) => {
     const failed = [], queue = list.slice();
@@ -10103,19 +10119,27 @@ async function persistVaultState(st, progress){
     return failed;
   };
   const verify = async (list) => { const back = await storeGetMany(list.map(e => e[0]), true); return list.filter(([k, v]) => back[k] !== v); };
-  if((await writeAll(entries)).length) return false;
-  let bad = await verify(entries);
-  if(bad.length){ if((await writeAll(bad)).length) return false; bad = await verify(bad); if(bad.length) return false; }
+  // до трёх кругов «записать → сверить с облаком → переписать то, что не дошло»
+  let pending = entries;
+  for(let round = 0; round < 3 && pending.length; round++){
+    if((await writeAll(pending)).length) return false;
+    pending = await verify(pending);
+  }
+  if(pending.length) return false;
   const metaEntries = [[META_KEY, metaStr], [META_BACKUP, metaStr]];
-  if((await writeAll(metaEntries)).length) return false;
-  if((await verify(metaEntries)).length) return false;        // метаданные — точка «фиксации»: до неё прежний PIN и данные остаются рабочими
+  pending = metaEntries;                                      // метаданные — точка «фиксации»: до неё прежний PIN и данные остаются рабочими
+  for(let round = 0; round < 3 && pending.length; round++){
+    if((await writeAll(pending)).length) return false;
+    pending = await verify(pending);
+  }
+  if(pending.length) return false;
   try {                                                        // уборка ключей прежнего хранилища (не критична)
     const old = await getIndex(true);
     for(const k of (old.cards || []).concat(old.packs || [])){ if(cardKeys.indexOf(k) === -1) { try { await storeRemove(k); } catch(e){} } }
   } catch(e){}
   return true;
 }
-async function doRestore(){ return runBusy(doRestoreInner); }
+async function doRestore(){ const r = await runBusy(doRestoreInner); await postRestore(r); }
 let busyOps = 0, pendingLock = false;
 // Длинные операции (восстановление, импорт, смена PIN): блокировка откладывается до их завершения.
 async function runBusy(fn){
@@ -10946,6 +10970,17 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.3.2 — 19.12.2026
+
+**Новое**
+
+- Recovery Key теперь входит в зашифрованную копию: после восстановления прежний ключ продолжает работать, и второго ключа создавать не нужно (для копий, созданных начиная с этой версии). Если в копии ключа нет, приложение объясняет на экране, почему создаётся новый и что прежний не действует.
+- Понятные сообщения до и после восстановления: хранилище заменяется данными копии, входить нужно по PIN копии; как сменить PIN и почему после этого нужно сделать новую копию (старые копии остаются под прежним PIN).
+
+**Изменено**
+
+- В Настройках строка Recovery Key подсвечивается, если ключ не создан.
+
 ## v1.3.1 — 18.12.2026
 
 **Исправлено**
@@ -11067,6 +11102,17 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Экран согласия, Условия использования и Политика конфиденциальности.
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
+
+## v1.3.2 — 19.12.2026
+
+**New**
+
+- The Recovery Key is now part of the encrypted backup: after a restore the previous key keeps working and you do not have to create a second one (for backups created from this version on). If the backup has no key, the app explains on screen why a new one is created and that the previous one no longer works.
+- Clear messages before and after a restore: the vault is replaced with the backup data and you sign in with the backup’s PIN; how to change the PIN and why you should then make a new backup (old backups stay under the previous PIN).
+
+**Changed**
+
+- In Settings the Recovery Key line is highlighted when no key has been created.
 
 ## v1.3.1 — 18.12.2026
 
