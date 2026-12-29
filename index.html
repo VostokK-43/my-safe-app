@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.3.2 · build 2026-12-19 -->
+<!-- Safe+ v1.5.0 · build 2026-12-21 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.3.2">
+<meta name="app-version" content="1.5.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -793,10 +793,30 @@
   .health-tile.bad b{color:var(--ios-red)} .health-tile.good b{color:var(--ios-green)}
   .health-sec{margin:18px 4px 8px;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--hint)}
   .health-ok{padding:14px 16px;border-radius:18px;background:var(--ios-fill-tertiary);color:var(--ios-label-secondary);font-weight:700;font-size:14.5px}
+
+  /* ================= 1.4.0 ================= */
+  .lock-help{left:14px;right:auto;padding:7px 14px;font-size:15px}
+  #privacyShield{position:fixed;inset:0;z-index:100000;background:var(--ios-bg);align-items:center;justify-content:center}
+  #privacyShield .ps-mark{font-size:44px;font-weight:800;letter-spacing:-1.5px;color:var(--ios-label)}
+  #privacyShield .ps-mark span{color:#077AFC}
+  .swipe-wrap{position:relative;overflow:hidden}
+  .swipe-wrap + .swipe-wrap{border-top:.5px solid var(--ios-separator)}
+  .swipe-wrap > .list-item{position:relative;z-index:1;background:var(--ios-bg-elevated);transition:transform .22s ease;touch-action:pan-y}
+  .swipe-acts{position:absolute;top:0;bottom:0;right:0;width:150px;display:flex}
+  .swipe-acts button{width:75px;height:100%;margin:0;padding:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-size:11px}
+  .swipe-acts button b{font-size:20px;line-height:1} .swipe-acts button svg{width:20px;height:20px}
+  .swipe-acts .sw-fav{background:#FF9F0A} .swipe-acts .sw-del{background:#FF3B30}
+  .guide-sec{margin:0 0 10px;border-radius:16px;background:var(--ios-bg-elevated);box-shadow:var(--ios-shadow-s);overflow:hidden}
+  .guide-sec summary{padding:14px 16px;font-weight:800;font-size:15px;cursor:pointer;list-style:none}
+  .guide-sec summary::-webkit-details-marker{display:none}
+  .guide-sec summary::after{content:'›';float:right;color:var(--hint);transition:transform .2s}
+  .guide-sec[open] summary::after{transform:rotate(90deg)}
+  .guide-body{padding:0 16px 12px}
 </style>
 </head><body>
 
 <div id="lockScreen" class="screen active">
+  <button type="button" class="lock-lang lock-help" id="helpPill" aria-label="Help">?</button>
   <button type="button" class="lock-lang" id="langPill" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.8 5.5 3.8 9s-1.4 6.5-3.8 9c-2.4-2.5-3.8-5.5-3.8-9s1.4-6.5 3.8-9z"/></svg><span id="langPillCode">EN</span></button>
   <div class="lock-main">
     <h1 class="lock-title" aria-label="Safe+">
@@ -987,6 +1007,7 @@
   </h1>
   <div id="viewFields"></div>
   <p style="font-size:13px;color:var(--hint);text-align:center;margin:16px 0 20px;font-weight:600" id="viewUpdated"></p>
+<div id="histBox" style="margin-top:14px"></div>
 </div>
 
 <div id="editScreen" class="screen">
@@ -1007,6 +1028,7 @@
       <div class="list-chevron">›</div>
     </div>
   </div>
+  <div class="switch-group" style="margin-bottom:20px"><div class="switch-row"><div><div class="sr-label"><span data-i18n="protect.label">Защищённая карточка</span></div><div class="sr-sub" data-i18n="protect.sub">Открывать только после PIN или биометрии</div></div><label class="switch"><input type="checkbox" id="cardProtected"><span class="slider"></span></label></div></div>
   <label data-i18n="edit.fieldsLabel">Поля</label>
   <p class="info" data-i18n="edit.dragFieldHint" style="margin:-4px 4px 12px;font-size:12px">Потяните за значок ⋮⋮ слева от поля, чтобы переместить его вверх или вниз.</p>
   <div id="fieldsContainer"></div>
@@ -1067,6 +1089,7 @@
 
 <div id="settingsScreen" class="screen">
   <h1><span class="back" id="settingsBack">‹</span> <span data-i18n="menu.settings">Настройки</span></h1>
+  <div class="switch-group" style="margin-bottom:8px"><div class="list-item" id="openGuideRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.guide">Инструкция</div></div><div class="list-chevron">›</div></div></div>
 
   <label data-i18n="settings.autoLock">Автоблокировка (сек)</label>
   <input id="autoLockInput" type="number" min="15" value="60">
@@ -1173,7 +1196,13 @@
   <button id="openTrashBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span data-i18n="settings.trashLabel">Корзина</span> <span id="trashCountBadge" style="color:var(--hint);font-weight:600"></span></button>
   <p class="status" id="trashHint" data-i18n="settings.trashHintEmpty">Удалённые карточки и папки можно восстановить.</p>
 
-  <label style="margin-top:32px" data-i18n="settings.passwords">Пароли</label>
+  <label style="margin-top:32px" data-i18n="settings.lists">Списки</label>
+  <div class="switch-group"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.swipe">Свайпы по карточкам</span></div><div class="sr-sub" data-i18n="settings.swipeSub">Влево: в избранное и в корзину</div></div><label class="switch"><input type="checkbox" id="swipeToggle"><span class="slider"></span></label></div></div>
+  <label style="margin-top:24px" data-i18n="settings.minimize">Сворачивание</label>
+  <div class="switch-group"><div class="list-item" id="hideLockRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="list-body"><div class="list-title" data-i18n="settings.hideLock">Блокировать после сворачивания</div><div class="list-sub" id="hideLockSub"></div></div><div class="list-chevron">›</div></div></div>
+  <p class="status" data-i18n="settings.hideNote" style="margin-top:6px"></p>
+
+  <label style="margin-top:24px" data-i18n="settings.passwords">Пароли</label>
   <div class="switch-group">
     <div class="list-item" id="openHealthRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><div class="list-body"><div class="list-title" data-i18n="health.title">Проверка паролей</div><div class="list-sub" id="healthRowSub"></div></div><div class="list-chevron">›</div></div>
   </div>
@@ -1400,7 +1429,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.3.2'; const APP_BUILD = '2026-12-19';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.5.0'; const APP_BUILD = '2026-12-21';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1545,6 +1574,35 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'protect.label': 'Защищённая карточка',
+    'protect.sub': 'Открывать только после PIN или биометрии',
+    'protect.prompt': 'Карточка защищена. Введите PIN-код.',
+    'protect.open': 'Открыть',
+    'protect.wrong': 'Неверный PIN',
+    'hist.button': 'История паролей · {n}',
+    'hist.title': 'Прежние пароли',
+    'hist.hint': 'Нажмите на пароль, чтобы скопировать',
+    'hist.show': 'Показать пароли',
+    'hist.hide': 'Скрыть пароли',
+    'hist.clear': 'Очистить историю',
+    'hist.clearConfirm': 'Удалить прежние пароли этой карточки?',
+    'settings.lists': 'Списки',
+    'settings.swipe': 'Свайпы по карточкам',
+    'settings.swipeSub': 'Влево: в избранное и в корзину',
+    'swipe.fav': 'Избранное',
+    'swipe.unfav': 'Убрать',
+    'swipe.trash': 'В корзину',
+    'settings.minimize': 'Сворачивание',
+    'settings.hideLock': 'Блокировать после сворачивания',
+    'settings.hideNote': 'При сворачивании содержимое закрывается заставкой (насколько это позволяет телефон).',
+    'lock.now': 'Сразу',
+    'lock.s30': 'Через 30 секунд',
+    'lock.s60': 'Через 1 минуту',
+    'lock.s300': 'Через 5 минут',
+    'lock.never': 'Не блокировать (только по таймеру)',
+    'dup.warn': 'Такой пароль уже используется: {names}. Лучше задать другой. Сохранить всё равно?',
+    'dup.save': 'Сохранить',
+    'doc.guide': 'Инструкция',
     'restore.afterKept': 'Готово: восстановлено карточек — {n}.\n\nТеперь вход по PIN копии. Ваш прежний Recovery Key продолжает работать.\n\nХотите другой PIN? Настройки → «Сменить PIN», а затем сделайте новую копию: старые копии остаются под прежним PIN.',
     'restore.afterNew': 'Готово: восстановлено карточек — {n}.\n\nТеперь вход по PIN копии. В копии не было Recovery Key (её создала прежняя версия), поэтому сейчас будет создан новый.\n\nХотите другой PIN? Настройки → «Сменить PIN», а затем сделайте новую копию.',
     'restore.understood': 'Понятно',
@@ -2098,6 +2156,35 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'protect.label': 'Protected item',
+    'protect.sub': 'Open only after PIN or biometrics',
+    'protect.prompt': 'This item is protected. Enter your PIN.',
+    'protect.open': 'Open',
+    'protect.wrong': 'Wrong PIN',
+    'hist.button': 'Password history · {n}',
+    'hist.title': 'Previous passwords',
+    'hist.hint': 'Tap a password to copy it',
+    'hist.show': 'Show passwords',
+    'hist.hide': 'Hide passwords',
+    'hist.clear': 'Clear history',
+    'hist.clearConfirm': 'Delete the previous passwords of this item?',
+    'settings.lists': 'Lists',
+    'settings.swipe': 'Swipe actions',
+    'settings.swipeSub': 'Swipe left: favourite and trash',
+    'swipe.fav': 'Favourite',
+    'swipe.unfav': 'Remove',
+    'swipe.trash': 'Trash',
+    'settings.minimize': 'When minimised',
+    'settings.hideLock': 'Lock after minimising',
+    'settings.hideNote': 'When minimised the content is covered by a splash screen (as far as the phone allows).',
+    'lock.now': 'Immediately',
+    'lock.s30': 'After 30 seconds',
+    'lock.s60': 'After 1 minute',
+    'lock.s300': 'After 5 minutes',
+    'lock.never': 'Do not lock (timer only)',
+    'dup.warn': 'This password is already used in: {names}. A different one is better. Save anyway?',
+    'dup.save': 'Save anyway',
+    'doc.guide': 'Guide',
     'restore.afterKept': 'Done: {n} items restored.\n\nYou now sign in with the backup’s PIN. Your previous Recovery Key keeps working.\n\nWant a different PIN? Settings → “Change PIN”, then make a new backup: old backups stay under the previous PIN.',
     'restore.afterNew': 'Done: {n} items restored.\n\nYou now sign in with the backup’s PIN. The backup had no Recovery Key (it was made by an earlier version), so a new one will be created now.\n\nWant a different PIN? Settings → “Change PIN”, then make a new backup.',
     'restore.understood': 'Got it',
@@ -6295,9 +6382,11 @@ function setClosingConfirm(on){
   _closeConfirmOn = on;
   try { if(on && tg.enableClosingConfirmation) tg.enableClosingConfirmation(); else if(!on && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch(e){}
 }
+let currentScreenId = 'lockScreen';
 const show = s => {
   document.querySelectorAll('.screen').forEach(x => x.classList.toggle('active', x.id === s));
   setClosingConfirm(s === 'editScreen' || s === 'folderEditorScreen');
+  currentScreenId = s; syncTelegramButtons();
 };
 const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -8077,6 +8166,7 @@ function trackRecent(id){
 
 function renderMainList(){
   isFavView = false;
+  setTimeout(syncTelegramButtons, 0);
   const box = $('mainList');
   box.innerHTML = '';
 
@@ -8193,7 +8283,7 @@ function renderMainList(){
       d.dataset.cardIdLp = c.id;
 
       const iconHtml = cardIconHtml(c, 22);
-      const favMark = c.favorite ? '<span class="list-fav">★</span>' : '';
+      const favMark = (c.favorite ? '<span class="list-fav">★</span>' : '') + (c.protected ? ' 🔒' : '');
 
       d.innerHTML = `
         <div class="list-icon">${iconHtml}</div>
@@ -8207,7 +8297,7 @@ function renderMainList(){
         if(manualModeActive && sortMode === 'manual') return;
         viewCard(c.id);
       };
-      group.appendChild(d);
+      group.appendChild(swipeEnabled() ? wrapSwipe(d, c) : d);
     });
     box.appendChild(group);
 
@@ -8666,6 +8756,10 @@ function buildCardShareText(c){
   return `${c.title}\n` + (c.fields||[]).map(f=>`${f.name}: ${f.value}`).join('\n');
 }
 function openCardActions(cardId){
+  if(needsAuth(cardId)) return authorizeCard(cardId).then(ok => { if(ok) openCardActionsNow(cardId); });
+  return openCardActionsNow(cardId);
+}
+function openCardActionsNow(cardId){
   const c = vault.cards.find(x => x.id === cardId);
   if(!c) return;
   cardActionsTarget = cardId;
@@ -8764,6 +8858,10 @@ $('shareEmail').onclick = () => {
 };
 $('shareCopyFallback').onclick = () => { closeShareSheet(); copyToClipboard(shareText); };
 async function deleteCardById(id){
+  if(needsAuth(id) && !(await authorizeCard(id))) return;
+  return deleteCardByIdNow(id);
+}
+async function deleteCardByIdNow(id){
   if(!(await checkTrashLimitBeforeAdd())) return;
   if(!(await uiConfirm(t('confirm.trashCard'), {okText: t('ca.delete'), danger: true}))) return;
   const card = vault.cards.find(x => x.id === id);
@@ -9322,6 +9420,11 @@ async function startImportInner(){
 }
 
 function viewCard(id){
+  const open = () => { viewCardNow(id); renderHistoryBox(id); };
+  if(needsAuth(id)) return authorizeCard(id).then(ok => { if(ok) open(); });
+  open();
+}
+function viewCardNow(id){
   const c = vault.cards.find(x=>x.id===id); if(!c) return;
   trackRecent(id);
   $('viewTitle').textContent = c.title;
@@ -9401,6 +9504,11 @@ async function copyToClipboard(v){
   } catch(e){ toast(t('err.copyFailed')); }
 }
 function openEditor(id){
+  const open = () => { openEditorNow(id); const c = id ? vault.cards.find(x => x.id === id) : null; $('cardProtected').checked = !!(c && c.protected); };
+  if(needsAuth(id)) return authorizeCard(id).then(ok => { if(ok) open(); });
+  open();
+}
+function openEditorNow(id){
   editingId = id||null;
   const c = id ? vault.cards.find(x=>x.id===id) : null;
   $('editTitle').textContent = id ? t('card.editingTitle') : (pendingTemplate ? t(pendingTemplate.name) : t('card.newTitle'));
@@ -9631,6 +9739,8 @@ async function saveCard(){
     value: w.querySelector('.fValue').value
   })).filter(f=>f.name||f.value);
   const existing = editingId ? vault.cards.find(x=>x.id===editingId) : null;
+  const dupNames = duplicatePasswordCards(fields, existing);
+  if(dupNames.length && !(await uiConfirm(t('dup.warn', { names: dupNames.join(', ') }), { okText: t('dup.save') }))) return;
   const folderId = $('cardFolder').value || null;
   const cardData = {
     id: existing ? existing.id : uid('c_'),
@@ -9642,6 +9752,9 @@ async function saveCard(){
     favorite: existing ? (existing.favorite || false) : false,
     updated: Date.now()
   };
+  if($('cardProtected').checked){ cardData.protected = true; authUntil[cardData.id] = Date.now() + 60000; }
+  const hist = buildHistory(existing, fields);
+  if(hist.length){ cardData.hist = hist; fitCardSize(cardData); }
   if(existing && existing._pid) cardData._pid = existing._pid;
   const ok = await saveCardStorage(cardData);
   if(!ok) return;
@@ -9727,6 +9840,8 @@ async function openSettings(){
   updateBackupStatus();
   loadGenUi();
   updateHealthRowSub();
+  $('swipeToggle').checked = !!vault.settings.swipeActions;
+  updateHideLockSub();
   $('openLinksInMiniToggle').checked = vault.settings.openLinksInMiniApp === true;
   const hasPat = currentMeta && currentMeta.hasPattern;
   $('patternToggle').checked = !!hasPat;
@@ -9910,6 +10025,7 @@ async function openBackup(parsed, pin){
 function backupFileName(){ return 'safe-plus-backup-' + new Date().toISOString().slice(0, 10) + '.safebak'; }
 // Файл: сначала системное «Поделиться» (если WebView разрешает), затем скачивание. Результат: shared | download | cancelled | failed
 async function saveBackupFile(str, name){
+  _externalUntil = Date.now() + 120000;
   let file = null;
   try { file = new File([str], name, { type: 'application/json' }); } catch(e){}
   try {
@@ -10209,6 +10325,7 @@ async function lockNow(){
   if(busyOps > 0){ pendingLock = true; return; }
   cryptoKey=null; pinBuffer=''; pinMode='unlock';
   vault.cards = []; vault.trash = []; currentMeta = null; currentFolderId = null; isFavView = false; HEALTH_LEAKS = null;
+  Object.keys(authUntil).forEach(k => delete authUntil[k]);
   closeAllOverlays();
   updateTrashBadge();
   $('lockHint').textContent=t('pin.enterHint');
@@ -10283,6 +10400,7 @@ async function onBioLogin(){
 }
 
 function renderFavList(){
+  setTimeout(syncTelegramButtons, 0);
   const favCards = vault.cards.filter(c => c.favorite);
   const box = $('mainList');
   box.innerHTML = '';
@@ -10970,6 +11088,23 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.5.0 — 21.12.2026
+
+**Новое**
+
+- История паролей: карточка помнит 5 прежних паролей, их можно посмотреть, скопировать или очистить. История входит в резервную копию.
+- Защищённые карточки: переключатель в редакторе. Такая карточка открывается, редактируется и удаляется только после PIN или биометрии (повторно не спрашивается 1 минуту). Неверный PIN входит в общий счётчик блокировки.
+
+## v1.4.0 — 20.12.2026
+
+**Новое**
+
+- Кнопка «Назад» Telegram и системный жест возвращают на предыдущий экран, а не закрывают приложение; в меню Telegram появился пункт «Настройки».
+- Инструкция из 14 разделов в Настройках и кнопка «?» на экране PIN.
+- Свайпы по карточке влево: в избранное и в корзину (включаются в Настройках).
+- При сворачивании приложение закрывается заставкой и блокируется через выбранное время (по умолчанию через 1 минуту).
+- Предупреждение, если такой пароль уже есть в другой карточке.
+
 ## v1.3.2 — 19.12.2026
 
 **Новое**
@@ -11103,6 +11238,23 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
 
+## v1.5.0 — 21.12.2026
+
+**New**
+
+- Password history: an item remembers 5 previous passwords; view, copy or clear them. The history is included in backups.
+- Protected items: a switch in the editor. Such an item opens, edits and deletes only after PIN or biometrics (not asked again for 1 minute). A wrong PIN counts toward the shared lockout.
+
+## v1.4.0 — 20.12.2026
+
+**New**
+
+- The Telegram Back button and the system gesture return to the previous screen instead of closing the app; “Settings” appears in the Telegram menu.
+- A 14-section guide in Settings and a “?” button on the PIN screen.
+- Swipe an item left: favourite or trash (enable in Settings).
+- When minimised the app is covered by a splash screen and locks after the chosen time (1 minute by default).
+- A warning when a password is already used in another item.
+
 ## v1.3.2 — 19.12.2026
 
 **New**
@@ -11234,7 +11386,182 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Fast start: cache and batched requests to the Telegram cloud.
 - Consent screen, Terms of Use and Privacy Policy.
 - Lockout after wrong PINs (1 → 5 → 15 → 60 minutes), own confirmation dialogs, folder picker sheet.
-- Cards, folders, search, favourites, trash, import from SafeBox Pro, backups, Recovery Key, change PIN.` }
+- Cards, folders, search, favourites, trash, import from SafeBox Pro, backups, Recovery Key, change PIN.` },
+  guide: { ru: `# Инструкция Safe+
+
+Нажмите на раздел, чтобы раскрыть его.
+
+## 1. Быстрый старт
+
+1. Придумайте PIN-код (лучше 6 цифр) и повторите его.
+2. Сохраните Recovery Key: он поможет, если вы забудете PIN.
+3. Добавьте первую карточку кнопкой «Добавить»: выберите шаблон, заполните поля и сохраните.
+4. Сделайте резервную копию в Настройках.
+
+## 2. Как устроена защита
+
+- Данные шифруются на вашем устройстве (AES-256) ключом из вашего PIN.
+- В облако Telegram попадает только зашифрованное. Ни Telegram, ни разработчик ваши пароли прочитать не могут.
+- Если потерять и PIN, и Recovery Key, восстановить данные невозможно.
+
+## 3. PIN и способы входа
+
+- Длину PIN (4–9 цифр) выбирают при создании, кнопка слева от нуля. Сменить PIN можно в Настройках.
+- Графический ключ и отпечаток или Face ID включаются в Настройках → «Способы входа».
+- После 5 неверных попыток вход блокируется на 1 минуту, дальше на 5, 15 и 60 минут.
+- Забыли PIN: «Не помню PIN» → введите Recovery Key → задайте новый PIN.
+
+## 4. Карточки и шаблоны
+
+- Шаблоны: логин, банковская карта, документ, Wi-Fi и другие. Поля можно добавлять, удалять и менять местами.
+- Пароли в редакторе скрыты точками, кнопка с глазом показывает их.
+- Нажмите на поле в карточке, чтобы скопировать значение. Буфер обмена очищается по настройке.
+- История паролей: после смены пароля под полями появляется кнопка с 5 прежними.
+- Защищённая карточка (переключатель в редакторе) открывается только после PIN или биометрии.
+
+## 5. Папки, сортировка и избранное
+
+- Папки создаются из главного меню, в них можно вкладывать другие папки.
+- Сортировка: по названию, по дате или вручную перетаскиванием.
+- Звёздочка добавляет карточку в «Избранное».
+- Долгое нажатие на карточку открывает действия с ней.
+- Свайпы (включаются в Настройках): проведите по карточке влево, чтобы добавить в избранное или удалить.
+
+## 6. Поиск и недавние
+
+Поле поиска вверху ищет по карточкам. Недавно открытые карточки показаны строкой над списком, это можно отключить в Настройках.
+
+## 7. Генератор паролей
+
+В Настройках задаются длина (8–64), наборы символов и запрет похожих знаков. Кнопка генерации в поле пароля использует эти настройки.
+
+## 8. Проверка паролей и утечек
+
+- Настройки → «Проверка паролей»: слабые, повторяющиеся и старые пароли. Всё считается на устройстве.
+- «Проверить на утечки» отправляет в сервис Have I Been Pwned только первые 5 знаков хэша пароля.
+- Если вы вводите пароль, который уже есть в другой карточке, приложение предупредит.
+
+## 9. Резервные копии
+
+- Настройки → «Копия текстом»: скопируйте или отправьте в Telegram, например в «Избранное».
+- Копия зашифрована PIN-кодом, с которым создана. После смены PIN сделайте новую копию.
+- Восстановление: Настройки → «Восстановить», вставьте текст целиком (все части подряд) и введите PIN копии.
+- Восстановление заменяет хранилище: входить нужно будет по PIN копии.
+
+## 10. Импорт из других программ
+
+XML из SafeBox Pro и CSV из Chrome, Bitwarden, 1Password и других. CSV не зашифрован: после импорта удалите файл.
+
+## 11. Корзина
+
+Удалённые карточки лежат в корзине 30 дней, их можно вернуть или удалить навсегда.
+
+## 12. Настройки
+
+- Автоблокировка без действий и блокировка после сворачивания приложения.
+- Тема, цвет, язык, открытие ссылок.
+- «История изменений» показывает, что нового в версиях.
+
+## 13. Советы по безопасности
+
+- PIN из 6 цифр и больше, не дата рождения.
+- Разные пароли на разных сайтах.
+- Делайте резервную копию после важных изменений и храните её отдельно.
+- Включите блокировку телефона и защиту аккаунта Telegram (облачный пароль).
+
+## 14. Частые вопросы
+
+- Забыл PIN: войдите по Recovery Key. Без него данные не восстановить.
+- На другом устройстве пусто: проверьте, что тот же аккаунт Telegram. Нажмите на номер версии на экране PIN и посмотрите диагностику. Не создавайте новое хранилище, пока не уверены.
+- Биометрия недоступна: разрешите Telegram доступ к Face ID или добавьте отпечаток в настройках телефона.
+- Файл копии не сохраняется: на телефонах Telegram этого не разрешает, используйте копию текстом.`, en: `# Safe+ guide
+
+Tap a section to open it.
+
+## 1. Quick start
+
+1. Choose a PIN (6 digits is best) and repeat it.
+2. Save the Recovery Key: it helps if you forget the PIN.
+3. Add your first item with the “Add” button: pick a template, fill the fields and save.
+4. Make a backup in Settings.
+
+## 2. How protection works
+
+- Data is encrypted on your device (AES-256) with a key made from your PIN.
+- Only encrypted data goes to the Telegram cloud. Neither Telegram nor the developer can read your passwords.
+- If you lose both the PIN and the Recovery Key, the data cannot be recovered.
+
+## 3. PIN and sign-in methods
+
+- The PIN length (4–9 digits) is chosen at creation with the button left of zero. You can change the PIN in Settings.
+- Pattern, fingerprint and Face ID are enabled in Settings → “Sign-in methods”.
+- After 5 wrong attempts sign-in is locked for 1 minute, then 5, 15 and 60 minutes.
+- Forgot the PIN: “Forgot PIN” → enter the Recovery Key → set a new PIN.
+
+## 4. Items and templates
+
+- Templates: login, bank card, document, Wi-Fi and more. Fields can be added, removed and reordered.
+- Passwords are hidden in the editor; the eye button shows them.
+- Tap a field in an item to copy it. The clipboard is cleared according to Settings.
+- Password history: after a password changes, a button below the fields keeps the 5 previous ones.
+- A protected item (switch in the editor) opens only after PIN or biometrics.
+
+## 5. Folders, sorting, favourites
+
+- Create folders from the main menu; folders can be nested.
+- Sort by name, by date, or manually by dragging.
+- The star adds an item to Favourites.
+- Long-press an item to see its actions.
+- Swipe actions (enable in Settings): swipe an item left to add it to favourites or delete it.
+
+## 6. Search and recent
+
+The search field looks through your items. Recently opened items appear in a row above the list; this can be turned off in Settings.
+
+## 7. Password generator
+
+Set the length (8–64), character sets and “no look-alikes” in Settings. The generate button in a password field uses these settings.
+
+## 8. Password and breach check
+
+- Settings → “Password check”: weak, reused and old passwords. Everything is computed on the device.
+- “Check for data breaches” sends only the first 5 characters of each password hash to Have I Been Pwned.
+- If you enter a password already used in another item, the app warns you.
+
+## 9. Backups
+
+- Settings → “Backup as text”: copy it or send it to Telegram, for example to Saved Messages.
+- A backup is encrypted with the PIN it was made with. After changing the PIN make a new backup.
+- Restore: Settings → “Restore”, paste the whole text (all parts one after another) and enter the backup PIN.
+- A restore replaces the vault: you will sign in with the backup PIN.
+
+## 10. Import from other apps
+
+XML from SafeBox Pro and CSV from Chrome, Bitwarden, 1Password and others. CSV is not encrypted: delete the file after importing.
+
+## 11. Trash
+
+Deleted items stay in the trash for 30 days; you can restore or remove them forever.
+
+## 12. Settings
+
+- Auto-lock after inactivity and lock after the app is minimised.
+- Theme, colour, language, how links open.
+- “Changelog” shows what is new in each version.
+
+## 13. Security tips
+
+- A PIN of 6 digits or more, not a birth date.
+- Different passwords for different sites.
+- Make a backup after important changes and keep it separately.
+- Lock your phone and protect your Telegram account (cloud password).
+
+## 14. FAQ
+
+- Forgot the PIN: sign in with the Recovery Key. Without it the data cannot be recovered.
+- Empty on another device: check that it is the same Telegram account. Tap the version number on the PIN screen and look at the diagnostics. Do not create a new vault until you are sure.
+- Biometrics unavailable: allow Telegram to use Face ID, or add a fingerprint in the phone settings.
+- The backup file does not save: Telegram does not allow it on phones, use the text backup.` }
 };
 const docRead = { terms: false, privacy: false };
 let _docReturn = 'consentScreen', _docKind = null, _docTrack = false, _consentDone = null, _consentMem = null;
@@ -11287,8 +11614,8 @@ async function onConsentAgree(){
 function docLang(){ return currentLang === 'ru' ? 'ru' : 'en'; }
 function openDoc(kind, from, track){
   _docKind = kind; _docReturn = from; _docTrack = !!track;
-  $('docTitle').textContent = t({ terms: 'doc.terms', privacy: 'doc.privacy', changelog: 'doc.changelog' }[kind]);
-  $('docBody').innerHTML = renderDoc(DOCS[kind][docLang()]);
+  $('docTitle').textContent = t({ terms: 'doc.terms', privacy: 'doc.privacy', changelog: 'doc.changelog', guide: 'doc.guide' }[kind]);
+  $('docBody').innerHTML = kind === 'guide' ? renderGuide(DOCS.guide[docLang()]) : renderDoc(DOCS[kind][docLang()]);
   $('docNote').textContent = (currentLang !== 'ru' && currentLang !== 'en') ? t('doc.langNote') : '';
   $('docHint').textContent = (_docTrack && !docRead[kind]) ? t('doc.scrollHint') : (_docTrack ? t('doc.readDone') : '');
   $('docProgress').style.width = '0%';
@@ -11482,6 +11809,207 @@ $('genLen').oninput = () => { $('genLenVal').textContent = $('genLen').value; };
 $('genLen').onchange = saveGenUi;
 ['genLower', 'genUpper', 'genDigits', 'genSymbols', 'genNoAmb'].forEach(id => { $(id).onchange = saveGenUi; });
 $('genRefreshRow').onclick = renderGenPreview;
+// ============ Кнопки Telegram: «Назад» и «Настройки» ============
+const OVERLAY_IDS = ['dialogMenu','pickSheetMenu','langSheetMenu','shareSheetMenu','sortSheetMenu','cardActionsMenu','folderActionsMenu','folderIconSheet','addMenu','mainMenu','warnModal'];
+function openOverlayId(){ return OVERLAY_IDS.find(id => { const el = $(id); const d = el && el.style && el.style.display; return !!d && d !== 'none'; }); }
+function backIdFor(screen){
+  const map = { docScreen:'docBack', patternScreen:'patternBack', foldersScreen:'foldersBack', folderEditorScreen:'folderEditorBack', tplScreen:'tplBack', viewScreen:'viewBack', editScreen:'editBack', iconScreen:'iconBack', importScreen:'importBack', trashScreen:'trashBack', healthScreen:'healthBack', settingsScreen:'settingsBack', restoreScreen:'restoreBack', recoveryInputScreen:'recoveryInputBack', recoveryManageScreen:'recoveryManageBack', changePinScreen:'changePinBack' };
+  if(screen === 'patternScreen' && patternMode === 'verify') return null;
+  return map[screen] || null;
+}
+function syncTelegramButtons(){
+  try {
+    const bb = tg.BackButton;
+    if(bb){
+      const inner = currentScreenId === 'vaultScreen' ? (isFavView || !!currentFolderId) : !!backIdFor(currentScreenId);
+      if(inner || openOverlayId()) bb.show(); else bb.hide();
+    }
+  } catch(e){}
+  try {
+    const sb = tg.SettingsButton;
+    if(sb){
+      const ok = !!cryptoKey && ['vaultScreen','viewScreen','trashScreen','healthScreen','foldersScreen'].indexOf(currentScreenId) !== -1;
+      if(ok) sb.show(); else sb.hide();
+    }
+  } catch(e){}
+}
+function onTelegramBack(){
+  const ov = openOverlayId();
+  if(ov){
+    if(ov === 'dialogMenu'){ try { _dlgClose(); } catch(e){} } else if(ov === 'pickSheetMenu'){ closePick(); } else { $(ov).style.display = 'none'; }
+    syncTelegramButtons(); return;
+  }
+  if(currentScreenId === 'vaultScreen'){ $('navBackBtn').onclick(); return; }
+  const id = backIdFor(currentScreenId); if(!id) return;
+  const el = $(id); if(el.onclick) el.onclick(); else if(el.click) el.click();
+}
+function onTelegramSettings(){ if(!cryptoKey) return; closeAllOverlays(); openSettings(); }
+try {
+  if(tg.BackButton && tg.BackButton.onClick) tg.BackButton.onClick(onTelegramBack);
+  if(tg.SettingsButton && tg.SettingsButton.onClick) tg.SettingsButton.onClick(onTelegramSettings);
+  if(typeof MutationObserver !== 'undefined') OVERLAY_IDS.forEach(id => { const el = $(id); if(el) new MutationObserver(syncTelegramButtons).observe(el, { attributes: true, attributeFilter: ['style'] }); });
+} catch(e){}
+
+// ============ Свайпы по карточкам (выключены по умолчанию) ============
+const ICON_TRASH_SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+let _openSwipe = null;
+function closeSwipe(){ if(_openSwipe){ _openSwipe.style.transform = ''; _openSwipe = null; } }
+function swipeEnabled(){ return !!(vault.settings && vault.settings.swipeActions) && !manualModeActive; }
+function wrapSwipe(row, card){
+  const wrap = document.createElement('div'); wrap.className = 'swipe-wrap';
+  const acts = document.createElement('div'); acts.className = 'swipe-acts';
+  const fav = document.createElement('button'); fav.type = 'button'; fav.className = 'sw-fav';
+  fav.innerHTML = '<b>★</b><small>' + esc(t(card.favorite ? 'swipe.unfav' : 'swipe.fav')) + '</small>';
+  fav.onclick = (e) => { if(e) e.stopPropagation(); closeSwipe(); toggleFavoriteById(card.id); };
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'sw-del';
+  del.innerHTML = ICON_TRASH_SW + '<small>' + esc(t('swipe.trash')) + '</small>';
+  del.onclick = (e) => { if(e) e.stopPropagation(); closeSwipe(); deleteCardById(card.id); };
+  acts.appendChild(fav); acts.appendChild(del);
+  row.classList.remove('item-in'); row.style.animationDelay = '';
+  wrap.appendChild(acts); wrap.appendChild(row);
+  bindSwipe(row);
+  return wrap;
+}
+function bindSwipe(row){
+  const W = 150; let x0 = 0, y0 = 0, dx = 0, mode = null, moved = false;
+  row.addEventListener('touchstart', e => { const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; mode = null; moved = false; dx = _openSwipe === row ? -W : 0; row.style.transition = 'none'; if(_openSwipe && _openSwipe !== row) closeSwipe(); }, { passive: true });
+  row.addEventListener('touchmove', e => {
+    const p = e.touches[0], mx = p.clientX - x0, my = p.clientY - y0;
+    if(!mode){ if(Math.abs(mx) < 9 && Math.abs(my) < 9) return; mode = Math.abs(mx) > Math.abs(my) * 1.4 ? 'h' : 'v'; }
+    if(mode !== 'h') return;
+    e.preventDefault(); moved = true;
+    dx = Math.max(-W - 20, Math.min(0, (_openSwipe === row ? -W : 0) + mx)); row.style.transform = 'translateX(' + dx + 'px)';
+  }, { passive: false });
+  row.addEventListener('touchend', () => {
+    row.style.transition = '';
+    if(mode !== 'h') return;
+    if(dx < -W / 2){ row.style.transform = 'translateX(-' + W + 'px)'; _openSwipe = row; }
+    else { row.style.transform = ''; if(_openSwipe === row) _openSwipe = null; }
+  });
+  row.addEventListener('click', e => { if(moved){ moved = false; e.stopImmediatePropagation(); e.preventDefault(); return; } if(_openSwipe){ e.stopImmediatePropagation(); closeSwipe(); } }, true);
+}
+
+// ============ Сворачивание приложения: заставка и блокировка ============
+let _hiddenAt = 0, _externalUntil = 0;   // _externalUntil: открыт выбор файла / «Поделиться» — это не «сворачивание»
+function hideLockSec(){ const v = vault.settings && vault.settings.hideLockSec; return (v === undefined || v === null) ? 60 : v; }
+function onAppHidden(){
+  if(!cryptoKey || _hiddenAt) return;
+  _hiddenAt = Date.now();
+  if(Date.now() < _externalUntil) return;
+  $('privacyShield').style.display = 'flex';
+  if(hideLockSec() === 0) lockNow();
+}
+function onAppVisible(){
+  $('privacyShield').style.display = 'none';
+  if(!_hiddenAt) return;
+  const away = Date.now() - _hiddenAt; _hiddenAt = 0;
+  if(Date.now() < _externalUntil){ _externalUntil = 0; return; }
+  const sec = hideLockSec();
+  if(cryptoKey && sec >= 0 && away >= sec * 1000) lockNow();
+}
+try {
+  document.addEventListener('visibilitychange', () => { if(document.hidden) onAppHidden(); else onAppVisible(); });
+  document.addEventListener('click', e => { if(e.target && e.target.type === 'file') _externalUntil = Date.now() + 120000; }, true);
+  if(tg.onEvent){ tg.onEvent('deactivated', onAppHidden); tg.onEvent('activated', onAppVisible); }
+} catch(e){}
+const HIDE_OPTS = [[0, 'lock.now'], [30, 'lock.s30'], [60, 'lock.s60'], [300, 'lock.s300'], [-1, 'lock.never']];
+function updateHideLockSub(){ const o = HIDE_OPTS.find(x => x[0] === hideLockSec()) || HIDE_OPTS[2]; $('hideLockSub').textContent = t(o[1]); }
+function setHideLockSec(v){ vault.settings.hideLockSec = v; updateHideLockSub(); saveConf(); }
+function openHideLockSheet(){
+  $('pickTitle').textContent = t('settings.hideLock');
+  const list = $('pickList'); list.innerHTML = '';
+  HIDE_OPTS.forEach(([v, key]) => {
+    const d = document.createElement('div'); d.className = 'lang-item' + (v === hideLockSec() ? ' sel' : '');
+    d.innerHTML = '<span class="lang-names"><b>' + esc(t(key)) + '</b></span><span class="lang-check">' + ICON_CHECK_SVG + '</span>';
+    d.onclick = () => { setHideLockSec(v); closePick(); };
+    list.appendChild(d);
+  });
+  $('pickSheetMenu').style.display = 'flex';
+}
+
+// ============ Повторяющийся пароль и инструкция ============
+function duplicatePasswordCards(fields, existing){
+  const before = new Set(((existing && existing.fields) || []).map(f => f.value));
+  const fresh = fields.filter(f => LOGIN_PW_RE.test(f.name || '') && f.value && !before.has(f.value)).map(f => f.value);
+  if(!fresh.length) return [];
+  return vault.cards.filter(c => !(existing && c.id === existing.id) && (c.fields || []).some(f => LOGIN_PW_RE.test(f.name || '') && fresh.indexOf(f.value) !== -1)).map(c => c.title).slice(0, 3);
+}
+function renderGuide(text){
+  const parts = text.split(/\n(?=## )/), intro = parts.shift();
+  return renderDoc(intro) + parts.map(p => { const nl = p.indexOf('\n'); return '<details class="guide-sec"><summary>' + esc(p.slice(3, nl).trim()) + '</summary><div class="guide-body">' + renderDoc(p.slice(nl + 1)) + '</div></details>'; }).join('');
+}
+$('openGuideRow').onclick = () => openDoc('guide', 'settingsScreen', false);
+$('helpPill').onclick = () => openDoc('guide', 'lockScreen', false);
+$('hideLockRow').onclick = openHideLockSheet;
+$('swipeToggle').onchange = () => { vault.settings.swipeActions = $('swipeToggle').checked; closeSwipe(); saveConf(); renderMainList(); show('settingsScreen'); };
+// ============ Защищённые карточки и история паролей ============
+const authUntil = {};        // id карточки → до какого момента не переспрашивать PIN
+const HIST_MAX = 5;
+function needsAuth(id){ const c = id && vault.cards.find(x => x.id === id); return !!(c && c.protected) && !(authUntil[id] > Date.now()); }
+async function authorizeCard(id){
+  let meta = currentMeta;
+  if(!meta){ try { meta = JSON.parse(await storeGet(META_KEY)); } catch(e){ return false; } }
+  if(meta.hasBiometric){
+    try { const r = await tryUnlockWithBiometric(meta); if(r && r.pinKey){ authUntil[id] = Date.now() + 60000; return true; } } catch(e){}
+  }
+  const inp = $('dialogInput'); let pin = null;
+  inp.type = 'password'; inp.setAttribute('inputmode', 'numeric');
+  try { pin = await uiPrompt(t('protect.prompt'), '', { okText: t('protect.open') }); }
+  finally { inp.type = 'text'; inp.removeAttribute('inputmode'); inp.value = ''; }
+  if(pin === null || pin === undefined) return false;
+  try {
+    const k = await deriveKey(String(pin), unb64(meta.salt));
+    await decryptJSON(k, meta.verify);
+    authUntil[id] = Date.now() + 60000; clearPinLockout(); return true;
+  } catch(e){
+    await recordFailedPinAttempt(); toast(t('protect.wrong'));
+    if(lockoutUntilMs > Date.now()) lockNow();       // тот же счётчик, что и на экране PIN
+    return false;
+  }
+}
+function buildHistory(existing, fields){
+  const hist = ((existing && existing.hist) || []).slice();
+  if(existing) (existing.fields || []).forEach(of => {
+    if(!of.value || !isPasswordField(of.name)) return;
+    const nf = fields.find(f => f.id === of.id) || fields.find(f => f.name === of.name);
+    if(!nf || nf.value !== of.value) hist.unshift({ n: of.name, v: of.value, t: Date.now() });
+  });
+  return hist.slice(0, HIST_MAX);
+}
+// Карточка должна помещаться в лимит Telegram: при нехватке места отбрасываем самые старые записи истории.
+function fitCardSize(card){
+  while(card.hist && card.hist.length && new TextEncoder().encode(JSON.stringify(card)).length > 2900) card.hist.pop();
+  if(card.hist && !card.hist.length) delete card.hist;
+}
+function renderHistoryBox(id){
+  const box = $('histBox'), c = vault.cards.find(x => x.id === id), n = (c && c.hist) ? c.hist.length : 0;
+  box.innerHTML = '';
+  if(!n) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sec'; b.textContent = t('hist.button', { n: n });
+  b.onclick = () => openHistory(id, false);
+  box.appendChild(b);
+}
+function openHistory(id, reveal){
+  const c = vault.cards.find(x => x.id === id); if(!c || !c.hist) return;
+  $('pickTitle').textContent = t('hist.title');
+  const list = $('pickList'); list.innerHTML = '';
+  const add = (title, sub, fn) => {
+    const d = document.createElement('div'); d.className = 'lang-item';
+    d.innerHTML = '<span class="lang-names"><b style="word-break:break-all">' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
+    d.onclick = fn; list.appendChild(d);
+  };
+  c.hist.forEach(h => add(reveal ? h.v : '••••••••', h.n + ' · ' + new Date(h.t).toLocaleDateString(LOCALES[currentLang] || 'en-US'), () => copyToClipboard(h.v)));
+  add(t(reveal ? 'hist.hide' : 'hist.show'), '', () => openHistory(id, !reveal));
+  add(t('hist.clear'), '', async () => {
+    closePick();
+    if(!(await uiConfirm(t('hist.clearConfirm'), { okText: t('hist.clear'), danger: true }))) return;
+    const old = c.hist; delete c.hist;
+    if(!(await saveCardStorage(c))) c.hist = old;
+    renderHistoryBox(id);
+  });
+  $('pickNote').textContent = t('hist.hint');
+  $('pickSheetMenu').style.display = 'flex';
+}
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
@@ -11554,5 +12082,6 @@ document.addEventListener('pointerdown', function(e){
 
 init();
 </script>
+<div id="privacyShield" style="display:none"><div class="ps-mark">Safe<span>+</span></div></div>
 </body>
 </html>
