@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.5.0 · build 2026-12-21 -->
+<!-- Safe+ v1.7.0 · build 2026-12-24 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.5.0">
+<meta name="app-version" content="1.7.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -812,6 +812,47 @@
   .guide-sec summary::after{content:'›';float:right;color:var(--hint);transition:transform .2s}
   .guide-sec[open] summary::after{transform:rotate(90deg)}
   .guide-body{padding:0 16px 12px}
+
+  /* ================= 1.6.0: разделы настроек ================= */
+  .set-cat{margin:0 0 10px;border-radius:20px;background:var(--ios-bg-elevated);box-shadow:var(--ios-shadow-s);overflow:hidden}
+  .set-cat summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+  .set-cat summary::-webkit-details-marker{display:none}
+  .set-head{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .set-head b{font-size:16px;font-weight:800} .set-head small{font-size:12.5px;color:var(--hint);line-height:1.3}
+  .set-chev{font-size:22px;color:var(--hint);transition:transform .2s} .set-cat[open] .set-chev{transform:rotate(90deg)}
+  .set-body{padding:0 12px 14px;border-top:.5px solid var(--ios-separator)}
+  .set-body > label:not(.switch){display:block;margin-top:16px !important}
+  .set-body .switch-group{background:var(--ios-fill-tertiary);box-shadow:none}
+  .set-body .switch-group .list-item{background:transparent}
+
+  /* ================= тема «Серебро» ================= */
+  :root[data-theme="silver"]{
+    --ios-blue:#5F6B7A; --ios-fill:rgba(95,107,122,0.08); --ios-fill-secondary:rgba(95,107,122,0.17); --ios-fill-tertiary:rgba(95,107,122,0.06);
+    --accent-grad-1:#B9C0CA; --accent-grad-2:#8E97A4; --accent-shadow:rgba(95,107,122,0.30); --lock-bg-1:#E6E9EE; --lock-bg-2:#F8F9FB; --lock-bg-3:#D9DEE5;
+  }
+  :root[data-color-scheme="dark"][data-theme="silver"]{
+    --ios-blue:#8F9BAB; --ios-fill:rgba(180,192,208,0.12); --ios-fill-secondary:rgba(180,192,208,0.22); --ios-fill-tertiary:rgba(180,192,208,0.08);
+    --accent-grad-1:#B9C0CA; --accent-grad-2:#8E97A4; --accent-shadow:rgba(180,192,208,0.25); --lock-bg-1:#000; --lock-bg-2:#000; --lock-bg-3:#000;
+  }
+  :root[data-theme="silver"] button,
+  :root[data-theme="silver"] .dot.filled,
+  :root[data-theme="silver"] #pinSubmitBtn,
+  :root[data-theme="silver"] .wizard-opt .opt-action,
+  :root[data-theme="silver"] .lang-ico,
+  :root[data-theme="silver"] .lang-item.sel .lang-code,
+  :root[data-theme="silver"] .promo-ico,
+  :root[data-theme="silver"] .agree-row input:checked + .agree-box,
+  :root[data-theme="silver"] .doc-progress i{background-image:linear-gradient(135deg,#FCFDFE 0%,#C3C9D2 18%,#F4F6F8 36%,#98A0AC 54%,#DEE2E8 72%,#AFB6C0 88%,#EEF1F5 100%);color:#1D2127;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+
+  /* ================= 1.7.0: типы полей ================= */
+  .field-row{flex-wrap:wrap;row-gap:6px}
+  .field-row .field-drag-handle{order:0} .field-row input.fName{order:1;flex:1;min-width:0} .field-row .typeBtn{order:2} .field-row .delBtn{order:3}
+  .field-row .row-break{order:4;flex-basis:100%;height:0}
+  .field-row .val-wrap{order:5;flex:1 1 55%;margin-left:28px} .field-row .fetchIconBtn{order:6} .field-row .genBtn{order:7}
+  .field-row .typeBtn{font-size:13px;font-weight:800;padding:0}
+  .field-row textarea.fValue{width:100%;margin:0;padding:10px 12px;font:inherit;font-size:15px;line-height:1.4;border:0;border-radius:var(--ios-radius-s,12px);background:var(--ios-fill-tertiary);color:var(--ios-label);resize:vertical;box-sizing:border-box}
+  .val-wrap.is-area .eyeBtn{display:none !important}
+  .view-field-value .ml{white-space:pre-wrap;word-break:break-word}
 </style>
 </head><body>
 
@@ -1090,52 +1131,12 @@
 <div id="settingsScreen" class="screen">
   <h1><span class="back" id="settingsBack">‹</span> <span data-i18n="menu.settings">Настройки</span></h1>
   <div class="switch-group" style="margin-bottom:8px"><div class="list-item" id="openGuideRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.guide">Инструкция</div></div><div class="list-chevron">›</div></div></div>
-
-  <label data-i18n="settings.autoLock">Автоблокировка (сек)</label>
-  <input id="autoLockInput" type="number" min="15" value="60">
-  <div class="chk">
-    <input type="checkbox" id="clipClearChk">
-    <label for="clipClearChk" data-i18n="settings.clipClear" style="margin:0;font-size:15px;color:var(--text);text-transform:none;letter-spacing:-0.3px;font-weight:600">Очищать буфер через 30 сек</label>
-  </div>
-  <button id="saveSettingsBtn" class="sec" data-i18n="action.save" style="margin-top:16px">Сохранить</button>
-
-  <label style="margin-top:32px" data-i18n="settings.appearance">Оформление</label>
-  <div class="theme-row" id="themeRow"></div>
-
-  <label data-i18n="settings.language">Язык</label>
-  <div class="switch-group">
-    <div class="list-item lang-row" id="langRow" role="button" tabindex="0">
-      <span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.8 5.5 3.8 9s-1.4 6.5-3.8 9c-2.4-2.5-3.8-5.5-3.8-9s1.4-6.5 3.8-9z"/></svg></span>
-      <div class="list-body"><div class="list-title" id="langRowTitle"></div><div class="list-sub" id="langRowSub"></div></div>
-      <div class="list-chevron">›</div>
-    </div>
-  </div>
-
-  <label style="margin-top:32px" data-i18n="settings.mainScreen">Главный экран</label>
-  <div class="switch-group">
-    <div class="switch-row">
-      <div>
-        <div class="sr-label" data-i18n="recent.title">Недавние</div>
-        <div class="sr-sub" data-i18n="settings.recentSub">Лента последних открытых карточек сверху</div>
-      </div>
-      <label class="switch"><input type="checkbox" id="recentToggle"><span class="slider"></span></label>
-    </div>
-  </div>
-
-  <label style="margin-top:32px" data-i18n="settings.linksLabel">Открытие ссылок</label>
-  <div class="switch-group">
-    <div class="switch-row">
-      <div>
-        <div class="sr-label">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
-          <span data-i18n="settings.linksToggle">Открывать сайты внутри мини-аппа</span>
-        </div>
-        <div class="sr-sub" data-i18n="settings.linksSub">Выкл. — открывает в браузере телефона (независимо от настроек Telegram). Вкл. — встроенный просмотрщик. На email и телефон не влияет</div>
-      </div>
-      <label class="switch"><input type="checkbox" id="openLinksInMiniToggle"><span class="slider"></span></label>
-    </div>
-  </div>
-
+  <details class="set-cat" id="cat-lock">
+  <summary><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="set-head"><b data-i18n="cat.lock">Блокировка и вход</b><small data-i18n="cat.lock.sub">Автоблокировка, PIN, отпечаток, Recovery Key</small></span><span class="set-chev">›</span></summary>
+  <div class="set-body">
+  <label data-i18n="settings.lockTitle">Блокировка</label>
+  <div class="switch-group"><div class="list-item" id="hideLockRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="list-body"><div class="list-title" data-i18n="settings.lockRow">Блокировать, если не пользуетесь</div><div class="list-sub" id="hideLockSub"></div></div><div class="list-chevron">›</div></div></div>
+  <p class="status" data-i18n="settings.lockNote" style="margin-top:6px"></p>
   <label style="margin-top:32px" data-i18n="settings.loginMethods">Способы входа</label>
   <div class="switch-group">
     <div class="switch-row">
@@ -1172,36 +1173,16 @@
   <p class="status" data-i18n="bio.noteLimits" style="margin-bottom:6px"></p>
   <p class="status" id="bioDiag" style="font-size:12px;opacity:.75;margin-bottom:8px"></p>
   <p class="status" data-i18n="settings.pinWarning" style="margin-bottom:16px">⚠️ PIN-код забывать нельзя — он базовый способ доступа.</p>
-
+  <label style="margin-top:32px" data-i18n="settings.pinSecurityLabel">Безопасность PIN</label>
+  <button id="changePinBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg></span><span data-i18n="settings.changePinBtn">Сменить PIN-код</span></button>
   <label style="margin-top:16px" data-i18n="settings.recoveryLabel">Восстановление доступа</label>
   <button id="recoveryManageBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="14.5" r="4"/><path d="M10.5 11.5 20 2M17 5l2 2M14 8l2 2"/></svg></span>Recovery Key</button>
   <p class="status" id="recoveryStatus">—</p>
-
-  <label style="margin-top:32px" data-i18n="settings.backupLabel">Резервное копирование</label>
-  <p class="status" id="backupStatus" style="margin-bottom:10px"></p>
-  <div class="switch-group" style="margin-bottom:12px"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.backupRemind">Напоминать о резервной копии</span></div><div class="sr-sub" data-i18n="settings.backupRemindSub">Раз в 30 дней (первый раз — через 7 дней)</div></div><label class="switch"><input type="checkbox" id="backupRemindToggle"><span class="slider"></span></label></div></div>
-  <button id="backupFileBtn"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="settings.backupFileBtn">Сохранить копию файлом</span></button>
-  <button id="backupBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="backup.textBtn">Скопировать копию текстом</span></button>
-  <button id="restoreBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span data-i18n="settings.restoreBtn">Восстановить из копии</span></button>
-  <p class="status" id="storageStatus">Хранилище: проверка...</p>
-  <p class="status" id="perfStatus" style="opacity:.75;font-size:12px"></p>
-
-  <label style="margin-top:32px" data-i18n="settings.pinSecurityLabel">Безопасность PIN</label>
-  <button id="changePinBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg></span><span data-i18n="settings.changePinBtn">Сменить PIN-код</span></button>
-
-  <label style="margin-top:32px" data-i18n="settings.importLabel">Импорт данных</label>
-  <button id="openImportBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span data-i18n="settings.importBtn">Импорт из XML (SafeBox Pro)</span></button>
-
-  <label style="margin-top:32px" data-i18n="settings.trashLabel">Корзина</label>
-  <button id="openTrashBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span data-i18n="settings.trashLabel">Корзина</span> <span id="trashCountBadge" style="color:var(--hint);font-weight:600"></span></button>
-  <p class="status" id="trashHint" data-i18n="settings.trashHintEmpty">Удалённые карточки и папки можно восстановить.</p>
-
-  <label style="margin-top:32px" data-i18n="settings.lists">Списки</label>
-  <div class="switch-group"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.swipe">Свайпы по карточкам</span></div><div class="sr-sub" data-i18n="settings.swipeSub">Влево: в избранное и в корзину</div></div><label class="switch"><input type="checkbox" id="swipeToggle"><span class="slider"></span></label></div></div>
-  <label style="margin-top:24px" data-i18n="settings.minimize">Сворачивание</label>
-  <div class="switch-group"><div class="list-item" id="hideLockRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="list-body"><div class="list-title" data-i18n="settings.hideLock">Блокировать после сворачивания</div><div class="list-sub" id="hideLockSub"></div></div><div class="list-chevron">›</div></div></div>
-  <p class="status" data-i18n="settings.hideNote" style="margin-top:6px"></p>
-
+  </div>
+  </details>
+  <details class="set-cat" id="cat-pass">
+  <summary><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3"/></svg></span><span class="set-head"><b data-i18n="cat.pass">Пароли</b><small data-i18n="cat.pass.sub">Проверка, генератор, буфер обмена</small></span><span class="set-chev">›</span></summary>
+  <div class="set-body">
   <label style="margin-top:24px" data-i18n="settings.passwords">Пароли</label>
   <div class="switch-group">
     <div class="list-item" id="openHealthRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><div class="list-body"><div class="list-title" data-i18n="health.title">Проверка паролей</div><div class="list-sub" id="healthRowSub"></div></div><div class="list-chevron">›</div></div>
@@ -1216,7 +1197,75 @@
     <div class="switch-row"><div><div class="sr-label"><span data-i18n="gen.noAmb">Без похожих символов (0 O 1 l I)</span></div></div><label class="switch"><input type="checkbox" id="genNoAmb"><span class="slider"></span></label></div>
     <div class="list-item" id="genRefreshRow" role="button" tabindex="0"><div class="list-body"><div class="list-sub" data-i18n="gen.preview">Пример</div><div class="list-title" id="genPreview" style="font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all"></div></div><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span></div>
   </div>
-
+  <div class="switch-group" style="margin-top:12px"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.clipClear">Очищать буфер через 30 сек</span></div></div><label class="switch"><input type="checkbox" id="clipClearChk"><span class="slider"></span></label></div></div>
+  </div>
+  </details>
+  <details class="set-cat" id="cat-look">
+  <summary><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></span><span class="set-head"><b data-i18n="cat.look">Внешний вид</b><small data-i18n="cat.look.sub">Тема и язык</small></span><span class="set-chev">›</span></summary>
+  <div class="set-body">
+  <label style="margin-top:32px" data-i18n="settings.appearance">Оформление</label>
+  <div class="theme-row" id="themeRow"></div>
+  <label data-i18n="settings.language">Язык</label>
+  <div class="switch-group">
+    <div class="list-item lang-row" id="langRow" role="button" tabindex="0">
+      <span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.8 5.5 3.8 9s-1.4 6.5-3.8 9c-2.4-2.5-3.8-5.5-3.8-9s1.4-6.5 3.8-9z"/></svg></span>
+      <div class="list-body"><div class="list-title" id="langRowTitle"></div><div class="list-sub" id="langRowSub"></div></div>
+      <div class="list-chevron">›</div>
+    </div>
+  </div>
+  </div>
+  </details>
+  <details class="set-cat" id="cat-lists">
+  <summary><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="set-head"><b data-i18n="cat.lists">Списки и ссылки</b><small data-i18n="cat.lists.sub">Недавние, свайпы, открытие ссылок</small></span><span class="set-chev">›</span></summary>
+  <div class="set-body">
+  <label style="margin-top:32px" data-i18n="settings.mainScreen">Главный экран</label>
+  <div class="switch-group">
+    <div class="switch-row">
+      <div>
+        <div class="sr-label" data-i18n="recent.title">Недавние</div>
+        <div class="sr-sub" data-i18n="settings.recentSub">Лента последних открытых карточек сверху</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="recentToggle"><span class="slider"></span></label>
+    </div>
+  </div>
+  <label style="margin-top:32px" data-i18n="settings.lists">Списки</label>
+  <div class="switch-group"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.swipe">Свайпы по карточкам</span></div><div class="sr-sub" data-i18n="settings.swipeSub">Влево: в избранное и в корзину</div></div><label class="switch"><input type="checkbox" id="swipeToggle"><span class="slider"></span></label></div></div>
+  <label style="margin-top:32px" data-i18n="settings.linksLabel">Открытие ссылок</label>
+  <div class="switch-group">
+    <div class="switch-row">
+      <div>
+        <div class="sr-label">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+          <span data-i18n="settings.linksToggle">Открывать сайты внутри мини-аппа</span>
+        </div>
+        <div class="sr-sub" data-i18n="settings.linksSub">Выкл. — открывает в браузере телефона (независимо от настроек Telegram). Вкл. — встроенный просмотрщик. На email и телефон не влияет</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="openLinksInMiniToggle"><span class="slider"></span></label>
+    </div>
+  </div>
+  </div>
+  </details>
+  <details class="set-cat" id="cat-data">
+  <summary><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/></svg></span><span class="set-head"><b data-i18n="cat.data">Копии и данные</b><small data-i18n="cat.data.sub">Резервная копия, импорт, корзина</small></span><span class="set-chev">›</span></summary>
+  <div class="set-body">
+  <label style="margin-top:32px" data-i18n="settings.backupLabel">Резервное копирование</label>
+  <p class="status" id="backupStatus" style="margin-bottom:10px"></p>
+  <div class="switch-group" style="margin-bottom:12px"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.backupRemind">Напоминать о резервной копии</span></div><div class="sr-sub" data-i18n="settings.backupRemindSub">Раз в 30 дней (первый раз — через 7 дней)</div></div><label class="switch"><input type="checkbox" id="backupRemindToggle"><span class="slider"></span></label></div></div>
+  <button id="backupFileBtn"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="settings.backupFileBtn">Сохранить копию файлом</span></button>
+  <button id="backupBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="backup.textBtn">Скопировать копию текстом</span></button>
+  <button id="restoreBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span data-i18n="settings.restoreBtn">Восстановить из копии</span></button>
+  <p class="status" id="storageStatus">Хранилище: проверка...</p>
+  <p class="status" id="perfStatus" style="opacity:.75;font-size:12px"></p>
+  <label style="margin-top:32px" data-i18n="settings.importLabel">Импорт данных</label>
+  <button id="openImportBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span data-i18n="settings.importBtn">Импорт из XML (SafeBox Pro)</span></button>
+  <label style="margin-top:32px" data-i18n="settings.trashLabel">Корзина</label>
+  <button id="openTrashBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span data-i18n="settings.trashLabel">Корзина</span> <span id="trashCountBadge" style="color:var(--hint);font-weight:600"></span></button>
+  <p class="status" id="trashHint" data-i18n="settings.trashHintEmpty">Удалённые карточки и папки можно восстановить.</p>
+  </div>
+  </details>
+  <details class="set-cat" id="cat-about">
+  <summary><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="set-head"><b data-i18n="cat.about">О приложении</b><small data-i18n="cat.about.sub">Правила, политика, история изменений</small></span><span class="set-chev">›</span></summary>
+  <div class="set-body">
   <label style="margin-top:32px" data-i18n="settings.legal">Правила и политика</label>
   <div class="switch-group">
     <div class="list-item" id="openTermsRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.terms">Условия использования</div></div><div class="list-chevron">›</div></div>
@@ -1224,7 +1273,8 @@
     <div class="list-item" id="openChangelogRow" role="button" tabindex="0"><span class="lang-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="list-body"><div class="list-title" data-i18n="doc.changelog">История изменений</div></div><div class="list-chevron">›</div></div>
   </div>
   <p class="status" id="consentStatus"></p>
-
+  </div>
+  </details>
   <label style="margin-top:32px" data-i18n="settings.dangerZone">Опасная зона</label>
   <button id="lockNowBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span data-i18n="menu.lock">Заблокировать</span></button>
   <button id="resetBtn" class="danger"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="settings.resetAllBtn">Сбросить всё</span></button>
@@ -1429,7 +1479,7 @@
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.5.0'; const APP_BUILD = '2026-12-21';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.7.0'; const APP_BUILD = '2026-12-24';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -1574,6 +1624,32 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'ft.title': 'Тип поля',
+    'ft.auto': 'Авто (по названию)',
+    'ft.text': 'Обычное',
+    'ft.hidden': 'Скрытое',
+    'ft.multi': 'Многострочное',
+    'ft.date': 'Дата',
+    'ft.dateFormat': 'В поле «{v}» — это не дата из календаря. Очистите значение, чтобы выбрать дату.',
+    'theme.silver': 'Серебро',
+    'cat.lock': 'Блокировка и вход',
+    'cat.lock.sub': 'Автоблокировка, PIN, отпечаток, Recovery Key',
+    'cat.pass': 'Пароли',
+    'cat.pass.sub': 'Проверка, генератор, буфер обмена',
+    'cat.look': 'Внешний вид',
+    'cat.look.sub': 'Тема и язык',
+    'cat.lists': 'Списки и ссылки',
+    'cat.lists.sub': 'Недавние, свайпы, открытие ссылок',
+    'cat.data': 'Копии и данные',
+    'cat.data.sub': 'Резервная копия, импорт, корзина',
+    'cat.about': 'О приложении',
+    'cat.about.sub': 'Правила, политика, история изменений',
+    'settings.lockTitle': 'Блокировка',
+    'settings.lockRow': 'Блокировать, если не пользуетесь',
+    'settings.lockNote': 'Срабатывает, если вы не касаетесь приложения или свернули его на выбранное время. «Сразу при сворачивании» блокирует, как только вы уходите из приложения (а на открытом экране — через 1 минуту без действий).',
+    'lock.onHide': 'Сразу при сворачивании',
+    'lock.i900': 'Через 15 минут',
+    'lock.off': 'Не блокировать',
     'protect.label': 'Защищённая карточка',
     'protect.sub': 'Открывать только после PIN или биометрии',
     'protect.prompt': 'Карточка защищена. Введите PIN-код.',
@@ -2156,6 +2232,32 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'ft.title': 'Field type',
+    'ft.auto': 'Automatic (by name)',
+    'ft.text': 'Plain',
+    'ft.hidden': 'Hidden',
+    'ft.multi': 'Multiline',
+    'ft.date': 'Date',
+    'ft.dateFormat': '“{v}” is not a calendar date. Clear the value to pick a date.',
+    'theme.silver': 'Silver',
+    'cat.lock': 'Lock and sign-in',
+    'cat.lock.sub': 'Auto-lock, PIN, fingerprint, Recovery Key',
+    'cat.pass': 'Passwords',
+    'cat.pass.sub': 'Check, generator, clipboard',
+    'cat.look': 'Appearance',
+    'cat.look.sub': 'Theme and language',
+    'cat.lists': 'Lists and links',
+    'cat.lists.sub': 'Recent, swipes, opening links',
+    'cat.data': 'Backups and data',
+    'cat.data.sub': 'Backup, import, trash',
+    'cat.about': 'About',
+    'cat.about.sub': 'Terms, privacy, changelog',
+    'settings.lockTitle': 'Lock',
+    'settings.lockRow': 'Lock when not in use',
+    'settings.lockNote': 'Applies when you do not touch the app or leave it minimised for the chosen time. “As soon as minimised” locks when you leave the app (and after 1 minute of inactivity while it is open).',
+    'lock.onHide': 'As soon as minimised',
+    'lock.i900': 'After 15 minutes',
+    'lock.off': 'Never',
     'protect.label': 'Protected item',
     'protect.sub': 'Open only after PIN or biometrics',
     'protect.prompt': 'This item is protected. Enter your PIN.',
@@ -6272,7 +6374,8 @@ const THEMES = [
   { id:'purple', name:'theme.purple',        c1:'#6656F5', c2:'#8B6CF7' },
   { id:'blue',   name:'theme.blue',             c1:'#3D7FE0', c2:'#5FA3F2' },
   { id:'green',  name:'theme.green',            c1:'#2FA88C', c2:'#4FC3A5' },
-  { id:'peach',  name:'theme.peach',      c1:'#E07A56', c2:'#EF9C78' }
+  { id:'peach',  name:'theme.peach',      c1:'#E07A56', c2:'#EF9C78' },
+  { id:'silver', name:'theme.silver',     c1:'#F4F6F9', c2:'#9AA3AE' }
 ];
 function applyTheme(id){
   document.documentElement.setAttribute('data-theme', id || 'gray');
@@ -6383,9 +6486,11 @@ function setClosingConfirm(on){
   try { if(on && tg.enableClosingConfirmation) tg.enableClosingConfirmation(); else if(!on && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch(e){}
 }
 let currentScreenId = 'lockScreen';
+let authFor = null;   // защищённая карточка, для которой PIN уже введён — только пока пользователь остаётся в ней
 const show = s => {
   document.querySelectorAll('.screen').forEach(x => x.classList.toggle('active', x.id === s));
   setClosingConfirm(s === 'editScreen' || s === 'folderEditorScreen');
+  if(s !== 'viewScreen' && s !== 'editScreen' && s !== 'iconScreen') authFor = null;   // вышли из карточки — в следующий раз снова спросим
   currentScreenId = s; syncTelegramButtons();
 };
 const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
@@ -6744,7 +6849,7 @@ function normalizeCard(c){
   if(!c.id) c.id = uid('c_');
   if(typeof c.title !== 'string') c.title = String(c.title || '');
   if(!Array.isArray(c.fields)) c.fields = [];
-  c.fields = c.fields.map(f => ({ id: (f && f.id) || uid(), name: (f && f.name) || '', value: (f && f.value) || '' }));
+  c.fields = c.fields.map(f => { const o = { id: (f && f.id) || uid(), name: (f && f.name) || '', value: (f && f.value) || '' }; if(f && ['text','hidden','multi','date'].indexOf(f.type) !== -1) o.type = f.type; return o; });
   if(!c.icon) c.icon = '📄';
   return c;
 }
@@ -9420,6 +9525,7 @@ async function startImportInner(){
 }
 
 function viewCard(id){
+  if(currentScreenId !== 'viewScreen' && currentScreenId !== 'editScreen') authFor = null;   // открытие из списка — всегда с PIN
   const open = () => { viewCardNow(id); renderHistoryBox(id); };
   if(needsAuth(id)) return authorizeCard(id).then(ok => { if(ok) open(); });
   open();
@@ -9441,12 +9547,13 @@ function viewCardNow(id){
   const box = $('viewFields'); box.innerHTML='';
   (c.fields||[]).forEach(f=>{
     if(!f.value) return;
-    const isPass = isPasswordField(f.name);
-    const linkType = isPass ? null : detectFieldLinkType(f.name, f.value);
+    const multi = f.type === 'multi' || /\n/.test(f.value);
+    const isPass = isSecretField(f) || (multi && isPasswordField(f.name));
+    const linkType = (isPass || multi || f.type === 'date' || f.type === 'text' && isPasswordField(f.name)) ? null : detectFieldLinkType(f.name, f.value);
     const isLink = !!linkType;
     const div = document.createElement('div'); div.className = 'view-field';
     let strengthHtml = '';
-    if(isPass){
+    if(isPass && !multi){
       const s = scorePassword(f.value);
       const pct = Math.round(s/6*100);
       const color = s <= 2 ? 'var(--ios-red)' : s <= 4 ? 'var(--ios-orange)' : 'var(--ios-green)';
@@ -9455,7 +9562,7 @@ function viewCardNow(id){
     div.innerHTML = `
       <div class="view-field-label">${esc(f.name)}</div>
       <div class="view-field-value ${isPass?'mono':''}${isLink?' linkable':''}" id="val-${f.id}" ${isLink?'data-link-type="'+linkType+'"':''}>
-        ${isLink ? svgWrap(linkIconFor(linkType),14) : ''}${isPass?'••••••••':esc(f.value)}
+        ${isLink ? svgWrap(linkIconFor(linkType),14) : ''}${isPass?'••••••••':(multi?'<span class="ml">'+esc(f.value)+'</span>':esc(showFieldValue(f)))}
       </div>
       <div class="view-field-actions">
         ${isPass?`<button class="viewBtn" data-action="toggle" data-fid="${f.id}">${svgWrap(ICON_EYE,16)}</button>`:''}
@@ -9476,7 +9583,7 @@ function viewCardNow(id){
         if(!el) return;
         const f = (c.fields||[]).find(x => x.id === btn.dataset.fid);
         if(!f) return;
-        el.textContent = el.textContent.includes('•') ? f.value : '••••••••';
+        el.innerHTML = el.textContent.includes('•') ? '<span class="ml">' + esc(f.value) + '</span>' : '••••••••';
       } else if(act === 'copy'){ copyToClipboard(btn.dataset.val); }
     };
   });
@@ -9531,7 +9638,7 @@ function openEditorNow(id){
     sel.appendChild(o);
   });
   const box = $('fieldsContainer'); box.innerHTML='';
-  if(c && c.fields){ c.fields.forEach(f=>addFieldRow(f.name, f.value, f.id)); }
+  if(c && c.fields){ c.fields.forEach(f=>addFieldRow(f.name, f.value, f.id, f.type)); }
   else if(pendingTemplate){ pendingTemplate.fields.forEach(name=>addFieldRow(t(name),'',uid())); }
   else { addFieldRow(t('f.login'),'',uid()); addFieldRow(t('f.password'),'',uid()); addFieldRow(t('f.note'),'',uid()); }
   $('deleteCardBtn').style.display = id ? 'block' : 'none';
@@ -9544,14 +9651,53 @@ function updateIconPreview(){
     el.innerHTML = cardIconHtml(editingCardIcon, 32);
   } else { el.innerHTML = iconMarkup(editingCardIcon.icon || '📄', 32); }
 }
-function addFieldRow(name='', value='', id=uid()){
+// ---------- типы полей ----------
+const FIELD_TYPES = ['', 'text', 'hidden', 'multi', 'date'];
+const FT_MARK = { '': 'A*', text: 'Aa', hidden: '••', multi: '≡', date: '31' };
+function isSecretField(f){ return f.type === 'hidden' || (!f.type && isPasswordField(f.name)); }
+function fieldKind(type, value){            // каким элементом редактировать: input | area | date
+  if(type === 'multi' || /\n/.test(value)) return 'area';
+  if(type === 'date' && (!value || /^\d{4}-\d{2}-\d{2}$/.test(value))) return 'date';
+  return 'input';
+}
+function fieldValueHtml(type, value){
+  const k = fieldKind(type, value), ph = esc(t('f.value'));
+  if(k === 'area') return '<textarea class="fValue" rows="4" placeholder="' + ph + '">' + esc(value) + '</textarea>';
+  return '<input' + (k === 'date' ? ' type="date"' : '') + ' placeholder="' + ph + '" value="' + esc(value) + '" class="fValue">';
+}
+function showFieldValue(f){
+  if(f.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(f.value)) return new Date(f.value + 'T00:00:00').toLocaleDateString(LOCALES[currentLang] || 'en-US');
+  return f.value;
+}
+function openFieldTypeSheet(wrap, id){
+  $('pickTitle').textContent = t('ft.title');
+  const list = $('pickList'); list.innerHTML = '';
+  const cur = wrap.dataset.type || '';
+  FIELD_TYPES.forEach(tp => {
+    const d = document.createElement('div'); d.className = 'lang-item' + (tp === cur ? ' sel' : '');
+    d.innerHTML = '<span class="lang-code">' + FT_MARK[tp] + '</span><span class="lang-names"><b>' + esc(t('ft.' + (tp || 'auto'))) + '</b></span><span class="lang-check">' + ICON_CHECK_SVG + '</span>';
+    d.onclick = () => { closePick(); changeFieldType(wrap, id, tp); };
+    list.appendChild(d);
+  });
+  $('pickSheetMenu').style.display = 'flex';
+}
+function changeFieldType(wrap, id, type){
+  const name = wrap.querySelector('.fName').value, value = wrap.querySelector('.fValue').value;
+  if(type === 'date' && value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) toast(t('ft.dateFormat', { v: value.slice(0, 20) }));
+  const fresh = addFieldRow(name, value, id, type);          // строка пересоздаётся с нужным элементом ввода
+  $('fieldsContainer').insertBefore(fresh, wrap); wrap.remove();
+}
+function addFieldRow(name='', value='', id=uid(), type=''){
   const box = $('fieldsContainer');
-  const wrap = document.createElement('div'); wrap.className = 'field-wrap'; wrap.dataset.id = id;
+  const wrap = document.createElement('div'); wrap.className = 'field-wrap'; wrap.dataset.id = id; wrap.dataset.type = type || '';
+  const kind = fieldKind(type, value);
   const row = document.createElement('div'); row.className = 'field-row';
   row.innerHTML = `
     <span class="field-drag-handle" title="${esc(t('field.dragTitle'))}">${svgWrap('<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>', 18)}</span>
     <input placeholder="${esc(t('edit.titlePlaceholder'))}" value="${esc(name)}" class="fName">
-    <span class="val-wrap"><input placeholder="${esc(t('f.value'))}" value="${esc(value)}" class="fValue"><button type="button" class="eyeBtn" style="display:none">${svgWrap(ICON_EYE,16)}</button></span>
+    <button type="button" class="typeBtn" title="${esc(t('ft.title'))}">${FT_MARK[type || '']}</button>
+    <span class="row-break"></span>
+    <span class="val-wrap ${kind === 'area' ? 'is-area' : ''}">${fieldValueHtml(type, value)}<button type="button" class="eyeBtn" style="display:none">${svgWrap(ICON_EYE,16)}</button></span>
     <button type="button" class="fetchIconBtn" title="${esc(t('field.loadSiteIcon'))}" style="display:none">${svgWrap(ICON_DOWNLOAD,16)}</button>
     <button type="button" class="genBtn" title="${esc(t('field.generate'))}" style="display:none">${svgWrap(ICON_DICE,16)}</button>
     <button type="button" class="delBtn">${svgWrap(ICON_CLOSE,16)}</button>`;
@@ -9576,15 +9722,17 @@ function addFieldRow(name='', value='', id=uid()){
   };
   const eyeBtn = row.querySelector('.eyeBtn');
   let revealed = false;
+  const isPassNow = () => kind === 'input' && (type === 'hidden' || (!type && isPasswordField(nameInput.value)));
   const applyType = (isPass) => {
-    valInput.type = (isPass && !revealed) ? 'password' : 'text';
+    if(kind === 'input') valInput.type = (isPass && !revealed) ? 'password' : 'text';
     eyeBtn.style.display = isPass ? '' : 'none';
     eyeBtn.innerHTML = svgWrap(revealed ? ICON_EYE_OFF : ICON_EYE, 16);
   };
-  eyeBtn.onclick = () => { revealed = !revealed; applyType(isPasswordField(nameInput.value)); };
+  eyeBtn.onclick = () => { revealed = !revealed; applyType(isPassNow()); };
+  row.querySelector('.typeBtn').onclick = () => openFieldTypeSheet(wrap, id);
   valInput.setAttribute('autocomplete', 'off');
   const checkFieldType = () => {
-    const isPass = isPasswordField(nameInput.value);
+    const isPass = isPassNow();
     applyType(isPass);
     if(isPass){
       genBtn.style.display = ''; bar.style.display = ''; updateBar();
@@ -9630,6 +9778,7 @@ function addFieldRow(name='', value='', id=uid()){
   box.appendChild(wrap);
   checkFieldType();
   bindFieldDrag(wrap);
+  return wrap;
 }
 
 function bindFieldDrag(wrap){
@@ -9736,7 +9885,8 @@ async function saveCard(){
   const fields = [...$('fieldsContainer').querySelectorAll('.field-wrap')].map(w=>({
     id: w.dataset.id,
     name: w.querySelector('.fName').value,
-    value: w.querySelector('.fValue').value
+    value: w.querySelector('.fValue').value,
+    type: (w.dataset && w.dataset.type) || undefined
   })).filter(f=>f.name||f.value);
   const existing = editingId ? vault.cards.find(x=>x.id===editingId) : null;
   const dupNames = duplicatePasswordCards(fields, existing);
@@ -9752,7 +9902,7 @@ async function saveCard(){
     favorite: existing ? (existing.favorite || false) : false,
     updated: Date.now()
   };
-  if($('cardProtected').checked){ cardData.protected = true; authUntil[cardData.id] = Date.now() + 60000; }
+  if($('cardProtected').checked){ cardData.protected = true; authFor = cardData.id; }
   const hist = buildHistory(existing, fields);
   if(hist.length){ cardData.hist = hist; fitCardSize(cardData); }
   if(existing && existing._pid) cardData._pid = existing._pid;
@@ -9830,7 +9980,6 @@ function setupPhotoUpload(){
 async function openSettings(){
   const _bioBefore = bioAvailable;
   bioReinit().then(() => { if(bioAvailable !== _bioBefore && $('settingsScreen').classList.contains('active')) openSettings(); }).catch(() => {});
-  $('autoLockInput').value = vault.settings.autoLock || 60;
   $('clipClearChk').checked = vault.settings.clipClear !== false;
   renderThemeRow(currentTheme);
   renderLangRow();
@@ -9913,14 +10062,6 @@ function openImport(){
   updateNavTitle(t('import.title'));
   show('importScreen');
 }
-async function saveSettings(){
-  vault.settings.autoLock = Math.max(15, parseInt($('autoLockInput').value)||60);
-  vault.settings.clipClear = $('clipClearChk').checked;
-  const ok = await saveConf();
-  if(!ok){ toast(t('err.saveFailed')); return; }
-  resetLockTimer();
-  toast(t('toast.saved')); show('vaultScreen');
-}
 // ============ Резервная копия: сборка, файл, напоминание ============
 // ============ Резервная копия: компактный формат SPB2 ============
 // Всё хранилище → один JSON → сжатие (deflate) → ОДНО шифрование AES-GCM → base64url → короткие строки.
@@ -9949,12 +10090,12 @@ function slimCard(c){
     if(k === 'customIcon' && typeof v === 'string' && v.length > 3000) continue;   // тяжёлые фото в текстовую копию не берём
     o[k] = v;
   }
-  o.fields = (c.fields || []).map(f => [f.name, f.value]);
+  o.fields = (c.fields || []).map(f => f.type ? [f.name, f.value, f.type] : [f.name, f.value]);
   return o;
 }
 function unslimCard(o){
   const c = { ...o };
-  c.fields = (o.fields || []).map(f => Array.isArray(f) ? { id: uid('fld_'), name: f[0], value: f[1] } : f);
+  c.fields = (o.fields || []).map(f => Array.isArray(f) ? Object.assign({ id: uid('fld_'), name: f[0], value: f[1] }, f[2] ? { type: f[2] } : {}) : f);
   return c;
 }
 function formatBackupText(payload, cardsCount){
@@ -10069,7 +10210,7 @@ async function checkBackupReminder(){
   const s = vault.settings;
   const days = Math.floor((Date.now() - (s.lastBackupAt || s.firstOpenAt)) / 86400000);
   const ok = await uiConfirm(s.lastBackupAt ? t('backup.remindOld', { days: days }) : t('backup.remindNever'), { okText: t('backup.remindOk') });
-  if(ok){ openSettings(); }
+  if(ok){ openSettings(); $('cat-data').open = true; }
   else { s.remindSnoozeUntil = Date.now() + 7 * 86400000; saveConf(); }
 }
 const ICON_COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
@@ -10266,8 +10407,9 @@ async function runBusy(fn){
 function resetLockTimer(){
   clearTimeout(lockTimer);
   if(!cryptoKey || busyOps > 0) return;
-  const sec = vault.settings.autoLock || 60;
-  lockTimer = setTimeout(lockNow, sec*1000);
+  const v = hideLockSec();
+  if(v < 0) return;                                   // «не блокировать»
+  lockTimer = setTimeout(lockNow, (v === 0 ? 60 : v) * 1000);
 }
 ['click','touchstart','keydown'].forEach(e => document.addEventListener(e, () => resetLockTimer()));
 let metaReconciled = false, _resolveMetaReady = null;
@@ -10325,7 +10467,7 @@ async function lockNow(){
   if(busyOps > 0){ pendingLock = true; return; }
   cryptoKey=null; pinBuffer=''; pinMode='unlock';
   vault.cards = []; vault.trash = []; currentMeta = null; currentFolderId = null; isFavView = false; HEALTH_LEAKS = null;
-  Object.keys(authUntil).forEach(k => delete authUntil[k]);
+  authFor = null;
   closeAllOverlays();
   updateTrashBadge();
   $('lockHint').textContent=t('pin.enterHint');
@@ -10693,7 +10835,10 @@ $('folderEditorBack').onclick = ()=>{ editingFolderId=null; updateNavTitle('Safe
 $('saveFolderBtn').onclick = saveFolder;
 $('deleteFolderBtn').onclick = (e) => { e.preventDefault(); deleteFolder(); };
 $('settingsBack').onclick = ()=>{ updateNavTitle('Safe+'); renderMainList(); show('vaultScreen'); };
-$('saveSettingsBtn').onclick = saveSettings;
+$('clipClearChk').onchange = () => { vault.settings.clipClear = $('clipClearChk').checked; saveConf(); };
+['cat-lock','cat-pass','cat-look','cat-lists','cat-data','cat-about'].forEach((id, i, all) => {   // открыт только один раздел
+  const d = $(id); if(d && d.addEventListener) d.addEventListener('toggle', () => { if(d.open) all.forEach(o => { if(o !== id) $(o).open = false; }); });
+});
 $('backupBtn').onclick = makeBackup;
 $('restoreBtn').onclick = openRestore;
 $('restoreBack').onclick = ()=>show('settingsScreen');
@@ -11088,6 +11233,35 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.7.0 — 24.12.2026
+
+**Новое**
+
+- Типы полей: кнопка рядом с названием поля. «Авто» (как раньше, по названию), «Обычное», «Скрытое», «Многострочное» (заметки, резервные коды, переносы строк сохраняются), «Дата» (календарь).
+- Цветовая тема «Серебро» с металлическим блеском. Серая тема не изменилась.
+
+**Изменено**
+
+- В редакторе карточки каждое поле занимает две строки: название и тип, ниже значение.
+
+**Исправлено**
+
+- Переносы строк в значении поля (например, в импортированных заметках) больше не теряются при редактировании карточки.
+
+## v1.6.0 — 23.12.2026
+
+**Изменено**
+
+- Настройки разложены по шести разделам: «Блокировка и вход», «Пароли», «Внешний вид», «Списки и ссылки», «Копии и данные», «О приложении». Одновременно открыт один раздел.
+- «Автоблокировка» и «Блокировать после сворачивания» объединены в одну настройку «Блокировать, если не пользуетесь»; прежний выбор переносится.
+- «Очищать буфер» теперь переключатель и сохраняется сразу, кнопка «Сохранить» больше не нужна.
+
+## v1.5.1 — 22.12.2026
+
+**Исправлено**
+
+- Защищённая карточка теперь спрашивает PIN или отпечаток при каждом открытии. Раньше сразу после включения защиты и ещё минуту после ввода PIN карточка открывалась без вопроса. Пока вы остаётесь в карточке (просмотр и редактирование), повторно не спрашивается.
+
 ## v1.5.0 — 21.12.2026
 
 **Новое**
@@ -11237,6 +11411,35 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Экран согласия, Условия использования и Политика конфиденциальности.
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
+
+## v1.7.0 — 24.12.2026
+
+**New**
+
+- Field types: a button next to the field name. “Automatic” (as before, by name), “Plain”, “Hidden”, “Multiline” (notes, backup codes, line breaks are kept), “Date” (calendar).
+- A “Silver” colour theme with a metallic shine. The grey theme is unchanged.
+
+**Changed**
+
+- In the card editor each field takes two lines: name and type, the value below.
+
+**Fixed**
+
+- Line breaks in a field value (for example in imported notes) are no longer lost when the item is edited.
+
+## v1.6.0 — 23.12.2026
+
+**Changed**
+
+- Settings are grouped into six categories: Lock and sign-in, Passwords, Appearance, Lists and links, Backups and data, About. One category is open at a time.
+- “Auto-lock” and “Lock after minimising” are merged into one “Lock when not in use” setting; your previous choice is carried over.
+- “Clear clipboard” is now a switch that saves immediately; the “Save” button is gone.
+
+## v1.5.1 — 22.12.2026
+
+**Fixed**
+
+- A protected item now asks for the PIN or fingerprint every time you open it. Before, it opened without asking right after protection was switched on and for a minute after entering the PIN. While you stay in the item (view and edit) you are not asked again.
 
 ## v1.5.0 — 21.12.2026
 
@@ -11416,6 +11619,7 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Шаблоны: логин, банковская карта, документ, Wi-Fi и другие. Поля можно добавлять, удалять и менять местами.
 - Пароли в редакторе скрыты точками, кнопка с глазом показывает их.
 - Нажмите на поле в карточке, чтобы скопировать значение. Буфер обмена очищается по настройке.
+- Тип поля (кнопка A* рядом с названием): обычное, скрытое, многострочное или дата.
 - История паролей: после смены пароля под полями появляется кнопка с 5 прежними.
 - Защищённая карточка (переключатель в редакторе) открывается только после PIN или биометрии.
 
@@ -11458,7 +11662,8 @@ XML из SafeBox Pro и CSV из Chrome, Bitwarden, 1Password и других. C
 
 ## 12. Настройки
 
-- Автоблокировка без действий и блокировка после сворачивания приложения.
+- Настройки разложены по разделам: Блокировка и вход, Пароли, Внешний вид, Списки и ссылки, Копии и данные, О приложении.
+- Блокировка — одна настройка и для бездействия, и для сворачивания.
 - Тема, цвет, язык, открытие ссылок.
 - «История изменений» показывает, что нового в версиях.
 
@@ -11503,6 +11708,7 @@ Tap a section to open it.
 - Templates: login, bank card, document, Wi-Fi and more. Fields can be added, removed and reordered.
 - Passwords are hidden in the editor; the eye button shows them.
 - Tap a field in an item to copy it. The clipboard is cleared according to Settings.
+- Field type (the A* button next to the name): plain, hidden, multiline or date.
 - Password history: after a password changes, a button below the fields keeps the 5 previous ones.
 - A protected item (switch in the editor) opens only after PIN or biometrics.
 
@@ -11545,7 +11751,8 @@ Deleted items stay in the trash for 30 days; you can restore or remove them fore
 
 ## 12. Settings
 
-- Auto-lock after inactivity and lock after the app is minimised.
+- Settings are grouped: Lock and sign-in, Passwords, Appearance, Lists and links, Backups and data, About.
+- Lock is one setting for both inactivity and minimising.
 - Theme, colour, language, how links open.
 - “Changelog” shows what is new in each version.
 
@@ -11891,7 +12098,13 @@ function bindSwipe(row){
 
 // ============ Сворачивание приложения: заставка и блокировка ============
 let _hiddenAt = 0, _externalUntil = 0;   // _externalUntil: открыт выбор файла / «Поделиться» — это не «сворачивание»
-function hideLockSec(){ const v = vault.settings && vault.settings.hideLockSec; return (v === undefined || v === null) ? 60 : v; }
+function hideLockSec(){
+  const s = vault.settings || {};
+  if(s.lockAfter !== undefined && s.lockAfter !== null) return s.lockAfter;
+  if(s.hideLockSec !== undefined && s.hideLockSec !== null) return s.hideLockSec;      // прежняя настройка «после сворачивания»
+  if(!s.autoLock || s.autoLock === 60) return 60;
+  return s.autoLock <= 30 ? 30 : (s.autoLock <= 300 ? 300 : 900);                        // прежняя автоблокировка
+}
 function onAppHidden(){
   if(!cryptoKey || _hiddenAt) return;
   _hiddenAt = Date.now();
@@ -11912,11 +12125,11 @@ try {
   document.addEventListener('click', e => { if(e.target && e.target.type === 'file') _externalUntil = Date.now() + 120000; }, true);
   if(tg.onEvent){ tg.onEvent('deactivated', onAppHidden); tg.onEvent('activated', onAppVisible); }
 } catch(e){}
-const HIDE_OPTS = [[0, 'lock.now'], [30, 'lock.s30'], [60, 'lock.s60'], [300, 'lock.s300'], [-1, 'lock.never']];
+const HIDE_OPTS = [[0, 'lock.onHide'], [30, 'lock.s30'], [60, 'lock.s60'], [300, 'lock.s300'], [900, 'lock.i900'], [-1, 'lock.off']];
 function updateHideLockSub(){ const o = HIDE_OPTS.find(x => x[0] === hideLockSec()) || HIDE_OPTS[2]; $('hideLockSub').textContent = t(o[1]); }
-function setHideLockSec(v){ vault.settings.hideLockSec = v; updateHideLockSub(); saveConf(); }
+function setHideLockSec(v){ vault.settings.lockAfter = v; vault.settings.autoLock = v > 0 ? v : 60; updateHideLockSub(); resetLockTimer(); saveConf(); }
 function openHideLockSheet(){
-  $('pickTitle').textContent = t('settings.hideLock');
+  $('pickTitle').textContent = t('settings.lockRow');
   const list = $('pickList'); list.innerHTML = '';
   HIDE_OPTS.forEach(([v, key]) => {
     const d = document.createElement('div'); d.className = 'lang-item' + (v === hideLockSec() ? ' sel' : '');
@@ -11943,14 +12156,14 @@ $('helpPill').onclick = () => openDoc('guide', 'lockScreen', false);
 $('hideLockRow').onclick = openHideLockSheet;
 $('swipeToggle').onchange = () => { vault.settings.swipeActions = $('swipeToggle').checked; closeSwipe(); saveConf(); renderMainList(); show('settingsScreen'); };
 // ============ Защищённые карточки и история паролей ============
-const authUntil = {};        // id карточки → до какого момента не переспрашивать PIN
 const HIST_MAX = 5;
-function needsAuth(id){ const c = id && vault.cards.find(x => x.id === id); return !!(c && c.protected) && !(authUntil[id] > Date.now()); }
+function needsAuth(id){ const c = id && vault.cards.find(x => x.id === id); return !!(c && c.protected) && authFor !== id; }
 async function authorizeCard(id){
   let meta = currentMeta;
   if(!meta){ try { meta = JSON.parse(await storeGet(META_KEY)); } catch(e){ return false; } }
   if(meta.hasBiometric){
-    try { const r = await tryUnlockWithBiometric(meta); if(r && r.pinKey){ authUntil[id] = Date.now() + 60000; return true; } } catch(e){}
+    _externalUntil = Date.now() + 60000;   // окно отпечатка — это не «сворачивание»
+    try { const r = await tryUnlockWithBiometric(meta); _externalUntil = 0; if(r && r.pinKey){ authFor = id; return true; } } catch(e){ _externalUntil = 0; }
   }
   const inp = $('dialogInput'); let pin = null;
   inp.type = 'password'; inp.setAttribute('inputmode', 'numeric');
@@ -11960,7 +12173,7 @@ async function authorizeCard(id){
   try {
     const k = await deriveKey(String(pin), unb64(meta.salt));
     await decryptJSON(k, meta.verify);
-    authUntil[id] = Date.now() + 60000; clearPinLockout(); return true;
+    authFor = id; clearPinLockout(); return true;
   } catch(e){
     await recordFailedPinAttempt(); toast(t('protect.wrong'));
     if(lockoutUntilMs > Date.now()) lockNow();       // тот же счётчик, что и на экране PIN
@@ -11970,7 +12183,7 @@ async function authorizeCard(id){
 function buildHistory(existing, fields){
   const hist = ((existing && existing.hist) || []).slice();
   if(existing) (existing.fields || []).forEach(of => {
-    if(!of.value || !isPasswordField(of.name)) return;
+    if(!of.value || !isSecretField(of)) return;
     const nf = fields.find(f => f.id === of.id) || fields.find(f => f.name === of.name);
     if(!nf || nf.value !== of.value) hist.unshift({ n: of.name, v: of.value, t: Date.now() });
   });
