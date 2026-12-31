@@ -1,43 +1,16 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.7.1 · build 2026-12-25 -->
+<!-- Safe+ v1.7.3 · build 2026-12-27 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.7.1">
+<meta name="app-version" content="1.7.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Safe+</title>
 <link rel="preconnect" href="https://telegram.org" crossorigin>
 <link rel="dns-prefetch" href="https://telegram.org">
-<script id="save-page">
-(function(){
-  var h = location.hash || '';
-  if(h.indexOf('#save=') !== 0) return;
-  var q = h.slice(6).split('&'), data = q[0], ru = q.indexOf('l=ru') !== -1;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
-  function show(){
-    var s = atob(data.replace(/-/g, '+').replace(/_/g, '/')), b = new Uint8Array(s.length);
-    for(var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-    var text = new TextDecoder().decode(b), name = 'safe-plus-backup-' + new Date().toISOString().slice(0, 10) + '.safebak';
-    var box = document.createElement('div');
-    box.id = 'savePage';
-    box.setAttribute('style', 'position:fixed;inset:0;z-index:200000;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:16px/1.45 system-ui,sans-serif');
-    var h1 = document.createElement('h2'); h1.textContent = ru ? 'Резервная копия Safe+' : 'Safe+ backup';
-    var p = document.createElement('p'); p.textContent = ru ? 'Файл зашифрован вашим PIN. Нажмите кнопку, он появится в «Загрузках». Потом эту вкладку можно закрыть.' : 'The file is encrypted with your PIN. Press the button, it will appear in Downloads. Then you can close this tab.';
-    var btn = document.createElement('button'); btn.id = 'saveBtn'; btn.textContent = ru ? 'Скачать файл копии' : 'Download backup file';
-    btn.setAttribute('style', 'width:100%;max-width:320px;padding:15px;border:0;border-radius:14px;background:#1d2127;color:#fff;font:700 16px system-ui,sans-serif');
-    btn.onclick = function(){
-      var url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' })), a = document.createElement('a');
-      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      btn.textContent = ru ? 'Скачано: проверьте «Загрузки»' : 'Saved: check Downloads';
-    };
-    box.appendChild(h1); box.appendChild(p); box.appendChild(btn); document.body.appendChild(box);
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
-})();
-</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script id="tg-sdk-fallback">
 // Запасная копия telegram-web-app.js: используется, только если с telegram.org он не загрузился.
@@ -5022,6 +4995,7 @@ if(!(window.Telegram && window.Telegram.WebApp)){
   <label style="margin-top:32px" data-i18n="settings.backupLabel">Резервное копирование</label>
   <p class="status" id="backupStatus" style="margin-bottom:10px"></p>
   <div class="switch-group" style="margin-bottom:12px"><div class="switch-row"><div><div class="sr-label"><span data-i18n="settings.backupRemind">Напоминать о резервной копии</span></div><div class="sr-sub" data-i18n="settings.backupRemindSub">Раз в 30 дней (первый раз — через 7 дней)</div></div><label class="switch"><input type="checkbox" id="backupRemindToggle"><span class="slider"></span></label></div></div>
+  <p class="status" data-i18n="backup.fileNote" style="margin:0 0 10px"></p>
   <button id="backupFileBtn"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="settings.backupFileBtn">Сохранить копию файлом</span></button>
   <button id="backupBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v5h8V4"/><rect x="8" y="14" width="8" height="6"/></svg></span><span data-i18n="backup.textBtn">Скопировать копию текстом</span></button>
   <button id="restoreBtn" class="sec"><span class="btn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span data-i18n="settings.restoreBtn">Восстановить из копии</span></button>
@@ -5250,7 +5224,7 @@ if(!(window.Telegram && window.Telegram.WebApp)){
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.7.1'; const APP_BUILD = '2026-12-25';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.7.3'; const APP_BUILD = '2026-12-27';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -5395,11 +5369,10 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'backup.fileNote': 'Файл копии можно сохранить только на компьютере. Восстановить из файла — и на компьютере, и на телефоне.',
     'tg.offline': 'Нет связи с Telegram: облако недоступно. Данные с других устройств не видны, а всё сохранённое останется только здесь.',
     'tg.offlineCreate': 'Нет связи с Telegram. Новое хранилище будет только на этом устройстве, ваше облачное хранилище здесь не видно. Рекомендуем отменить и открыть приложение через бота. Всё равно создать?',
     'tg.offlineBtn': 'Создать здесь',
-    'backup.viaBrowser': 'Telegram не даёт сохранить файл сам. Можно открыть браузер и скачать файл там: копия зашифрована и передаётся без серверов. Открыть браузер?',
-    'backup.openBrowser': 'Открыть браузер',
     'ft.title': 'Тип поля',
     'ft.auto': 'Авто (по названию)',
     'ft.text': 'Обычное',
@@ -6008,11 +5981,10 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'backup.fileNote': 'A backup file can be saved only on a computer. Restoring from a file works on both computer and phone.',
     'tg.offline': 'No connection to Telegram: the cloud is unavailable. Data from other devices is not visible, and anything saved stays only here.',
     'tg.offlineCreate': 'No connection to Telegram. The new vault will exist only on this device; your cloud vault is not visible here. We recommend cancelling and opening the app through the bot. Create anyway?',
     'tg.offlineBtn': 'Create here',
-    'backup.viaBrowser': 'Telegram cannot save the file itself. You can open the browser and download it there: the backup is encrypted and is passed without any server. Open the browser?',
-    'backup.openBrowser': 'Open browser',
     'ft.title': 'Field type',
     'ft.auto': 'Automatic (by name)',
     'ft.text': 'Plain',
@@ -14048,10 +14020,6 @@ async function makeBackup(){   // «Копия текстом»: после со
   renderBackupSheet(bk);
   $('pickSheetMenu').style.display = 'flex';
 }
-// Адрес нашей же страницы; копия — после «#», эта часть на сервер не отправляется. Данные запуска Telegram в адрес не попадают.
-function browserSaveLink(text){
-  return location.origin + location.pathname + '#save=' + b64u(new TextEncoder().encode(text)) + '&l=' + (currentLang === 'ru' || currentLang === 'uk' ? 'ru' : 'en');
-}
 async function makeBackupFile(){
   const bk = await buildBackupBlob(); if(!bk) return;
   const name = backupFileName();
@@ -14059,12 +14027,7 @@ async function makeBackupFile(){
   if(res === 'shared'){ toast(t('backup.fileShared')); markBackupDone(); }
   else if(res === 'download'){ toast(t('backup.fileDownload', { name: name })); markBackupDone(); }
   else if(res === 'cancelled'){ /* пользователь закрыл окно «Поделиться» */ }
-  else if(typeof tg.openLink === 'function' && await uiConfirm(t('backup.viaBrowser'), { okText: t('backup.openBrowser') })){
-    _externalUntil = Date.now() + 120000;
-    tg.openLink(browserSaveLink(bk.all), { try_browser: 'chrome' });
-    markBackupDone();
-  }
-  else { await copyBackupText(bk, 'backup.fileUnsupported'); }   // отказались — копия текстом
+  else { await copyBackupText(bk, 'backup.fileUnsupported'); }   // файл невозможен — копия текстом
 }
 async function loadRestoreFile(f){
   if(!f) return false;
@@ -15028,6 +14991,19 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.7.3 — 27.12.2026
+
+**Изменено**
+
+- В Настройках и в инструкции написано: файл копии сохраняется только на компьютере, а восстановить из файла можно и на компьютере, и на телефоне.
+
+## v1.7.2 — 26.12.2026
+
+**Изменено**
+
+- Кнопка «Сохранить копию файлом» на телефонах убрана: Telegram не даёт сохранять файлы. Остаются «Копия текстом» и «Отправить в Telegram». На компьютере кнопка есть.
+- Убрано открытие браузера для скачивания копии. Восстановление из файла работает как прежде.
+
 ## v1.7.1 — 25.12.2026
 
 **Исправлено**
@@ -15217,6 +15193,19 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Экран согласия, Условия использования и Политика конфиденциальности.
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
+
+## v1.7.3 — 27.12.2026
+
+**Changed**
+
+- Settings and the guide now say: a backup file is saved only on a computer, while restoring from a file works on computer and phone.
+
+## v1.7.2 — 26.12.2026
+
+**Changed**
+
+- “Save backup as a file” is removed on phones: Telegram does not allow saving files. “Backup as text” and “Send to Telegram” remain. The button stays on computers.
+- Opening the browser to download a backup is removed. Restoring from a file works as before.
 
 ## v1.7.1 — 25.12.2026
 
@@ -15464,7 +15453,9 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 
 ## 9. Резервные копии
 
-- Настройки → «Копия текстом»: скопируйте или отправьте в Telegram, например в «Избранное».
+- Настройки → «Копии и данные» → «Копия текстом»: скопируйте или отправьте в Telegram, например в «Избранное». Работает везде.
+- «Сохранить копию файлом» есть только на компьютере: на телефонах Telegram не даёт сохранять файлы.
+- Восстановить из файла можно и на компьютере, и на телефоне: «Восстановить» → «Выбрать файл копии». Файл с компьютера можно переслать себе в «Избранное» и скачать на телефон.
 - Копия зашифрована PIN-кодом, с которым создана. После смены PIN сделайте новую копию.
 - Восстановление: Настройки → «Восстановить», вставьте текст целиком (все части подряд) и введите PIN копии.
 - Восстановление заменяет хранилище: входить нужно будет по PIN копии.
@@ -15496,7 +15487,7 @@ XML из SafeBox Pro и CSV из Chrome, Bitwarden, 1Password и других. C
 - Забыл PIN: войдите по Recovery Key. Без него данные не восстановить.
 - На другом устройстве пусто: проверьте, что тот же аккаунт Telegram. Нажмите на номер версии на экране PIN и посмотрите диагностику. Не создавайте новое хранилище, пока не уверены.
 - Биометрия недоступна: разрешите Telegram доступ к Face ID или добавьте отпечаток в настройках телефона.
-- Файл копии не сохраняется: на телефонах Telegram этого не разрешает, используйте копию текстом.`, en: `# Safe+ guide
+- Нет кнопки сохранения файла: на телефонах её нет, используйте копию текстом или сохраните файл на компьютере.`, en: `# Safe+ guide
 
 Tap a section to open it.
 
@@ -15553,7 +15544,9 @@ Set the length (8–64), character sets and “no look-alikes” in Settings. Th
 
 ## 9. Backups
 
-- Settings → “Backup as text”: copy it or send it to Telegram, for example to Saved Messages.
+- Settings → “Backups and data” → “Backup as text”: copy it or send it to Telegram, for example to Saved Messages. Works everywhere.
+- “Save backup as a file” exists only on a computer: phones do not let Telegram save files.
+- Restoring from a file works on computer and phone: “Restore” → “Choose backup file”. You can send the file from the computer to Saved Messages and download it on the phone.
 - A backup is encrypted with the PIN it was made with. After changing the PIN make a new backup.
 - Restore: Settings → “Restore”, paste the whole text (all parts one after another) and enter the backup PIN.
 - A restore replaces the vault: you will sign in with the backup PIN.
@@ -15585,7 +15578,7 @@ Deleted items stay in the trash for 30 days; you can restore or remove them fore
 - Forgot the PIN: sign in with the Recovery Key. Without it the data cannot be recovered.
 - Empty on another device: check that it is the same Telegram account. Tap the version number on the PIN screen and look at the diagnostics. Do not create a new vault until you are sure.
 - Biometrics unavailable: allow Telegram to use Face ID, or add a fingerprint in the phone settings.
-- The backup file does not save: Telegram does not allow it on phones, use the text backup.` }
+- No save-file button: phones do not have it; use the text backup or save the file on a computer.` }
 };
 const docRead = { terms: false, privacy: false };
 let _docReturn = 'consentScreen', _docKind = null, _docTrack = false, _consentDone = null, _consentMem = null;
@@ -16041,6 +16034,8 @@ function openHistory(id, reveal){
   $('pickSheetMenu').style.display = 'flex';
 }
 if(!useCloud){ $('noTgBanner').style.display = 'block'; $('noTgBanner').textContent = t('tg.offline'); }
+// Файл копии предлагаем только там, где Telegram может его сохранить (компьютер и веб-версия), — не на телефонах.
+$('backupFileBtn').style.display = /^(tdesktop|macos|weba|webk|webz|web)$/i.test(String(tg.platform || '')) ? '' : 'none';
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
