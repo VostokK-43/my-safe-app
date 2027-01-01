@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.7.5 · build 2027-01-01 -->
+<!-- Safe+ v1.7.5-test · build 2027-01-01 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.7.5">
+<meta name="app-version" content="1.7.5-test">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -5225,7 +5225,7 @@ if(!(window.Telegram && window.Telegram.WebApp)){
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.7.5'; const APP_BUILD = '2027-01-01';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.7.5-test'; const APP_BUILD = '2027-01-01';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -5370,6 +5370,11 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'backup.partCopy': 'Скопировать часть {i} из {n}',
+    'backup.partsNote': 'Копия зашифрована вашим PIN и состоит из {n} частей. Копируйте по одной и вставляйте в «Избранное» по порядку.',
+    'backup.partDone': 'Часть {i} скопирована — вставьте её в «Избранное»',
+    'backup.allOne': 'Всё одним текстом',
+    'backup.allOneSub': 'Для Блокнота или файла',
     'backup.manualTitle': 'Скопируйте вручную',
     'backup.manualNote': 'Текст уже выделен: нажмите Ctrl+C (или «Копировать») и вставьте, куда нужно.',
     'backup.fileSaved': 'Файл «{name}» сохранён',
@@ -5480,17 +5485,9 @@ const I18N = {
     'gen.noAmb': 'Без похожих символов (0 O 1 l I)',
     'gen.preview': 'Пример',
     'backup.sheetTitle': 'Резервная копия',
-    'backup.actCopy': 'Скопировать',
-    'backup.actCopySub': 'Вставьте куда удобно: заметки, «Избранное», почта',
-    'backup.actSend': 'Отправить в Telegram',
-    'backup.actSendSub': 'Откроется выбор чата, например «Избранное»',
-    'backup.sheetNote': 'Копия зашифрована вашим PIN-кодом. Знаков: {chars}, сообщений: {n}. Хранить копию безопасно — ваша ответственность: без копии и PIN данные восстановить нельзя.',
     'backup.copiedChars': 'Копия скопирована · знаков: {chars}',
     'backup.copiedParts': 'Скопировано частей: {n}. Вставляйте их подряд.',
-    'backup.partRow': 'Часть {i} из {n}',
     'backup.partChars': '{chars} знаков',
-    'backup.sendParts': 'Копия длинная и состоит из {n} частей. Отправьте каждую по очереди.',
-    'backup.sendTip': 'Если окно Telegram не открылось, копия уже в буфере обмена — вставьте её в «Избранное».',
     'err.keyMismatch': 'Не удалось расшифровать данные этого хранилища. Закройте и снова откройте приложение. Если сообщение повторится — восстановите данные из резервной копии.',
     'backup.fileUnsupported': 'На этом устройстве Telegram не позволяет сохранять файлы. Копия скопирована текстом — вставьте её в «Избранное» Telegram или в заметки.',
     'doc.changelog': 'История изменений',
@@ -5985,6 +5982,11 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'backup.partCopy': 'Copy part {i} of {n}',
+    'backup.partsNote': 'The backup is encrypted with your PIN and has {n} parts. Copy them one by one and paste into Saved Messages in order.',
+    'backup.partDone': 'Part {i} copied — paste it into Saved Messages',
+    'backup.allOne': 'Everything as one text',
+    'backup.allOneSub': 'For a notes app or a file',
     'backup.manualTitle': 'Copy by hand',
     'backup.manualNote': 'The text is selected: press Ctrl+C (or “Copy”) and paste it where you need.',
     'backup.fileSaved': 'File “{name}” saved',
@@ -6095,17 +6097,9 @@ const I18N = {
     'gen.noAmb': 'No look-alike characters (0 O 1 l I)',
     'gen.preview': 'Example',
     'backup.sheetTitle': 'Backup',
-    'backup.actCopy': 'Copy',
-    'backup.actCopySub': 'Paste it wherever you like: notes, Saved Messages, email',
-    'backup.actSend': 'Send to Telegram',
-    'backup.actSendSub': 'A chat picker opens, for example Saved Messages',
-    'backup.sheetNote': 'The backup is encrypted with your PIN. Characters: {chars}, messages: {n}. Keeping it safe is your responsibility: without the backup and the PIN your data cannot be recovered.',
     'backup.copiedChars': 'Backup copied · {chars} characters',
     'backup.copiedParts': 'Copied {n} parts. Paste them one after another.',
-    'backup.partRow': 'Part {i} of {n}',
     'backup.partChars': '{chars} characters',
-    'backup.sendParts': 'The backup is long and has {n} parts. Send each one in turn.',
-    'backup.sendTip': 'If the Telegram window did not open, the backup is already in the clipboard — paste it into Saved Messages.',
     'err.keyMismatch': 'Could not decrypt the data of this vault. Close and reopen the app. If this message repeats, restore from a backup.',
     'backup.fileUnsupported': 'Telegram cannot save files on this device. The backup was copied as text — paste it into Telegram “Saved Messages” or a notes app.',
     'doc.changelog': 'Changelog',
@@ -13956,7 +13950,6 @@ async function checkBackupReminder(){
   else { s.remindSnoozeUntil = Date.now() + 7 * 86400000; saveConf(); }
 }
 const ICON_COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
-const ICON_SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5 21 3z"/></svg>';
 // Копирование: обычный способ, затем запасной (нужен в Telegram Desktop), и только потом — вручную.
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch(e){}
@@ -13986,39 +13979,29 @@ async function copyBackupText(bk){
   showManualCopy(bk.all);
   return false;
 }
-// «Отправить в Telegram»: открываем выбор чата с готовым текстом; копию заодно кладём в буфер как страховку.
-async function shareTextToTelegram(text){
-  await copyText(text);
-  try { if(typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink('https://t.me/share/url?text=' + encodeURIComponent(text)); return 'telegram'; } } catch(e){}
-  try { if(navigator.share){ await navigator.share({ text: text }); return 'system'; } } catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
-  return 'clipboard';
-}
-function renderBackupSheet(bk, mode){
+// Длинную копию копируем по частям: каждая часть — ровно одно сообщение Telegram. Скопированные отмечены галочкой.
+function renderBackupSheet(bk, done){
   $('pickTitle').textContent = t('backup.sheetTitle');
   const list = $('pickList'); list.innerHTML = '';
-  const add = (icon, title, sub, fn, keepOpen) => {
-    const d = document.createElement('div'); d.className = 'lang-item';
-    d.innerHTML = '<span class="lang-code">' + icon + '</span><span class="lang-names"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
-    d.onclick = async () => { if(!keepOpen) closePick(); await fn(); };
-    list.appendChild(d);
+  const add = (title, sub, checked, fn) => {
+    const d = document.createElement('div'); d.className = 'lang-item' + (checked ? ' sel' : '');
+    d.innerHTML = '<span class="lang-code">' + ICON_COPY_SVG + '</span><span class="lang-names"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="lang-check">' + ICON_CHECK_SVG + '</span>';
+    d.onclick = fn; list.appendChild(d);
   };
-  if(mode === 'parts'){
-    bk.parts.forEach((part, k) => add(ICON_SEND_SVG, t('backup.partRow', { i: k + 1, n: bk.parts.length }), t('backup.partChars', { chars: part.length }),
-      async () => { await shareTextToTelegram(part); toast(t('backup.sendTip')); markBackupDone(); }, true));
-    $('pickNote').textContent = t('backup.sendParts', { n: bk.parts.length });
-  } else {
-    add(ICON_COPY_SVG, t('backup.actCopy'), t('backup.actCopySub'), () => copyBackupText(bk));
-    add(ICON_SEND_SVG, t('backup.actSend'), t('backup.actSendSub'), async () => {
-      if(bk.parts.length > 1){ renderBackupSheet(bk, 'parts'); $('pickSheetMenu').style.display = 'flex'; return; }
-      await shareTextToTelegram(bk.parts[0]); toast(t('backup.sendTip')); markBackupDone();
-    });
-    $('pickNote').textContent = t('backup.sheetNote', { chars: bk.chars, n: bk.parts.length });
-  }
-}
-async function makeBackup(){   // «Копия текстом»: после создания пользователь сам выбирает — скопировать или отправить в Telegram
-  const bk = await buildBackupBlob(); if(!bk) return;
-  renderBackupSheet(bk);
+  bk.parts.forEach((part, k) => add(t('backup.partCopy', { i: k + 1, n: bk.parts.length }), t('backup.partChars', { chars: part.length }), done.has(k), async () => {
+    if(!(await copyText(part))){ showManualCopy(part); return; }
+    done.add(k); if(done.size === bk.parts.length) markBackupDone();
+    toast(t('backup.partDone', { i: k + 1 }));
+    renderBackupSheet(bk, done);
+  }));
+  add(t('backup.allOne'), t('backup.allOneSub'), false, async () => { closePick(); await copyBackupText(bk); });
+  $('pickNote').textContent = t('backup.partsNote', { n: bk.parts.length });
   $('pickSheetMenu').style.display = 'flex';
+}
+async function makeBackup(){
+  const bk = await buildBackupBlob(); if(!bk) return;
+  if(bk.parts.length === 1){ await copyBackupText(bk); return; }   // короткая копия — сразу в буфер
+  renderBackupSheet(bk, new Set());
 }
 async function loadRestoreFile(f){
   if(!f) return false;
@@ -15476,7 +15459,7 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 
 ## 9. Резервные копии
 
-- Настройки → «Копии и данные» → «Копия текстом»: скопируйте или отправьте в Telegram, например в «Избранное». Работает везде.
+- Настройки → «Копии и данные» → «Копия текстом»: копия попадает в буфер, вставьте её в «Избранное». Длинная копия делится на части: копируйте и вставляйте их по одной.
 - Нужен файл: вставьте копию в Блокнот и сохраните (на компьютере это обычный файл .txt).
 - Восстановить из файла можно и на компьютере, и на телефоне: «Восстановить» → «Выбрать файл копии». Файл можно переслать себе в «Избранное» и открыть на другом устройстве.
 - Копия зашифрована PIN-кодом, с которым создана. После смены PIN сделайте новую копию.
@@ -15567,7 +15550,7 @@ Set the length (8–64), character sets and “no look-alikes” in Settings. Th
 
 ## 9. Backups
 
-- Settings → “Backups and data” → “Backup as text”: copy it or send it to Telegram, for example to Saved Messages. Works everywhere.
+- Settings → “Backups and data” → “Backup as text”: the backup goes to the clipboard, paste it into Saved Messages. A long backup is split into parts: copy and paste them one by one.
 - Need a file: paste the backup into a notes app and save it (a .txt file on a computer).
 - Restoring from a file works on computer and phone: “Restore” → “Choose backup file”. You can send the file to Saved Messages and open it on another device.
 - A backup is encrypted with the PIN it was made with. After changing the PIN make a new backup.
