@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.7.3 · build 2026-12-27 -->
+<!-- Safe+ v1.7.4 · build 2027-01-01 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.7.3">
+<meta name="app-version" content="1.7.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -5224,7 +5224,7 @@ if(!(window.Telegram && window.Telegram.WebApp)){
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.7.3'; const APP_BUILD = '2026-12-27';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.7.4'; const APP_BUILD = '2027-01-01';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -5369,6 +5369,7 @@ let cryptoKey = null;
 let currentTheme = 'gray';
 const I18N = {
   ru: {
+    'backup.fileSaved': 'Файл «{name}» сохранён',
     'backup.fileNote': 'Файл копии можно сохранить только на компьютере. Восстановить из файла — и на компьютере, и на телефоне.',
     'tg.offline': 'Нет связи с Telegram: облако недоступно. Данные с других устройств не видны, а всё сохранённое останется только здесь.',
     'tg.offlineCreate': 'Нет связи с Telegram. Новое хранилище будет только на этом устройстве, ваше облачное хранилище здесь не видно. Рекомендуем отменить и открыть приложение через бота. Всё равно создать?',
@@ -5981,6 +5982,7 @@ const I18N = {
     'tpl.blank': 'Пустая карточка',
   },
   en: {
+    'backup.fileSaved': 'File “{name}” saved',
     'backup.fileNote': 'A backup file can be saved only on a computer. Restoring from a file works on both computer and phone.',
     'tg.offline': 'No connection to Telegram: the cloud is unavailable. Data from other devices is not visible, and anything saved stays only here.',
     'tg.offlineCreate': 'No connection to Telegram. The new vault will exist only on this device; your cloud vault is not visible here. We recommend cancelling and opening the app through the bot. Create anyway?',
@@ -13933,8 +13935,17 @@ async function saveBackupFile(str, name){
       return 'shared';
     }
   } catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+  // Компьютер: системное окно «Сохранить как» — файл пишется сразу, без «скачивания», которое Telegram игнорирует.
+  if(typeof window.showSaveFilePicker === 'function'){
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Safe+ backup', accept: { 'application/octet-stream': ['.safebak'] } }] });
+      const writer = await handle.createWritable();
+      await writer.write(str); await writer.close();
+      return 'saved';
+    } catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+  }
   // На телефонах Telegram не сохраняет файлы из мини-приложений (команда молча игнорируется) — не обещаем скачивание.
-  if(!/^(tdesktop|macos|weba|webk|webz|web)$/i.test(String(tg.platform || ''))) return 'unsupported';
+  if(!/^(weba|webk|webz|web)$/i.test(String(tg.platform || ''))) return 'unsupported';   // обычное скачивание — только в веб-версии Telegram
   try {
     const url = URL.createObjectURL(new Blob([str], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -14024,7 +14035,8 @@ async function makeBackupFile(){
   const bk = await buildBackupBlob(); if(!bk) return;
   const name = backupFileName();
   const res = await saveBackupFile(bk.all, name);
-  if(res === 'shared'){ toast(t('backup.fileShared')); markBackupDone(); }
+  if(res === 'saved'){ toast(t('backup.fileSaved', { name: name })); markBackupDone(); }
+  else if(res === 'shared'){ toast(t('backup.fileShared')); markBackupDone(); }
   else if(res === 'download'){ toast(t('backup.fileDownload', { name: name })); markBackupDone(); }
   else if(res === 'cancelled'){ /* пользователь закрыл окно «Поделиться» */ }
   else { await copyBackupText(bk, 'backup.fileUnsupported'); }   // файл невозможен — копия текстом
@@ -14991,6 +15003,12 @@ If the policy changes materially, the version changes and the app will ask you t
 There is no separate contact channel yet. If one appears, it will be listed in Settings.` },
   changelog: { ru: `# История изменений
 
+## v1.7.4 — 01.01.2027
+
+**Исправлено**
+
+- Компьютер: «Сохранить копию файлом» открывает системное окно «Сохранить как» и сообщает о сохранении только когда файл действительно записан. Если на этом компьютере такое окно недоступно, кнопки нет.
+
 ## v1.7.3 — 27.12.2026
 
 **Изменено**
@@ -15193,6 +15211,12 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 - Экран согласия, Условия использования и Политика конфиденциальности.
 - Блокировка после неверных PIN (1 → 5 → 15 → 60 минут), собственные окна подтверждения, выбор папки шторкой.
 - Карточки, папки, поиск, избранное, корзина, импорт из SafeBox Pro, резервные копии, Recovery Key, смена PIN.`, en: `# Changelog
+
+## v1.7.4 — 01.01.2027
+
+**Fixed**
+
+- Desktop: “Save backup as a file” opens the system “Save as” window and reports success only when the file is really written. If the window is not available on this computer, the button is not shown.
 
 ## v1.7.3 — 27.12.2026
 
@@ -16035,7 +16059,7 @@ function openHistory(id, reveal){
 }
 if(!useCloud){ $('noTgBanner').style.display = 'block'; $('noTgBanner').textContent = t('tg.offline'); }
 // Файл копии предлагаем только там, где Telegram может его сохранить (компьютер и веб-версия), — не на телефонах.
-$('backupFileBtn').style.display = /^(tdesktop|macos|weba|webk|webz|web)$/i.test(String(tg.platform || '')) ? '' : 'none';
+$('backupFileBtn').style.display = (/^(weba|webk|webz|web)$/i.test(String(tg.platform || '')) || (typeof window.showSaveFilePicker === 'function' && !/^(android|android_x|ios)$/i.test(String(tg.platform || '')))) ? '' : 'none';
 $('langRow').onclick = openLangSheet;
 $('langPill').onclick = openLangSheet;
 $('langCancel').onclick = closeLangSheet;
