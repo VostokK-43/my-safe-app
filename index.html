@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Safe+ v1.7.5-test · build 2027-01-01 -->
+<!-- Safe+ v1.7.5 · build 2027-01-01 -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <script>(function(){try{var t=localStorage.getItem('safe_theme_v1');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}try{var c=localStorage.getItem('safe_color_scheme_v1');if(c!=='light'&&c!=='dark'){c=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-color-scheme',c);}catch(e){}try{if(!localStorage.getItem('safe_consent_v1')&&!localStorage.getItem('safe_meta_cache_v1'))document.documentElement.className+=' need-consent';}catch(e){}})();</script>
-<meta name="app-version" content="1.7.5-test">
+<meta name="app-version" content="1.7.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F1F2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -5225,7 +5225,7 @@ if(!(window.Telegram && window.Telegram.WebApp)){
   BiometricManager: null
 };
 let consentActive = false;
-const APP_VERSION = '1.7.5-test'; const APP_BUILD = '2027-01-01';   // экран согласия открыт: вводить PIN нельзя
+const APP_VERSION = '1.7.5'; const APP_BUILD = '2027-01-01';   // экран согласия открыт: вводить PIN нельзя
 const PERF = {};
 function perfNow(){ try { return performance.now(); } catch(e){ return 0; } }
 PERF.t0 = Math.round(perfNow());
@@ -14967,43 +14967,16 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 
 ## v1.7.5 — 01.01.2027
 
-**Изменено**
-
-- Кнопка «Сохранить копию файлом» убрана: Telegram не даёт сохранять файлы ни на телефоне, ни на компьютере. Чтобы получить файл, вставьте текст копии в Блокнот и сохраните — восстановление из файла работает везде.
-
 **Исправлено**
 
-- Компьютер: если буфер обмена не принимал копию, приложение перебрасывало на экран восстановления. Теперь есть запасной способ копирования, а если не сработал и он, открывается окно с выделенным текстом.
-
-## v1.7.4 — 01.01.2027
-
-**Исправлено**
-
-- Компьютер: «Сохранить копию файлом» открывает системное окно «Сохранить как» и сообщает о сохранении только когда файл действительно записан. Если на этом компьютере такое окно недоступно, кнопки нет.
-
-## v1.7.3 — 27.12.2026
+- Компьютер: приложение открывалось без облака и предлагало создать новое хранилище. Копия скрипта Telegram теперь встроена в приложение.
+- Копирование резервной копии работает и на компьютере.
 
 **Изменено**
 
-- В Настройках и в инструкции написано: файл копии сохраняется только на компьютере, а восстановить из файла можно и на компьютере, и на телефоне.
-
-## v1.7.2 — 26.12.2026
-
-**Изменено**
-
-- Кнопка «Сохранить копию файлом» на телефонах убрана: Telegram не даёт сохранять файлы. Остаются «Копия текстом» и «Отправить в Telegram». На компьютере кнопка есть.
-- Убрано открытие браузера для скачивания копии. Восстановление из файла работает как прежде.
-
-## v1.7.1 — 25.12.2026
-
-**Исправлено**
-
-- Компьютер: приложение открывалось без облака и предлагало создать новое хранилище, потому что не загружался служебный скрипт Telegram. Теперь копия скрипта встроена в приложение.
-- Если связи с Telegram нет, на экране PIN появляется предупреждение, а перед созданием хранилища приложение спрашивает подтверждение.
-
-**Новое**
-
-- Сохранение копии файлом на телефоне: приложение предлагает открыть браузер и скачать файл там. Копия зашифрована и передаётся без серверов.
+- Длинная копия копируется по частям: каждая часть — одно сообщение Telegram, скопированные отмечаются галочкой.
+- Копия только текстом: Telegram не даёт сохранять файлы. Восстановить из файла можно.
+- Без связи с Telegram на экране PIN появляется предупреждение, а перед созданием хранилища приложение спрашивает подтверждение.
 
 ## v1.7.0 — 24.12.2026
 
@@ -15186,43 +15159,16 @@ There is no separate contact channel yet. If one appears, it will be listed in S
 
 ## v1.7.5 — 01.01.2027
 
-**Changed**
-
-- “Save backup as a file” is removed: Telegram does not let the app save files on phone or computer. To get a file, paste the backup text into a notes app and save it — restoring from a file works everywhere.
-
 **Fixed**
 
-- Desktop: when the clipboard refused the backup, the app jumped to the restore screen. Now there is a second way of copying, and if that fails too, a window with the selected text opens.
-
-## v1.7.4 — 01.01.2027
-
-**Fixed**
-
-- Desktop: “Save backup as a file” opens the system “Save as” window and reports success only when the file is really written. If the window is not available on this computer, the button is not shown.
-
-## v1.7.3 — 27.12.2026
+- Desktop: the app opened without the cloud and offered to create a new vault. A copy of the Telegram script is now built into the app.
+- Copying a backup works on a computer too.
 
 **Changed**
 
-- Settings and the guide now say: a backup file is saved only on a computer, while restoring from a file works on computer and phone.
-
-## v1.7.2 — 26.12.2026
-
-**Changed**
-
-- “Save backup as a file” is removed on phones: Telegram does not allow saving files. “Backup as text” and “Send to Telegram” remain. The button stays on computers.
-- Opening the browser to download a backup is removed. Restoring from a file works as before.
-
-## v1.7.1 — 25.12.2026
-
-**Fixed**
-
-- Desktop: the app opened without the cloud and offered to create a new vault because the Telegram script did not load. A copy of the script is now built into the app.
+- A long backup is copied in parts: each part is one Telegram message, copied parts are ticked.
+- Backups are text only: Telegram does not let the app save files. Restoring from a file works.
 - Without a connection to Telegram the PIN screen shows a warning, and creating a vault asks for confirmation.
-
-**New**
-
-- Saving the backup as a file on a phone: the app offers to open the browser and download the file there. The backup is encrypted and passed without any server.
 
 ## v1.7.0 — 24.12.2026
 
